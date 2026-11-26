@@ -161,7 +161,9 @@ const wide = page.hero.layout === 'wide';
             <p class="seg-panel-muted mt-3 text-lg">
               {plan.limits}. {page.pricing.note}
             </p>
-            <p class="seg-panel-muted mt-2">O {plan.annual}: pagas 10 meses.</p>
+            <p class="seg-panel-muted mt-2">
+              O {plan.annual}: pagas 10 meses. {products.pos.taxNote}
+            </p>
           </div>
           <div class="flex flex-wrap items-center gap-4">
             <WhatsAppButton message={page.whatsapp} label={page.hero.cta} variant="segment" />

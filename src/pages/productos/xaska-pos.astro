@@ -215,6 +215,7 @@ const landings = (await getCollection('landings')).sort((a, b) => a.data.order -
             <span class="ml-1 font-semibold text-muted">al mes</span>
           </p>
           <p class="mt-1 text-muted">{`o ${plan.annual}`}</p>
+          <p class="mt-1 text-sm text-muted">{products.pos.taxNote}</p>
           <p class="mt-6 rounded-control bg-inset px-4 py-3 font-semibold">{plan.limits}</p>
           <ul class="mt-6 space-y-3">
             {plan.features.map((feature) => (

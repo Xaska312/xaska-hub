@@ -110,10 +110,12 @@ export const products = {
     manualUrl: 'https://app.xaska.co/manual',
     /** Precios públicos del POS (planes, Aska y adicionales), sin iniciar sesión. */
     pricingUrl: 'https://app.xaska.co/precios',
+    /** XASKA no es responsable de IVA: el precio publicado es el que se paga (revisión del 23 nov). */
+    taxNote: 'Precio final: no se cobra IVA.',
   },
   /**
    * Aska: la IA de XASKA POS. En el POS se vende como el adicional "Aska" (antes "Aska", decisión 376 del POS).
-   * Precio tomado de Planes y pagos del POS (2026-11-09). Sin mención de IVA.
+   * Precio tomado de Planes y pagos del POS (2026-11-09). Precio final, sin IVA (products.pos.taxNote).
    */
   aska: {
     name: 'Aska',
