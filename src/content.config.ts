@@ -168,8 +168,8 @@ const pos = defineCollection({
     }),
     audience: z.object({ title: text, text: text }),
     /**
-     * Capturas reales de XASKA POS (negocio de prueba, sin datos de clientes).
-     * `image` = nombre del archivo en src/assets/pos/ sin extensión. La primera sale grande.
+     * Pantallas de XASKA POS dibujadas en código (PosScreen.astro), con datos de ejemplo.
+     * `screen` elige cuál se dibuja. La primera sale grande.
      */
     screens: z.object({
       title: text,

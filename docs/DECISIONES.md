@@ -469,6 +469,16 @@ Registro de decisiones del hub de XASKA: fecha, decisión, motivo y alternativa 
 
 - Decisión 376 del POS: la IA se llama **Aska** en todas partes. Antes era "ASKA" en este sitio y "XASKA IA" como adicional en XASKA POS. Cambian el menú, la página `/aska` (título, botones, conversación de ejemplo), las preguntas frecuentes, `llms.txt`, el bloque `AskaBand`, la opción "Aska" del formulario (antes "ASKA (XASKA IA)") y el próximo "Aska Te Atiende". La dirección `/aska` no cambia.
 
+### Revisión del 23 de noviembre: burbuja de Aska y precios sin IVA (2026-11-26)
+
+- **Celular:** la burbuja del chat muestra solo la "A" por debajo de 640 px, porque el texto "Pregúntale a Aska" tapaba la caja de demostración del inicio y de XASKA POS. El texto sigue para lectores de pantalla.
+- **IVA:** XASKA no es responsable de IVA. Planes de XASKA POS, Aska y las secciones por negocio dicen "Precio final: no se cobra IVA." (`products.pos.taxNote` en `src/config/site.ts`). Reemplaza la regla anterior de no mencionar el IVA, porque la revisión encontró que la gente no sabía si el precio lo incluía.
+- Quedan de esa revisión, por decidir: "tablet" (sitio) o "tableta" (app), la dirección para notificaciones (Carrera 10 # 122-39 en el sitio y 122-33 en la app) y acortar el inicio y XASKA POS en el celular.
+
+### Documentación al día (2026-12-01)
+
+- README, roadmap y pendientes revisados contra el código y Search Console. Se quitó lo que ya no aplica (capturas de XASKA POS en `src/assets/pos/`, que ya no usa ninguna página, y `ScreenCard`, sin uso) de las instrucciones; los archivos siguen en el repositorio hasta que se decida borrarlos.
+
 ## Tabla de contrastes (WCAG 2.2 AA)
 
 Texto normal ≥ 4,5:1. Texto grande y componentes de interfaz ≥ 3:1.
