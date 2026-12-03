@@ -28,8 +28,8 @@ export const flags = {
   E_INVOICING: false,
   /**
    * Chat "Pregúntale a Aska" en todas las páginas (AskaChat.astro). Habla con XASKA POS
-   * (decisión 364 del POS, rama aska-web). Se pone en true cuando esa versión del POS ya esté
-   * desplegada en app.xaska.co; antes, la burbuja no tendría con quién hablar.
+   * (decisión 364 del POS). Encendido el 2026-11-20, con esa versión del POS desplegada en
+   * app.xaska.co. En false no se genera la burbuja y sus pruebas se saltan.
    */
   ASKA_CHAT: true,
 } as const;
@@ -110,10 +110,12 @@ export const products = {
     manualUrl: 'https://app.xaska.co/manual',
     /** Precios públicos del POS (planes, Aska y adicionales), sin iniciar sesión. */
     pricingUrl: 'https://app.xaska.co/precios',
+    /** XASKA no es responsable de IVA: el precio publicado es el que se paga (revisión del 23 nov). */
+    taxNote: 'Precio final: no se cobra IVA.',
   },
   /**
-   * Aska: la IA de XASKA POS. En el POS se vende como el adicional "Aska" (antes "Aska", decisión 376 del POS).
-   * Precio tomado de Planes y pagos del POS (2026-11-09). Sin mención de IVA.
+   * Aska: la IA de XASKA POS. En el POS se vende como el adicional "Aska" (antes "XASKA IA" y "ASKA"; decisión 376 del POS).
+   * Precio tomado de Planes y pagos del POS (2026-11-09). Precio final, sin IVA (products.pos.taxNote).
    */
   aska: {
     name: 'Aska',

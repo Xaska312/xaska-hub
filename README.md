@@ -49,15 +49,19 @@ El formulario de contacto necesita el Worker, así que solo funciona con `pnpm p
 
 ## Dónde se cambia cada cosa
 
-- **Datos de la empresa, contacto, enlaces y banderas:** `src/config/site.ts`. Ninguna página repite estos datos.
+- **Datos de la empresa, contacto, enlaces, redes y banderas:** `src/config/site.ts`. Ninguna página repite estos datos. El WhatsApp (+57 324 556 0729) lo atiende primero Aska, a cualquier hora, y pasa con Daniel cuando hace falta.
 - **Colores, tipografía, espaciado, radios y sombras:** `src/styles/global.css` (tokens). La tabla de contrastes está en `docs/DECISIONES.md`.
-- **Estilo bento (el de XASKA POS):** las piezas que arman cada página están en `src/components/`:
+- **Estilo bento y "Mostrador vivo" (el de XASKA POS):** las piezas que arman cada página están en `src/components/`:
   - `PageHeader.astro`: encabezado con la tarjeta grande (`tone="feature"`, degradado índigo, o `tone="deep"`, índigo profundo), la palabra gigante opcional (`word="POS"`) y las tarjetas de al lado (slot `visual`).
   - `Card.astro`: tarjeta (`tone` default, feature o deep; `size="panel"` para bloques grandes).
-  - `ScreenCard.astro`: captura de XASKA POS en tarjeta, completa (`fit="full"`) o con acercamiento (`fit="zoom"`).
+  - `LiveRegister.astro`, `LiveCheckout.astro`, `ChapterTabs.astro` y `PosScreen.astro`: la caja de XASKA POS que funciona en la portada, la ventana de cobro y las pantallas del POS dibujadas en código (con datos de ejemplo, sin capturas).
+  - `scenes/`: las ilustraciones interactivas de cada tipo de negocio (`/para/...`). `services/`: las de cada servicio (`/servicios/...`).
+  - `AskaChat.astro`: la burbuja "Pregúntale a Aska" (bandera `ASKA_CHAT`). `AskaBand.astro`: el bloque que invita a conocer Aska.
+  - `SegmentGlyph.astro`: el ícono de cada tipo de negocio, el mismo de XASKA POS.
   - `Icon.astro`: íconos de trazo. El ícono de cada servicio se elige en `src/lib/service-icons.ts`.
   - `Steps.astro`, `Faq.astro`, `RomboList.astro`, `CTA.astro` y `WhatsAppButton.astro`.
-- **Capturas de XASKA POS:** `src/assets/pos/` (sin datos de clientes reales; las del encabezado, al doble de resolución).
+- **Color de cada tipo de negocio y de cada servicio:** `src/styles/segments.css` (claro y oscuro). El movimiento orgánico (`.press`, `.pop`) está en `src/styles/global.css`.
+- **Capturas viejas de XASKA POS:** `src/assets/pos/` y `ScreenCard.astro` ya no los usa ninguna página (las pantallas se dibujan en código). Siguen en el repositorio hasta decidir borrarlos.
 - **Tipografía:** Plus Jakarta Sans variable (la misma de XASKA POS), en `src/assets/fonts/plus-jakarta-sans/` y declarada en `astro.config.mjs`. Títulos en 800, subtítulos 700, botones 600 y texto 400.
 - **Logo y favicons:** `public/brand/` (archivos oficiales, sin modificar).
 - **Páginas:** `src/pages/`. **Componentes:** `src/components/`. **Plantilla base:** `src/layouts/BaseLayout.astro`.
@@ -78,6 +82,11 @@ El formulario de contacto necesita el Worker, así que solo funciona con `pnpm p
 | Productos                                   | `src/content/products/index.yaml`                                                           |
 | XASKA POS                                   | `src/content/pos/index.yaml`                                                                |
 | Preguntas frecuentes de XASKA POS           | `src/content/faq/xaska-pos.yaml`                                                            |
+| Preguntas frecuentes del inicio y de Aska   | `src/content/faq/inicio.yaml` y `src/content/faq/aska.yaml`                                 |
+| Aska                                        | `src/content/aska/index.yaml`                                                               |
+| Secciones por tipo de negocio (`/para/...`) | Un archivo por negocio en `src/content/landings/`                                           |
+| Página de cada servicio (`/servicios/...`)  | El mismo archivo del servicio en `src/content/services/` (campos `seo`, `hero`, `whatsapp`) |
+| Política de datos y términos                | `src/content/legal/`                                                                        |
 
 - Si un texto tiene dos puntos (`:`), ponlo entre comillas en el YAML.
 - **Aprobar un texto:** borra la línea `# [BORRADOR] ...` del inicio del archivo.
@@ -87,19 +96,20 @@ El formulario de contacto necesita el Worker, así que solo funciona con `pnpm p
 
 ## Banderas (`src/config/site.ts`)
 
-| Bandera         | Valor   | Efecto                                                                                                                                                                          |
-| --------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POS_LAUNCHED`  | `true`  | Botón principal "Probar gratis 14 días" hacia el registro de XASKA POS (desde el 2026-11-09). En `false` vuelve a "Pedir una demo" por WhatsApp.                                |
-| `SHOW_HARDWARE` | `false` | Línea de hardware oculta: no hay `/hardware`, ni enlaces, ni opción en el formulario, ni entrada en el sitemap.                                                                 |
-| `ANALYTICS`     | `true`  | Cloudflare Web Analytics, sin cookies. Solo carga si además existe la variable de build `PUBLIC_CF_ANALYTICS_TOKEN` (está en Cloudflare; en tu PC y en la CI no).               |
-| `E_INVOICING`   | `false` | La página de XASKA POS dice que todavía no emite factura electrónica. En `true` muestra los textos de `eInvoicing` (`src/content/pos/index.yaml`), que hay que completar antes. |
+| Bandera         | Valor   | Efecto                                                                                                                                                                                    |
+| --------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POS_LAUNCHED`  | `true`  | Botón principal "Probar gratis 14 días" hacia el registro de XASKA POS (desde el 2026-11-09). En `false` vuelve a "Pedir una demo" por WhatsApp.                                          |
+| `SHOW_HARDWARE` | `false` | Línea de hardware oculta: no hay `/hardware`, ni enlaces, ni opción en el formulario, ni entrada en el sitemap.                                                                           |
+| `ANALYTICS`     | `true`  | Cloudflare Web Analytics, sin cookies. Solo carga si además existe la variable de build `PUBLIC_CF_ANALYTICS_TOKEN` (está en Cloudflare; en tu PC y en la CI no).                         |
+| `E_INVOICING`   | `false` | La página de XASKA POS dice que todavía no emite factura electrónica. En `true` muestra los textos de `eInvoicing` (`src/content/pos/index.yaml`), que hay que completar antes.           |
+| `ASKA_CHAT`     | `true`  | Burbuja "Pregúntale a Aska" en todas las páginas; habla con XASKA POS (`app.xaska.co/api/v1/public/aska/chat`). Encendida el 2026-11-20. En `false` no se genera y sus pruebas se saltan. |
 
 ## Cómo se publica un cambio
 
 El sitio está publicado en https://xaska.co. Cloudflare lo construye solo desde GitHub; no se sube nada a mano.
 
-1. Trabaja en la rama `desarrollo`. Revisa en tu PC con `pnpm dev` y corre `pnpm verify` (debe terminar en verde).
-2. Sube: `git add -A`, `git commit -m "..."` y `git push`. Lo que llega a `desarrollo` es una versión de prueba: no cambia `xaska.co`.
+1. Trabaja en la rama `desarrollo`. Revisa en tu PC con `pnpm dev` y corre `pnpm verify` (debe terminar en verde). Si en Windows falla con `ERR_NO_BUFFER_SPACE`, vuelve a correrlo o usa `pnpm test -- --workers=2`.
+2. Sube: `git add -A`, `git commit -m "..."` y `git push`. Antes del `git add`, revisa con `git status` que no entre nada que no sea del sitio (la carpeta `Claude outputs/`, donde quedan parches de Claude, ya está en `.gitignore`). Lo que llega a `desarrollo` es una versión de prueba: no cambia `xaska.co`.
 3. Publica: en GitHub, **Pull requests → New pull request**, con **base `main`** y **compare `desarrollo`**. Cuando la CI quede en verde, **Merge pull request**. (O en PowerShell: `git checkout main`, `git pull`, `git merge desarrollo`, `git push`, `git checkout desarrollo`.)
 4. En Cloudflare (**Workers & Pages → xaska-hub → Deployments**) aparece el despliegue de `main`; en unos 2 minutos está en `xaska.co`.
 5. **Volver atrás:** en esa misma lista, en una versión anterior, **··· → Deploy version**.
@@ -117,3 +127,5 @@ El build de `main` es de producción: falla a propósito si queda algún `PENDIE
 - `docs/PENDIENTES.md`: lo que falta aportar o decidir.
 - `docs/GUIA-PUBLICACION.md`: cómo se publicó (GitHub, Cloudflare, DNS, dominio, Search Console).
 - `docs/GUIA-CUENTAS.md`: pasos para Turnstile, Resend y el límite de envíos.
+
+Dos conversaciones de Claude trabajan este repositorio: la del sitio y la de XASKA POS (que hizo el chat de Aska). Antes de cambiar archivos, mira `git status` y `origin/desarrollo` para no pisar lo que dejó la otra.

@@ -187,6 +187,24 @@ const pos = products.pos;
   .aska-launcher[aria-expanded='true'] {
     padding: 0 0.625rem;
   }
+  /* En el celular solo la burbuja con la A: el texto tapaba la demostración (revisión del 23 nov). El texto
+     queda para lectores de pantalla. */
+  @media (max-width: 639px) {
+    .aska-launcher {
+      min-width: 3.25rem;
+      min-height: 3.25rem;
+      padding: 0;
+      justify-content: center;
+    }
+    .aska-launcher span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
   .aska-panel:not([hidden]) {
     display: flex;
     flex-direction: column;
