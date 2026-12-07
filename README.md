@@ -31,21 +31,22 @@ El formulario de contacto necesita el Worker, así que solo funciona con `pnpm p
 
 ## Comandos
 
-| Comando                             | Qué hace                                                                 |
-| ----------------------------------- | ------------------------------------------------------------------------ |
-| `pnpm dev`                          | Servidor de desarrollo                                                   |
-| `pnpm build`                        | Genera el sitio en `dist/` y lista los pendientes                        |
-| `pnpm pendientes`                   | Lista pendientes y actualiza `docs/PENDIENTES.md`                        |
-| `pnpm preview`                      | Build + servidor local de Cloudflare (Wrangler)                          |
-| `pnpm lint` / `pnpm lint:fix`       | ESLint                                                                   |
-| `pnpm format` / `pnpm format:check` | Prettier                                                                 |
-| `pnpm check`                        | `astro check` y tipos del Worker                                         |
-| `pnpm types:worker`                 | Regenera los tipos del Worker tras cambiar Wrangler                      |
-| `pnpm test:install`                 | Descarga el navegador de Playwright (una sola vez)                       |
-| `pnpm test`                         | Pruebas de humo, SEO y accesibilidad (axe); necesita `pnpm build` antes  |
-| `pnpm verify`                       | Todo lo anterior, en el mismo orden que la CI                            |
-| `pnpm lighthouse`                   | Lighthouse móvil sobre el build (meta ≥ 95); necesita `pnpm build` antes |
-| `pnpm og:image`                     | Regenera la imagen para redes (`public/og/xaska-og.png`)                 |
+| Comando                             | Qué hace                                                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `pnpm dev`                          | Servidor de desarrollo                                                                                 |
+| `pnpm build`                        | Genera el sitio en `dist/` y lista los pendientes                                                      |
+| `pnpm pendientes`                   | Lista pendientes y actualiza `docs/PENDIENTES.md`                                                      |
+| `pnpm preview`                      | Build + servidor local de Cloudflare (Wrangler)                                                        |
+| `pnpm lint` / `pnpm lint:fix`       | ESLint                                                                                                 |
+| `pnpm format` / `pnpm format:check` | Prettier                                                                                               |
+| `pnpm check`                        | `astro check` y tipos del Worker                                                                       |
+| `pnpm types:worker`                 | Regenera los tipos del Worker tras cambiar Wrangler                                                    |
+| `pnpm test:install`                 | Descarga el navegador de Playwright (una sola vez)                                                     |
+| `pnpm test`                         | Pruebas de humo, SEO y accesibilidad (axe); necesita `pnpm build` antes                                |
+| `pnpm budget`                       | Presupuesto de JavaScript por página (inicial ≤ 30 KB, diferido ≤ 100 KB); necesita `pnpm build` antes |
+| `pnpm verify`                       | Todo lo anterior, en el mismo orden que la CI                                                          |
+| `pnpm lighthouse`                   | Lighthouse móvil sobre el build (meta ≥ 95); necesita `pnpm build` antes                               |
+| `pnpm og:image`                     | Regenera la imagen para redes (`public/og/xaska-og.png`)                                               |
 
 ## Dónde se cambia cada cosa
 
@@ -58,9 +59,11 @@ El formulario de contacto necesita el Worker, así que solo funciona con `pnpm p
   - `scenes/`: las ilustraciones interactivas de cada tipo de negocio (`/para/...`). `services/`: las de cada servicio (`/servicios/...`).
   - `AskaChat.astro`: la burbuja "Pregúntale a Aska" (bandera `ASKA_CHAT`). `AskaBand.astro`: el bloque que invita a conocer Aska.
   - `SegmentGlyph.astro`: el ícono de cada tipo de negocio, el mismo de XASKA POS.
+  - `Photo.astro`: foto real optimizada (lista en `src/config/photos.ts`, archivos en `src/assets/fotos/`); sin archivo, dibuja un recuadro en su lugar.
+  - `ScrollProgress.astro`: barra de avance para páginas largas (prop `progress` de `BaseLayout`).
   - `Icon.astro`: íconos de trazo. El ícono de cada servicio se elige en `src/lib/service-icons.ts`.
   - `Steps.astro`, `Faq.astro`, `RomboList.astro`, `CTA.astro` y `WhatsAppButton.astro`.
-- **Color de cada tipo de negocio y de cada servicio:** `src/styles/segments.css` (claro y oscuro). El movimiento orgánico (`.press`, `.pop`) está en `src/styles/global.css`.
+- **Color de cada tipo de negocio y de cada servicio:** `src/styles/segments.css` (claro y oscuro). El movimiento orgánico (`.press`, `.pop`), la transición entre páginas, `.reveal` y la barra de avance están en `src/styles/global.css`; GSAP se carga solo donde haga falta con `loadGsap()` de `src/lib/motion.ts`.
 - **Capturas viejas de XASKA POS:** `src/assets/pos/` y `ScreenCard.astro` ya no los usa ninguna página (las pantallas se dibujan en código). Siguen en el repositorio hasta decidir borrarlos.
 - **Tipografía:** Plus Jakarta Sans variable (la misma de XASKA POS), en `src/assets/fonts/plus-jakarta-sans/` y declarada en `astro.config.mjs`. Títulos en 800, subtítulos 700, botones 600 y texto 400.
 - **Logo y favicons:** `public/brand/` (archivos oficiales, sin modificar).

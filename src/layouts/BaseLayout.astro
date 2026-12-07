@@ -6,6 +6,7 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import PreviewBanner from '@/components/PreviewBanner.astro';
 import AskaChat from '@/components/AskaChat.astro';
+import ScrollProgress from '@/components/ScrollProgress.astro';
 import { flags, ogImage, products, site } from '@/config/site';
 import { findSourceMarkers, isProductionBuild } from '@/lib/pendientes';
 import { organization, serializeJsonLd, type JsonLd } from '@/lib/structured-data';
@@ -26,9 +27,18 @@ interface Props {
   noindex?: boolean | undefined;
   /** Datos estructurados propios de la página (la organización ya va en todas). */
   jsonLd?: JsonLd[] | undefined;
+  /** Barra de avance arriba, para las páginas largas (ScrollProgress.astro). */
+  progress?: boolean | undefined;
 }
 
-const { title, description, whatsappMessage, noindex = false, jsonLd = [] } = Astro.props;
+const {
+  title,
+  description,
+  whatsappMessage,
+  noindex = false,
+  jsonLd = [],
+  progress = false,
+} = Astro.props;
 // "Página | XASKA". Si el título ya empieza con "XASKA" (portada, XASKA POS) va tal cual,
 // para que sea completo y con las palabras que la gente busca (50 a 60 caracteres).
 const fullTitle =
@@ -111,6 +121,7 @@ if (analytics) {
     >
       Saltar al contenido
     </a>
+    {progress && <ScrollProgress />}
     {!production && <PreviewBanner count={pendingCount} />}
     <Header whatsappMessage={whatsappMessage} />
     <main id="contenido" tabindex="-1" class="flex-1 focus:outline-none">

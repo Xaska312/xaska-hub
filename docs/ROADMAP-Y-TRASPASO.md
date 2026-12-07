@@ -1,6 +1,6 @@
 # HUB de XASKA — roadmap y prompt de traspaso
 
-Actualizado: 2026-12-01. **El sitio está publicado en https://xaska.co desde el 2026-11-02.**
+Actualizado: 2026-12-07. **El sitio está publicado en https://xaska.co desde el 2026-11-02.**
 
 Este documento sirve para seguir el proyecto desde otra conversación o cuenta de Claude. Tiene dos partes:
 
@@ -13,22 +13,23 @@ Este documento sirve para seguir el proyecto desde otra conversación o cuenta d
 
 ### Estado por etapas
 
-| Etapa                                | Qué incluye                                                                                                                       | Estado                                                                                         |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| 0 — Esqueleto y marca                | Astro + Tailwind, tokens de color y tipografía, Header/Footer, logo con tema claro/oscuro sin parpadeo, CSP, CI, pruebas          | ✅ Cerrada                                                                                     |
-| 1 — Páginas y contenido              | Inicio, Nosotros, Servicios, Productos, XASKA POS, Contacto, 404; textos en `src/content/`; `check:pendientes`                    | ✅ Cerrada el 2026-10-31                                                                       |
-| 2 — Contacto y legal                 | Formulario con Turnstile + Resend (Worker), campo trampa, límite por IP, `/legal/privacidad` y `/legal/terminos`                  | ✅ Cerrada el 2026-10-31; formulario probado en producción el 2026-11-06                       |
-| 3 — SEO, rendimiento y accesibilidad | Metadatos, JSON-LD, imagen Open Graph, sitemap, analítica sin cookies, Lighthouse ≥ 95, revisión con teclado                      | ✅ Cerrada el 2026-10-31                                                                       |
-| 4 — Publicación                      | GitHub, Cloudflare, DNS a Cloudflare, dominio `xaska.co`, `www` → 301, Search Console                                             | ✅ Publicado el 2026-11-02. Quedan DNSSEC (guía, D5) y apagar `workers.dev` (guía, F)          |
-| Rediseño bento                       | Todo el sitio con el estilo de XASKA POS                                                                                          | ✅ 2026-11-04                                                                                  |
-| Planes por nivel                     | Emprende, Negocio y Empresa, tabla para comparar, módulo de droguerías                                                            | ✅ 2026-11-05                                                                                  |
-| Aska (IA de XASKA POS)               | Página `/aska`, bloque en Inicio, Productos y XASKA POS, registro abierto (`POS_LAUNCHED: true`)                                  | ✅ Publicada. Un solo nombre, "Aska", desde el 2026-11-24 (antes "ASKA" y "XASKA IA")          |
-| Portada viva, "Mostrador vivo"       | Caja de XASKA POS que funciona en la portada, pestañas, pantallas del POS dibujadas en código, movimiento orgánico                | ✅ 2026-11-14                                                                                  |
-| Búsqueda                             | Títulos largos, negocio local, `FAQPage`, `llms.txt`, redes en `sameAs`, nombre alterno de XASKA                                  | ✅ 2026-11-15 y 2026-11-20                                                                     |
-| Secciones por negocio y servicios    | 5 secciones `/para/...` y 5 páginas `/servicios/...`, ilustradas e interactivas, con color propio; menú "Para tu negocio"         | ✅ 2026-11-18                                                                                  |
-| Chat de Aska                         | Burbuja "Pregúntale a Aska" (bandera `ASKA_CHAT`), pide el nombre y calificar con estrellas; política de datos con los encargados | ✅ Encendido el 2026-11-20; nombre y estrellas el 2026-11-24                                   |
-| Revisión del 23 de noviembre         | En el celular la burbuja de Aska es solo la "A"; los precios dicen "Precio final: no se cobra IVA"                                | 🔨 Commit 402cf92 en la rama local `revision-23nov` de Daniel, sin subir a GitHub (2026-12-01) |
-| Después                              | Blog, casos de éxito, estado del servicio, documentación, empleo, portal de clientes, inglés                                      | ⏳                                                                                             |
+| Etapa                                | Qué incluye                                                                                                                                                                                                    | Estado                                                                                                                           |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 0 — Esqueleto y marca                | Astro + Tailwind, tokens de color y tipografía, Header/Footer, logo con tema claro/oscuro sin parpadeo, CSP, CI, pruebas                                                                                       | ✅ Cerrada                                                                                                                       |
+| 1 — Páginas y contenido              | Inicio, Nosotros, Servicios, Productos, XASKA POS, Contacto, 404; textos en `src/content/`; `check:pendientes`                                                                                                 | ✅ Cerrada el 2026-10-31                                                                                                         |
+| 2 — Contacto y legal                 | Formulario con Turnstile + Resend (Worker), campo trampa, límite por IP, `/legal/privacidad` y `/legal/terminos`                                                                                               | ✅ Cerrada el 2026-10-31; formulario probado en producción el 2026-11-06                                                         |
+| 3 — SEO, rendimiento y accesibilidad | Metadatos, JSON-LD, imagen Open Graph, sitemap, analítica sin cookies, Lighthouse ≥ 95, revisión con teclado                                                                                                   | ✅ Cerrada el 2026-10-31                                                                                                         |
+| 4 — Publicación                      | GitHub, Cloudflare, DNS a Cloudflare, dominio `xaska.co`, `www` → 301, Search Console                                                                                                                          | ✅ Publicado el 2026-11-02. Quedan DNSSEC (guía, D5) y apagar `workers.dev` (guía, F)                                            |
+| Rediseño bento                       | Todo el sitio con el estilo de XASKA POS                                                                                                                                                                       | ✅ 2026-11-04                                                                                                                    |
+| Planes por nivel                     | Emprende, Negocio y Empresa, tabla para comparar, módulo de droguerías                                                                                                                                         | ✅ 2026-11-05                                                                                                                    |
+| Aska (IA de XASKA POS)               | Página `/aska`, bloque en Inicio, Productos y XASKA POS, registro abierto (`POS_LAUNCHED: true`)                                                                                                               | ✅ Publicada. Un solo nombre, "Aska", desde el 2026-11-24 (antes "ASKA" y "XASKA IA")                                            |
+| Portada viva, "Mostrador vivo"       | Caja de XASKA POS que funciona en la portada, pestañas, pantallas del POS dibujadas en código, movimiento orgánico                                                                                             | ✅ 2026-11-14                                                                                                                    |
+| Búsqueda                             | Títulos largos, negocio local, `FAQPage`, `llms.txt`, redes en `sameAs`, nombre alterno de XASKA                                                                                                               | ✅ 2026-11-15 y 2026-11-20                                                                                                       |
+| Secciones por negocio y servicios    | 5 secciones `/para/...` y 5 páginas `/servicios/...`, ilustradas e interactivas, con color propio; menú "Para tu negocio"                                                                                      | ✅ 2026-11-18                                                                                                                    |
+| Chat de Aska                         | Burbuja "Pregúntale a Aska" (bandera `ASKA_CHAT`), pide el nombre y calificar con estrellas; política de datos con los encargados                                                                              | ✅ Encendido el 2026-11-20; nombre y estrellas el 2026-11-24                                                                     |
+| Revisión del 23 de noviembre         | En el celular la burbuja de Aska es solo la "A"; los precios dicen "Precio final: no se cobra IVA"                                                                                                             | 🔨 Commit 402cf92 en la rama local `revision-23nov` de Daniel, sin subir a GitHub (2026-12-01)                                   |
+| Plan por sesiones (0 a 9)            | Mejorar todo el sitio para que sea la muestra de XASKA: bases, inicio, equipos, páginas web y trabajos, XASKA POS, para tu negocio, servicios, Aska, nosotros y contacto, cierre (`docs/PLAN-POR-SESIONES.md`) | 🔨 Sesión 0 (bases de movimiento, fotos y presupuesto de JavaScript) hecha el 2026-12-07, sin commit. Sigue la sesión 1 (inicio) |
+| Después                              | Blog, casos de éxito, estado del servicio, documentación, empleo, portal de clientes, inglés                                                                                                                   | ⏳                                                                                                                               |
 
 El detalle y los motivos de cada etapa están en `docs/DECISIONES.md`; cómo se montó la publicación, en `docs/GUIA-PUBLICACION.md`.
 
@@ -49,6 +50,8 @@ El detalle y los motivos de cada etapa están en `docs/DECISIONES.md`; cómo se 
 
 ### Lo que falta
 
+- [ ] Sesiones 1 a 9 del plan (`docs/PLAN-POR-SESIONES.md`). La 2 necesita las 9 decisiones de `docs/PROMPT-EQUIPOS-Y-COMPUTADORES.md`.
+- [ ] Fotos reales: la lista y lo que debe mostrar cada una está en `src/config/photos.ts` (y en `docs/PENDIENTES.md`).
 - [ ] Subir la rama `revision-23nov` (burbuja de Aska en el celular y precios sin IVA) y pasarla a `main`.
 - [ ] Search Console: enviar `https://app.xaska.co/sitemap.xml` y volver a pedir la indexación de `app.xaska.co/manual`.
 - [ ] Decidir "tablet" o "tableta" (el sitio dice "tablet", la app "tableta").
@@ -123,7 +126,7 @@ Primera tarea: confirma en pocas líneas que entendiste el estado, dime si ves a
 - **Comandos:**
   - `pnpm dev` muestra las páginas, pero sin el Worker.
   - `pnpm preview` hace el build y lo sirve con Wrangler en http://localhost:8787, igual que en Cloudflare. El formulario solo funciona aquí.
-  - `pnpm verify` corre todo lo de la CI menos Lighthouse.
+  - `pnpm verify` corre todo lo de la CI menos Lighthouse, incluido el presupuesto de JavaScript por página (`pnpm budget`).
   - `pnpm lighthouse` mide el build con Lighthouse (perfil móvil, meta ≥ 95; hoy da 100 en todas las páginas). La CI lo corre después de las pruebas.
   - `pnpm test:install` descarga el navegador de Playwright (una sola vez).
 - **Pruebas:**

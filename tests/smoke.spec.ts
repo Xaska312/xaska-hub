@@ -497,6 +497,26 @@ test.describe('páginas de servicios', () => {
   });
 });
 
+test.describe('sistema de movimiento', () => {
+  test('XASKA POS tiene la barra de avance y crece al bajar', async ({ page }) => {
+    await page.goto('/productos/xaska-pos');
+    const bar = page.locator('.scroll-progress');
+    await expect(bar).toHaveAttribute('aria-hidden', 'true');
+    const scale = () => bar.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+    expect(await scale()).toBeLessThan(0.05);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2));
+    await expect.poll(scale).toBeGreaterThan(0.3);
+  });
+
+  test.describe('con movimiento reducido', () => {
+    test.use({ reducedMotion: 'reduce' });
+    test('no hay barra de avance', async ({ page }) => {
+      await page.goto('/productos/xaska-pos');
+      await expect(page.locator('.scroll-progress')).toBeHidden();
+    });
+  });
+});
+
 test.describe('menú Para tu negocio', () => {
   test('en un celular bajo el menú se desplaza hasta el final', async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== 'movil', 'Solo en móvil');

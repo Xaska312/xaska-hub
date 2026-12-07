@@ -479,6 +479,19 @@ Registro de decisiones del hub de XASKA: fecha, decisión, motivo y alternativa 
 
 - README, roadmap y pendientes revisados contra el código y Search Console. Se quitó lo que ya no aplica (capturas de XASKA POS en `src/assets/pos/`, que ya no usa ninguna página, y `ScreenCard`, sin uso) de las instrucciones; los archivos siguen en el repositorio hasta que se decida borrarlos.
 
+### Plan por sesiones y sesión 0: bases de movimiento, fotos y medición (2026-12-07)
+
+- **Plan:** el sitio se mejora por sesiones (`docs/PLAN-POR-SESIONES.md`), en el orden que aprobó Daniel: bases, inicio, equipos, páginas web y trabajos, XASKA POS, para tu negocio, servicios, Aska, nosotros y contacto, cierre. Meta: que el sitio sea la muestra de lo que XASKA sabe hacer, sin perder velocidad (Lighthouse 100). El prompt de la sesión de equipos está en `docs/PROMPT-EQUIPOS-Y-COMPUTADORES.md`.
+- **Movimiento por capas** (`src/styles/global.css`, `src/lib/motion.ts`):
+  1. CSS nativo: transición entre páginas con View Transitions (`@view-transition`, el encabezado queda quieto), `.reveal` para aparecer al entrar en pantalla y `.scroll-progress` (barra de avance, `ScrollProgress.astro`, prop `progress` de BaseLayout). Las animaciones ligadas al scroll están en Chrome, Safari y Firefox desde el 2026-10-27; sin soporte, todo se ve normal.
+  2. GSAP 3.15.1 (licencia estándar gratuita, con ScrollTrigger y DrawSVG) solo con `loadGsap()`, que lo trae con import dinámico y no lo carga con movimiento reducido. GSAP escribe estilos por CSSOM, que la CSP permite.
+  - Las animaciones con `animation-timeline` se escriben con propiedades sueltas: el minificador juntaba el atajo `animation` con la línea de tiempo en una forma que los navegadores rechazan.
+  - Alternativa descartada: GSAP para todo. Pesa unos 46 KB comprimido y el sitio hoy carga menos de 5 KB de JavaScript por página.
+- **Barra de avance** solo en XASKA POS por ahora (la página más larga); las demás la reciben en su sesión si siguen siendo largas.
+- **Fotos reales:** lista en `src/config/photos.ts` (qué debe mostrar cada una y dónde se usa) y archivos en `src/assets/fotos/`. `Photo.astro` las publica en AVIF y WebP con ancho, alto y carga diferida; mientras falte el archivo dibuja un recuadro con la cuadrícula del sitio y lo que va a mostrar, sin `PENDIENTE:` (que detendría el build de producción). `pnpm pendientes` lista las fotos por subir.
+- **Presupuesto de JavaScript** (`scripts/check-budget.ts`, `pnpm budget`, dentro de `pnpm verify`): por página, inicial ≤ 30 KB y diferido ≤ 100 KB comprimidos. Hoy: de 2,9 a 4,4 KB iniciales y 0 diferidos.
+- "Aska Te Atiende" para negocios sigue en desarrollo (Daniel, 2026-12-07): la página de Aska mantiene "próximamente".
+
 ## Tabla de contrastes (WCAG 2.2 AA)
 
 Texto normal ≥ 4,5:1. Texto grande y componentes de interfaz ≥ 3:1.

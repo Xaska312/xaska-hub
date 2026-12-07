@@ -59,4 +59,14 @@ _Generado con `pnpm pendientes`. 0 datos pendientes y 0 borradores por aprobar._
 | Tipo | Archivo | Línea | Texto |
 | ---- | ------- | ----- | ----- |
 
+**Fotos por subir** (7; no detienen el build, la lista está en `src/config/photos.ts`):
+
+- `src/assets/fotos/punto-restaurante.jpg`: Punto de venta instalado en un restaurante: computador, monitor, impresora y cajón sobre el mostrador, con XASKA POS en Mesas. (Equipos y computadores, Para restaurantes)
+- `src/assets/fotos/punto-tienda.jpg`: Punto de venta en una tienda o supermercado, con el lector de código de barras en uso. (Equipos y computadores, Para tiendas)
+- `src/assets/fotos/kit-equipos.jpg`: Todos los equipos del paquete juntos sobre una mesa, antes de instalar (fondo limpio, luz de día). (Equipos y computadores)
+- `src/assets/fotos/torre-alto-rendimiento.jpg`: La torre blanca de vidrio con refrigeración líquida, encendida. (Equipos y computadores (alto rendimiento))
+- `src/assets/fotos/daniel-trabajando.jpg`: Daniel instalando o configurando un punto de venta, o programando. (Inicio, Nosotros)
+- `src/assets/fotos/capacitacion.jpg`: Una capacitación con el dueño o el cajero de un negocio, con su permiso. (Equipos y computadores, Para tu negocio)
+- `src/assets/fotos/negocio-usando-pos.jpg`: Alguien vendiendo con XASKA POS en un negocio real, con permiso y sin cifras de ventas visibles. (Inicio, XASKA POS)
+
 <!-- fin:automatico -->

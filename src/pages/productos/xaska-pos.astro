@@ -44,6 +44,7 @@ const landings = (await getCollection('landings')).sort((a, b) => a.data.order -
   description={pos.seo.description}
   whatsappMessage={whatsappMessages.pos}
   jsonLd={[posApplication(pos.seo.description), faqPage(faqItems)]}
+  progress
 >
   {/* Como el ingreso a XASKA POS: panel índigo profundo con el lema y "POS" gigante al pie. */}
   <PageHeader

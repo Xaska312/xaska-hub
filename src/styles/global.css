@@ -476,6 +476,82 @@
   }
 }
 
+/*
+ * Sistema de movimiento (sesión 0, 2026-12-07). Capas, de la más liviana a la más pesada:
+ * 1. CSS nativo: transición entre páginas (View Transitions) y animaciones ligadas al scroll
+ *    (`animation-timeline`, en Chrome, Safari y Firefox desde el 2026-10-27).
+ * 2. GSAP solo en la página que lo necesite, con `loadGsap()` de src/lib/motion.ts.
+ * Todo respeta prefers-reduced-motion y el contenido se ve completo sin animación.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Cambio de página suave en los navegadores que lo soportan; el encabezado queda quieto. */
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 220ms;
+  }
+  [data-site-header] {
+    view-transition-name: site-header;
+  }
+}
+
+/*
+ * .reveal: aparece al entrar en pantalla (sube 24 px y pasa a opaco). Sin soporte o con
+ * movimiento reducido, se ve normal desde el principio.
+ * .scroll-progress: barra fina que crece con el avance de la página (ScrollProgress.astro).
+ */
+.scroll-progress {
+  display: none;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Propiedades sueltas, sin el atajo `animation`: el minificador las juntaba en uno que
+       los navegadores rechazan (animation-timeline no va dentro del atajo). */
+    .reveal {
+      animation-name: reveal;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+    .scroll-progress {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 50;
+      display: block;
+      height: 3px;
+      transform-origin: left center;
+      background-color: var(--c-accent);
+      animation-name: scroll-progress;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+@keyframes reveal {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes scroll-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
