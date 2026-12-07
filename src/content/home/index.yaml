@@ -2,10 +2,26 @@ seo:
   title: XASKA | Software POS para tiendas y pymes en Ibagué
   description: Software para pymes desde Ibagué. XASKA POS, el punto de venta para tiendas, restaurantes y droguerías, y desarrollo a medida, automatización y páginas web.
 
-hero:
-  badge: Pruébalo aquí mismo
-  title: Toca un producto. Así de fácil se vende.
-  lead: Esta es la caja de XASKA POS. Funciona en el computador, la tablet o el celular, y sigue vendiendo aunque se vaya el internet.
+# Entrada "La cuadra conectada" (sesión 1, boceto H, 2026-12-07). Los locales son los de
+# src/content/landings/, en el orden de la cuadra; "label" es el nombre corto del letrero.
+cuadra:
+  eyebrow: XASKA POS · Software para negocios de Ibagué
+  title:
+    before: Una caja para cada local
+    accent: de la cuadra.
+  lead: XASKA POS se adapta a tiendas, restaurantes, droguerías, distribuidores y talleres, y sigue vendiendo aunque se vaya el internet.
+  hint: Toca un local y prueba su caja aquí mismo.
+  locales:
+    - id: tiendas
+      label: Tienda
+    - id: restaurantes
+      label: Restaurante
+    - id: droguerias
+      label: Droguería
+    - id: distribuidores
+      label: Distribuidor
+    - id: servicios
+      label: Taller
 
 # Caja de prueba de la portada. Productos y precios de ejemplo, no de un negocio real.
 register:
@@ -24,106 +40,65 @@ register:
     - name: Café 250 g
       price: 11900
 
-# Pestañas bajo la caja: el lema de XASKA POS. Los renglones son datos de ejemplo.
-chapters:
-  title: Todo el día del negocio, en una sola app
-  note: Datos de ejemplo.
+# Lo que se conecta a la caja (mapa bajo la cuadra).
+ecosistema:
+  eyebrow: Lo que mantiene la cuadra encendida
+  title: Una caja, y todo lo que se conecta a ella.
+  center:
+    title: XASKA POS
+    text: Vende, fía, cobra y controla el inventario desde el computador, la tablet o el celular. Pruébalo gratis 14 días, sin tarjeta.
+  nodes:
+    - title: Aska
+      text: La IA de XASKA POS. Pregúntale cómo te fue hoy o pásale la factura con una foto.
+      href: /aska
+      link: Conocer Aska
+    - title: Equipos
+      text: El punto de venta instalado y conectado, con impresora, cajón y lector.
+      href: /servicios/equipos-y-computadores
+      link: Ver equipos
+    - title: Páginas web
+      text: Rápidas, claras y fáciles de encontrar en Google. Como esta.
+      href: /servicios/paginas-web
+      link: Ver páginas web
+    - title: A la medida
+      text: Programas, automatizaciones y asesoría para lo que ninguna caja resuelve.
+      href: /servicios
+      link: Ver servicios
+
+# Adelanto del portafolio: la página completa es /trabajos (sesión 3).
+trabajos:
+  title: Lo que hemos hecho
+  lead: Lo diseñamos y lo programamos nosotros, de principio a fin.
   items:
-    - id: vende
-      title: Vende
-      text: Con lector de código, pagos mixtos y precio libre para lo que no tiene precio fijo. Pausa una venta y retómala después, y si se va el internet, sigues vendiendo.
-      rows:
-        - label: Efectivo
-          value: $20.000
-        - label: Transferencia
-          value: $7.600
-        - label: Cambio
-          value: $0
-    - id: fia
-      title: Fía
-      text: Cada cliente con su cupo, sus abonos y su estado de cuenta. El recordatorio sale por WhatsApp con tus palabras.
-      rows:
-        - label: Cupo de Doña Rosa
-          value: $150.000
-        - label: Debe
-          value: $42.300
-        - label: Último abono
-          value: Ayer
-    - id: cobra
-      title: Cobra
-      text: El recibo como imagen para enviar por WhatsApp, el tiquete impreso de 58 u 80 mm y el cierre de caja con arqueo.
-      rows:
-        - label: Ventas del día
-          value: '38'
-        - label: Esperado en caja
-          value: $412.000
-        - label: Contado
-          value: $412.000
-    - id: controla
-      title: Controla
-      text: Inventario por sucursal, gastos y gastos fijos, estado de resultados y qué comprarle a cada proveedor.
-      rows:
-        - label: Utilidad del mes
-          value: $1.840.000
-        - label: Productos por pedir
-          value: '12'
-        - label: Gastos fijos
-          value: $950.000
+    - title: xaska.co
+      text: Esta página. Rápida en el celular, accesible y con las cajas que acabas de tocar.
+      kind: web
+    - title: XASKA POS
+      text: Nuestro punto de venta en la web, construido al lado de comerciantes.
+      kind: pos
+  link:
+    label: Ver todos los trabajos
+    href: /trabajos
 
-# Quiénes somos, bajo la caja y las pestañas.
-pillars:
-  title: Software para pymes, hecho por gente que conoce el mostrador
-  lead: En XASKA creamos XASKA POS y desarrollamos herramientas a la medida para pymes colombianas. Y cuando lo necesitas, hablas directo con quien lo construye.
-  items:
-    - title: Un producto propio
-      text: Para vender, controlar el inventario y cuadrar la caja desde el computador, la tablet o el celular.
-      link:
-        label: Conocer XASKA POS
-        href: /productos/xaska-pos
-    - title: Proyectos a la medida
-      text: Programas, automatizaciones y páginas web para lo que tu negocio necesita y ningún software de caja resuelve.
-      link:
-        label: Ver servicios
-        href: /servicios
-    - title: Trato directo
-      text: Nos escribes por WhatsApp y nuestro asistente te responde al instante, a cualquier hora. Si hace falta, te pasa con Daniel, que conoce tu caso.
+# La parte humana. La foto sale cuando exista src/assets/fotos/daniel-trabajando.jpg.
+humano:
+  title: Detrás de cada caja hay alguien
+  text: Estamos en Ibagué y atendemos pymes de toda Colombia. Nos escribes por WhatsApp, Aska te responde al instante y, si hace falta, te pasa con Daniel, que conoce tu caso.
 
-pos:
-  title: XASKA POS
-  lead: El punto de venta en la web para comercios en Colombia. Funciona en el navegador, sin instalar nada. Regístrate y pruébalo gratis 14 días, sin tarjeta.
-  highlights:
-    - Ventas con lector de código de barras y pagos mixtos
-    - Sigue vendiendo aunque se vaya el internet
-    - Inventario por sucursal, con tallas y colores
-    - Caja con arqueo y recibo por WhatsApp
-    - Fiado con cupo, pedidos con anticipo y cotizaciones
-    - Gastos, gastos fijos y estado de resultados
-    - Módulos para restaurantes y droguerías
-    - Varios negocios y sucursales, con roles y permisos
-services:
-  title: Servicios para tu empresa
-  lead: Cuando necesitas algo que no viene en una caja, lo construimos contigo.
+# Quiénes somos en una frase (la usa llms.txt).
+about: En XASKA creamos XASKA POS y desarrollamos herramientas a la medida para pymes colombianas. Y cuando lo necesitas, hablas directo con quien lo construye.
 
-why:
-  title: Por qué trabajar con XASKA
-  items:
-    - title: Cercanía
-      text: Estamos en Ibagué y atendemos pymes de toda Colombia. Hablas directo con quien diseña y programa tu solución, y la conversación sigue después de la entrega.
-    - title: Conocemos el día a día de un comercio
-      text: Construimos XASKA POS al lado de comerciantes. Sabemos lo que pasa en una caja a las seis de la tarde y lo tenemos en cuenta en cada proyecto.
-
-process:
-  title: Cómo trabajamos
-  steps:
-    - title: Conversamos
-      text: Nos cuentas cómo funciona tu negocio hoy y qué quieres resolver.
-    - title: Te proponemos
-      text: Recibes por escrito el alcance, los tiempos y el precio, sin letra pequeña.
-    - title: Construimos por etapas
-      text: Ves avances desde el principio y ajustamos sobre la marcha.
-    - title: Te acompañamos
-      text: Entregamos, te enseñamos a usarlo y seguimos disponibles por WhatsApp.
+# Lo que trae XASKA POS (lo usa /productos).
+posHighlights:
+  - Ventas con lector de código de barras y pagos mixtos
+  - Sigue vendiendo aunque se vaya el internet
+  - Inventario por sucursal, con tallas y colores
+  - Caja con arqueo y recibo por WhatsApp
+  - Fiado con cupo, pedidos con anticipo y cotizaciones
+  - Gastos, gastos fijos y estado de resultados
+  - Módulos para restaurantes y droguerías
+  - Varios negocios y sucursales, con roles y permisos
 
 closing:
-  title: ¿Hablamos de tu negocio?
+  title: ¿Prendemos tu local?
   text: Escríbenos por WhatsApp y nuestro asistente te responde al instante, a cualquier hora. Si hace falta, te pasa con Daniel. También puedes escribirnos al correo.

@@ -15,6 +15,7 @@ export const publishedPages = [
   '/servicios/paginas-web',
   '/servicios/consultoria',
   '/servicios/equipos-y-computadores',
+  '/trabajos',
   '/nosotros',
   '/contacto',
   '/legal/privacidad',

@@ -1,0 +1,14 @@
+title: Aska
+kind: ia
+label: Inteligencia artificial
+order: 3
+estrella:
+  x: 76
+  y: 14
+  size: s
+  color: rosa
+reto: Que el dueño del negocio pueda preguntar por sus números como le preguntaría a su socio.
+hicimos: La IA de XASKA POS. Responde con los datos reales del negocio, lee la factura del proveedor con una foto y atiende el WhatsApp de XASKA a cualquier hora.
+conecta: [xaska-pos, xaska-co]
+href: /aska
+cta: Conocer Aska

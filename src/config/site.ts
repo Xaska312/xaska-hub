@@ -173,6 +173,7 @@ const baseNav: NavItem[] = [
   { label: 'Productos', href: '/productos' },
   { label: 'Aska', href: '/aska' },
   { label: 'Servicios', href: '/servicios' },
+  { label: 'Trabajos', href: '/trabajos' },
   { label: 'Nosotros', href: '/nosotros' },
   { label: 'Contacto', href: '/contacto' },
 ];

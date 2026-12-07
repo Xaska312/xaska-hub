@@ -21,7 +21,7 @@ export const GET: APIRoute = async () => {
     '',
     `> ${home.seo.description}`,
     '',
-    `${site.name} es una empresa de software de ${site.city}. ${home.pillars.lead}`,
+    `${site.name} es una empresa de software de ${site.city}. ${home.about}`,
     '',
     '## XASKA POS',
     '',
@@ -51,7 +51,7 @@ export const GET: APIRoute = async () => {
     ...faq.items.flatMap((item) => [`### ${item.question}`, '', item.answer, '']),
     '## Páginas',
     '',
-    `- [Inicio](${page('/')}): qué hace XASKA y la caja de XASKA POS para probar.`,
+    `- [Inicio](${page('/')}): qué hace XASKA y la caja de XASKA POS para cada tipo de negocio.`,
     `- [XASKA POS](${page(products.pos.path)}): funciones, pantallas, planes y preguntas.`,
     ...landings.map(
       (item) =>
@@ -59,6 +59,7 @@ export const GET: APIRoute = async () => {
     ),
     `- [Aska](${page(products.aska.path)}): la inteligencia artificial de XASKA POS.`,
     `- [Servicios](${page('/servicios')}): desarrollo a medida, automatización, páginas web, consultoría y equipos.`,
+    `- [Trabajos](${page('/trabajos')}): casos reales de XASKA (xaska.co, XASKA POS, Aska y puntos de venta), con el reto y lo que se hizo.`,
     `- [Nosotros](${page('/nosotros')}): quiénes somos, misión y visión.`,
     `- [Contacto](${page('/contacto')}): WhatsApp, correo y formulario.`,
     '',

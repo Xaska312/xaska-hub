@@ -492,6 +492,28 @@ Registro de decisiones del hub de XASKA: fecha, decisión, motivo y alternativa 
 - **Presupuesto de JavaScript** (`scripts/check-budget.ts`, `pnpm budget`, dentro de `pnpm verify`): por página, inicial ≤ 30 KB y diferido ≤ 100 KB comprimidos. Hoy: de 2,9 a 4,4 KB iniciales y 0 diferidos.
 - "Aska Te Atiende" para negocios sigue en desarrollo (Daniel, 2026-12-07): la página de Aska mantiene "próximamente".
 
+### Sesión 1: inicio "La cuadra conectada" (2026-12-07)
+
+- **Elección:** de 9 bocetos (A–I, en el lienzo de diseño), Daniel eligió el **H**, que une la "cuadra" (G) con el "lienzo de conexiones" (B).
+- **Entrada:** una cuadra al atardecer con los 5 tipos de negocio de `/para/` (tienda, restaurante, droguería, distribuidor, taller). Las ventanas se prenden al cargar, cae la noche al bajar (`animation-timeline: view()`) y de cada local baja un cable de luz hasta la caja. Sin GSAP: todo es CSS. El JavaScript inicial del inicio es de 7,0 KB (gzip), dentro del presupuesto de 30 KB.
+- **La caja según el negocio:** la tienda usa la caja de prueba del inicio (`LiveRegister`); los demás, las escenas que ya existían en sus páginas. Sin JavaScript los locales son enlaces a `/para/...`; con JavaScript son pestañas (flechas, Inicio y Fin).
+- **Texto sin inventar:** "Una caja para cada local de la cuadra" (no "toda la cuadra vende con XASKA", que daría a entender clientes que no hay). Se dice "sigue vendiendo aunque se vaya el internet", no "se fue la luz".
+- **Lo que se quitó del inicio:** las pestañas Vende/Fía/Cobra/Controla, el bloque grande de XASKA POS, la banda de Aska, los pilares, la lista de servicios, "Por qué" y "Cómo trabajamos". Su lugar lo toman el mapa "Una caja, y todo lo que se conecta a ella" (XASKA POS al centro; Aska, Equipos, Páginas web y A la medida alrededor), "Lo que hemos hecho", la parte humana, las preguntas y el cierre "¿Prendemos tu local?".
+- **Foto de Daniel:** el bloque humano la muestra solo cuando exista `src/assets/fotos/daniel-trabajando.jpg` (`photoExists`); mientras tanto va sin recuadro de placeholder, para no dejar un hueco visible en la portada.
+- **Medido (390 px):** de 12.219 a 7.239 px de alto. Lighthouse local (sin gzip): celular 96–97, escritorio 100, accesibilidad 100. El inicio anterior daba 98 con la misma medición: el HTML y el CSS de las escenas suman unos 8 KB comprimidos.
+- `ChapterTabs.astro` queda sin uso: se puede reutilizar en la sesión 4 (índice por capítulos de XASKA POS) o borrar en la 9.
+
+### Sesión 3: Páginas web "Escribe tu nombre" y la página Trabajos (2026-12-07)
+
+- **Elección:** de 11 bocetos (J–R), Daniel eligió **N** para Páginas web y **R** para Trabajos.
+- **Páginas web** (`src/pages/servicios/paginas-web.astro`, ya no sale de `[servicio].astro`): el visitante escribe el nombre de su negocio, elige el tipo y un color, y ve su página en un celular con su dominio de ejemplo. Todo lo que dice el nombre en la página y el mensaje de WhatsApp para cotizar se actualizan (`YourSite.astro`, `WhatsAppButton live`). No se guarda ni se envía nada: el texto va con `textContent` y solo sale si el visitante manda el mensaje. Reemplaza a `WebPreview.astro` (borrado).
+- **Trabajos** (`/trabajos`, casos en `src/content/trabajos/`): el cielo de noche sobre la cuadra del inicio. Cada trabajo es una estrella (enlace a su caso en la misma página) y las líneas muestran qué se conecta con qué; "Tu proyecto" es una estrella punteada que abre WhatsApp. Sin JavaScript el cielo es una lista de enlaces. Las posiciones van en `data-x`/`data-y` y se pasan con CSSOM por la CSP.
+- **Casos publicados:** xaska.co, XASKA POS, Aska y Puntos de venta. Un caso de cliente (por ejemplo Farmalider) solo sale con su permiso (`publicado: false` lo deja fuera). Lo medido de xaska.co es real (accesibilidad 100 en Lighthouse, JavaScript inicial bajo 10 KB, más de 300 pruebas): actualizarlo si cambia.
+- **Menú:** "Trabajos" entra al menú principal. Entre 1024 y 1280 px no cabía todo: ahí se ocultan "Inicio" y "Nosotros" (siguen en el menú del celular y en el pie de página).
+- **Miniaturas:** `WorkShot.astro` dibuja la miniatura de cada trabajo (web, pos, ia, equipos) sin capturas de pantalla; la usan el inicio y Trabajos.
+- **Líneas animadas:** las líneas con `vector-effect: non-scaling-stroke` no se pueden "dibujar" con `pathLength` (el trazo se queda a medias). Los cables del inicio aparecen con `clip-path`; las líneas del mapa y de Trabajos, con opacidad.
+- **Medido (Lighthouse local, celular):** Páginas web 99 / 100 accesibilidad; Trabajos 99 / 100, sin saltos (el alto del cielo se reserva con `@media (scripting: enabled)`).
+
 ## Tabla de contrastes (WCAG 2.2 AA)
 
 Texto normal ≥ 4,5:1. Texto grande y componentes de interfaz ≥ 3:1.

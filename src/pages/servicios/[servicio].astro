@@ -1,7 +1,7 @@
 ---
 /**
  * Página propia de cada servicio: /servicios/desarrollo-a-medida, /servicios/automatizacion,
- * /servicios/paginas-web, /servicios/consultoria y /servicios/equipos-y-computadores.
+ * /servicios/consultoria y /servicios/equipos-y-computadores.
  * Contenido en src/content/services/<servicio>.md; color en src/styles/segments.css;
  * ilustración interactiva en src/components/services/. Sin precios: cada trabajo se cotiza.
  */
@@ -15,14 +15,14 @@ import RomboList from '@/components/RomboList.astro';
 import WhatsAppButton from '@/components/WhatsAppButton.astro';
 import CustomBuilder from '@/components/services/CustomBuilder.astro';
 import AutomationFlow from '@/components/services/AutomationFlow.astro';
-import WebPreview from '@/components/services/WebPreview.astro';
 import Diagnosis from '@/components/services/Diagnosis.astro';
 import KitChooser from '@/components/services/KitChooser.astro';
 import { serviceIcon } from '@/lib/service-icons';
 import { contact } from '@/config/site';
 
 export const getStaticPaths = (async () => {
-  const services = await getCollection('services');
+  // Páginas web tiene página propia (servicios/paginas-web.astro, sesión 3).
+  const services = (await getCollection('services')).filter((entry) => entry.id !== 'paginas-web');
   return services.map((entry) => ({ params: { servicio: entry.id }, props: { entry } }));
 }) satisfies GetStaticPaths;
 
@@ -87,7 +87,6 @@ const ownCta = id === 'desarrollo-a-medida' || id === 'consultoria';
         <div class="min-w-0">
           {id === 'desarrollo-a-medida' && <CustomBuilder cta={service.hero.cta} />}
           {id === 'automatizacion' && <AutomationFlow />}
-          {id === 'paginas-web' && <WebPreview />}
           {id === 'consultoria' && <Diagnosis />}
           {id === 'equipos-y-computadores' && <KitChooser />}
         </div>

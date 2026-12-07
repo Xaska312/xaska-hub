@@ -34,8 +34,10 @@ function isCurrent(href: string): boolean {
       <ul class="flex items-center gap-1 rounded-full border border-line bg-surface p-1">
         {mainNav.map((item) => (
           <Fragment>
-            {/* Entre 1024 y 1280 px no cabe todo: "Inicio" se oculta (el logo lleva al inicio). */}
-            <li class:list={[item.href === '/' && 'hidden xl:block']}>
+            {/* Entre 1024 y 1280 px no cabe todo: se ocultan "Inicio" (el logo lleva al inicio) y "Nosotros" (está en el pie de página). */}
+            <li
+              class:list={[(item.href === '/' || item.href === '/nosotros') && 'hidden xl:block']}
+            >
               <a
                 href={item.href}
                 aria-current={isCurrent(item.href) ? 'page' : undefined}

@@ -1,0 +1,14 @@
+title: XASKA POS
+kind: pos
+label: Software propio
+order: 2
+estrella:
+  x: 62
+  y: 42
+  size: l
+  color: indigo
+reto: Una caja para pymes que no se detenga cuando se va el internet y que se aprenda en minutos.
+hicimos: Un punto de venta en la web con fiado, inventario, cierre de caja y módulos para restaurantes y droguerías. Funciona en el computador, la tablet o el celular.
+conecta: [xaska-co, aska, puntos-de-venta]
+href: /productos/xaska-pos
+cta: Conocer XASKA POS

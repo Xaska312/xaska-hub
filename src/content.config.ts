@@ -23,8 +23,18 @@ const home = defineCollection({
   loader: glob({ pattern: 'index.yaml', base: './src/content/home' }),
   schema: z.object({
     seo: z.object({ title: text, description: text }),
-    hero: z.object({ title: text, lead: text, badge: text }),
-    // Caja de prueba de la portada: productos de ejemplo (precio en pesos, sin decimales).
+    // Entrada "La cuadra conectada": los locales son ids de src/content/landings/.
+    cuadra: z.object({
+      eyebrow: text,
+      title: z.object({ before: text, accent: text }),
+      lead: text,
+      hint: text,
+      locales: z
+        .array(z.object({ id: z.string().regex(/^[a-z]+$/), label: text }))
+        .min(3)
+        .max(6),
+    }),
+    // Caja de prueba de la tienda: productos de ejemplo (precio en pesos, sin decimales).
     register: z.object({
       caption: text,
       products: z
@@ -32,53 +42,26 @@ const home = defineCollection({
         .min(3)
         .max(6),
     }),
-    // Pestañas Vende / Fía / Cobra / Controla, con renglones de ejemplo.
-    chapters: z.object({
+    ecosistema: z.object({
+      eyebrow: text,
       title: text,
-      note: text,
-      items: z
-        .array(
-          z.object({
-            id: z.string().regex(/^[a-z]+$/),
-            title: text,
-            text: text,
-            rows: z
-              .array(z.object({ label: text, value: text }))
-              .min(2)
-              .max(4),
-          }),
-        )
+      center: z.object({ title: text, text: text }),
+      nodes: z
+        .array(z.object({ title: text, text: text, href: z.string().startsWith('/'), link: text }))
         .length(4),
     }),
-    pillars: z.object({
+    trabajos: z.object({
       title: text,
       lead: text,
       items: z
-        .array(
-          z.object({
-            title: text,
-            text: text,
-            link: z.object({ label: text, href: text }).optional(),
-          }),
-        )
-        .length(3),
-    }),
-    pos: z.object({ title: text, lead: text, highlights: z.array(text).min(3).max(8) }),
-    services: z.object({ title: text, lead: text }),
-    why: z.object({
-      title: text,
-      items: z
-        .array(z.object({ title: text, text: text }))
-        .min(2)
+        .array(z.object({ title: text, text: text, kind: z.enum(['web', 'pos']) }))
+        .min(1)
         .max(4),
+      link: z.object({ label: text, href: z.string().startsWith('/') }),
     }),
-    process: z.object({
-      title: text,
-      steps: z
-        .array(z.object({ title: text, text: text }))
-        .min(3)
-        .max(5),
-    }),
+    humano: z.object({ title: text, text: text }),
+    about: text,
+    posHighlights: z.array(text).min(3).max(8),
     closing: z.object({ title: text, text: text }),
   }),
 });
@@ -359,6 +342,34 @@ const legal = defineCollection({
   }),
 });
 
+/**
+ * Trabajos (/trabajos, sesión 3): cada archivo es un caso real. Nada inventado: un caso de un
+ * cliente solo se publica con su permiso (`publicado: false` lo deja fuera del sitio).
+ * `estrella` ubica el caso en el cielo de la página (porcentajes del recuadro).
+ */
+const trabajos = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/trabajos' }),
+  schema: z.object({
+    title: text,
+    kind: z.enum(['web', 'pos', 'ia', 'equipos']),
+    label: text,
+    order: z.number().int(),
+    publicado: z.boolean().default(true),
+    estrella: z.object({
+      x: z.number().min(5).max(95),
+      y: z.number().min(5).max(80),
+      size: z.enum(['s', 'm', 'l']),
+      color: z.enum(['ambar', 'indigo', 'rosa', 'verde']),
+    }),
+    reto: text,
+    hicimos: text,
+    medido: z.array(text).max(4).default([]),
+    conecta: z.array(z.string()).default([]),
+    href: z.string().startsWith('/'),
+    cta: text,
+  }),
+});
+
 export const collections = {
   legal,
   home,
@@ -371,4 +382,5 @@ export const collections = {
   faq,
   landings,
   hardwareLine,
+  trabajos,
 };

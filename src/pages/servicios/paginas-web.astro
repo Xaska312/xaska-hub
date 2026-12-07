@@ -1,0 +1,275 @@
+---
+/**
+ * Páginas web (sesión 3 del plan, boceto N "Escribe tu nombre", 2026-12-07).
+ * Página propia (ya no sale de [servicio].astro): el visitante escribe el nombre de su negocio
+ * y la página entera se vuelve suya, hasta el mensaje de WhatsApp para cotizar.
+ * Textos base en src/content/services/paginas-web.md.
+ */
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Section from '@/components/Section.astro';
+import Card from '@/components/Card.astro';
+import Icon from '@/components/Icon.astro';
+import WorkShot from '@/components/WorkShot.astro';
+import WhatsAppButton from '@/components/WhatsAppButton.astro';
+import YourSite from '@/components/services/YourSite.astro';
+import { serviceIcon } from '@/lib/service-icons';
+
+const entry = await getEntry('services', 'paginas-web');
+if (!entry) throw new Error('Falta src/content/services/paginas-web.md');
+const service = entry.data;
+const others = (await getCollection('services'))
+  .filter((item) => item.id !== entry.id)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const defaultName = 'Panadería Doña Rosa';
+const steps = [
+  {
+    title: 'Nos cuentas por WhatsApp',
+    text: 'Qué vende {name}, a quién y qué quieres que la gente haga al entrar.',
+  },
+  {
+    title: 'Eliges entre bocetos',
+    text: 'Te mostramos dos o tres diseños y escoges el que más te guste.',
+  },
+  {
+    title: 'La publicamos',
+    text: 'Con tu dominio, rápida en el celular y lista para que Google la encuentre.',
+  },
+  {
+    title: 'Te enseñamos a cambiarla',
+    text: 'Precios, fotos y horarios los actualizas tú cuando quieras.',
+  },
+];
+---
+
+<BaseLayout
+  title={service.seo.title}
+  description={service.seo.description}
+  whatsappMessage={service.whatsapp}
+>
+  <div class="seg-paginas-web">
+    <section class="pw-hero on-deep" aria-labelledby="servicio">
+      <div class="mx-auto flex w-full max-w-(--container-page) flex-col gap-8 px-4 pt-6 pb-12 sm:px-6 sm:pt-10 sm:pb-16 lg:px-8">
+        <nav aria-label="Ruta" class="text-sm text-muted">
+          <a class="link" href="/servicios">
+            Servicios
+          </a>
+          <span aria-hidden="true"> › </span>
+          <span aria-current="page">{service.title}</span>
+        </nav>
+        <div class="flex max-w-3xl flex-col gap-4">
+          <span class="pw-eyebrow">
+            <Icon name={serviceIcon(entry.id)} size={18} />
+            {service.title} · Ibagué
+          </span>
+          <h1
+            id="servicio"
+            class="text-[2.4rem] leading-[1.04] sm:text-5xl lg:text-[3.6rem] lg:leading-[1.02]"
+          >
+            Escribe el nombre de tu negocio.{' '}
+            <span class="pw-accent">Esta página se vuelve tuya.</span>
+          </h1>
+          <p class="max-w-[54ch] text-lg text-muted">
+            Así podría verse tu página web. La de verdad la diseñamos contigo, sin plantillas
+            genéricas, para que te encuentren y te escriban.
+          </p>
+        </div>
+        <YourSite />
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <WhatsAppButton
+            message={service.whatsapp}
+            label="Cotizar esta página"
+            variant="solid"
+            live
+          />
+          <p class="text-sm text-muted">El mensaje ya lleva el nombre y el color que elegiste.</p>
+        </div>
+      </div>
+    </section>
+
+    <Section labelledby="como-es" class="pt-12 sm:pt-16">
+      <h2 id="como-es" class="max-w-[24ch] text-3xl sm:text-4xl">
+        Así de fácil se siente trabajar con nosotros.
+      </h2>
+      <ol class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((step, index) => {
+          const [before, after] = step.text.split('{name}');
+          return (
+            <li class="reveal bento flex flex-col gap-3 rounded-block p-6">
+              <span class="pw-step" aria-hidden="true">
+                {index + 1}
+              </span>
+              <h3 class="text-lg">{step.title}</h3>
+              <p class="text-muted">
+                {before}
+                {after !== undefined && (
+                  <>
+                    <span data-site-name>{defaultName}</span>
+                    {after}
+                  </>
+                )}
+              </p>
+            </li>
+          );
+        })}
+      </ol>
+    </Section>
+
+    <Section labelledby="incluye">
+      <div class="grid gap-4 lg:grid-cols-12">
+        <div class="bento flex flex-col gap-5 rounded-panel p-7 sm:p-9 lg:col-span-7">
+          <h2 id="incluye" class="text-3xl">
+            Lo que siempre incluye
+          </h2>
+          <ul class="grid gap-4 sm:grid-cols-2">
+            {service.highlights.map((item) => (
+              <li class="flex gap-3">
+                <span class="pw-check" aria-hidden="true">
+                  <Icon name="check" size={18} />
+                </span>
+                <span>
+                  <span class="block font-bold">{item.title}</span>
+                  <span class="text-muted">{item.text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="seg-panel flex flex-col gap-4 rounded-panel p-7 sm:p-9 lg:col-span-5">
+          <h2 class="text-2xl">Puede ser</h2>
+          <ul class="flex flex-col gap-3">
+            {service.examples.map((example) => (
+              <li class="pw-example">{example}</li>
+            ))}
+          </ul>
+          <p>{service.forWho}</p>
+        </div>
+      </div>
+    </Section>
+
+    <Section labelledby="prueba">
+      <a
+        href="/trabajos"
+        class="pw-proof on-deep bento-link grid items-center gap-6 rounded-panel p-6 sm:p-8 lg:grid-cols-2"
+      >
+        <WorkShot kind="web" />
+        <span class="flex flex-col gap-3">
+          <span class="pw-eyebrow">La prueba</span>
+          <span id="prueba" class="text-3xl font-extrabold tracking-tight">
+            Esta misma página la hicimos nosotros.
+          </span>
+          <span class="text-muted">
+            Mira xaska.co, XASKA POS y lo demás que hemos construido, con el reto y lo que se puede
+            medir de cada uno.
+          </span>
+          <span class="inline-flex items-center gap-1 font-bold text-accent">
+            Ver trabajos
+            <Icon name="arrow" size={18} />
+          </span>
+        </span>
+      </a>
+    </Section>
+
+    <Section labelledby="cierre">
+      <Card
+        tone="deep"
+        size="panel"
+        class="grid items-center gap-8 lg:grid-cols-[1fr_auto] lg:p-14"
+      >
+        <h2 id="cierre" class="text-3xl sm:text-5xl">
+          ¿Le hacemos su página a <span data-site-name>{defaultName}</span>?
+        </h2>
+        <WhatsAppButton
+          message={service.whatsapp}
+          label="Cotizar por WhatsApp"
+          variant="solid"
+          live
+        />
+      </Card>
+    </Section>
+
+    <Section labelledby="otros-servicios">
+      <h2 id="otros-servicios" class="text-2xl">
+        Otros servicios
+      </h2>
+      <ul class="mt-6 flex flex-wrap gap-2">
+        {others.map((item) => (
+          <li class={`seg-${item.id}`}>
+            <a
+              href={`/servicios/${item.id}`}
+              class="press inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-5 font-semibold hover:border-(--seg)"
+            >
+              <span class="text-(--seg-strong)">
+                <Icon name={serviceIcon(item.id)} size={18} />
+              </span>
+              {item.data.title}
+            </a>
+          </li>
+        ))}
+        <li>
+          <a
+            href="/servicios"
+            class="press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 font-semibold hover:border-ink"
+          >
+            Todos los servicios
+          </a>
+        </li>
+      </ul>
+    </Section>
+  </div>
+</BaseLayout>
+
+<style>
+  .pw-hero {
+    background-image:
+      radial-gradient(60rem 30rem at 85% 10%, rgb(131 24 67 / 0.45), transparent 60%),
+      linear-gradient(180deg, #0b1020 0%, #141a3d 70%, #1e1b4b 100%);
+  }
+  .pw-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    align-self: flex-start;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fcd34d;
+  }
+  .pw-accent {
+    color: #fde68a;
+  }
+  .pw-step {
+    display: inline-flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    background-color: var(--c-accent);
+    font-weight: 800;
+    color: var(--c-on-accent);
+  }
+  .pw-check {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.625rem;
+    background-color: var(--c-accent-soft);
+    color: var(--c-accent);
+  }
+  .pw-example {
+    border-radius: var(--radius-control);
+    background-color: var(--c-surface);
+    padding: 0.875rem 1rem;
+    font-weight: 700;
+  }
+  .pw-proof {
+    color: var(--c-text);
+    text-decoration: none;
+  }
+</style>

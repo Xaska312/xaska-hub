@@ -1,0 +1,14 @@
+title: Puntos de venta
+kind: equipos
+label: Equipos
+order: 4
+estrella:
+  x: 28
+  y: 64
+  size: s
+  color: verde
+reto: Que un negocio abra con su caja lista el primer día, sin pelear con cables ni configuraciones.
+hicimos: Computador, impresora térmica, cajón y lector probados juntos, instalados y configurados con XASKA POS, con capacitación para quien vende.
+conecta: [xaska-pos]
+href: /servicios/equipos-y-computadores
+cta: Ver equipos y computadores

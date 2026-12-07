@@ -309,36 +309,48 @@ test.describe('portada viva', () => {
     await expect(register.getByText('Toca un producto para empezar la venta.')).toBeVisible();
   });
 
-  test('las pestañas Vende, Fía, Cobra y Controla se manejan con teclado', async ({ page }) => {
+  test('la cuadra cambia la caja según el local, también con teclado', async ({ page }) => {
     await page.goto('/');
-    const tablist = page.getByRole('tablist', { name: 'Lo que hace XASKA POS' });
-    const vende = tablist.getByRole('tab', { name: 'Vende' });
-    await expect(vende).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('tabpanel', { name: 'Vende' })).toBeVisible();
-    await vende.focus();
+    const tablist = page.getByRole('tablist', { name: 'Elige un tipo de negocio' });
+    const tienda = tablist.getByRole('tab', { name: /Tienda/ });
+    await expect(tienda).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#caja-tiendas [data-register]')).toBeVisible();
+    await tablist.getByRole('tab', { name: /Restaurante/ }).click();
+    await expect(page.locator('#caja-restaurantes')).toBeVisible();
+    await expect(page.locator('#caja-tiendas')).toBeHidden();
+    await expect(page).toHaveURL(/\/$/);
     await page.keyboard.press('ArrowRight');
-    const fia = tablist.getByRole('tab', { name: 'Fía' });
-    await expect(fia).toBeFocused();
-    await expect(fia).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('tabpanel', { name: 'Fía' })).toBeVisible();
-    await expect(page.getByRole('tabpanel', { name: 'Vende' })).toBeHidden();
+    const drogueria = tablist.getByRole('tab', { name: /Droguería/ });
+    await expect(drogueria).toBeFocused();
+    await expect(page.getByRole('tabpanel', { name: /Droguería/ })).toBeVisible();
     await page.keyboard.press('End');
-    await expect(page.getByRole('tabpanel', { name: 'Controla' })).toBeVisible();
+    await expect(page.locator('#caja-servicios')).toBeVisible();
     await page.keyboard.press('ArrowRight');
-    await expect(vende).toBeFocused();
+    await expect(tienda).toBeFocused();
+    await expect(page.locator('#caja-tiendas')).toBeVisible();
   });
 
-  test('sin JavaScript se ven los cuatro paneles y no las pestañas', async ({ browser }) => {
+  test('sin JavaScript cada local es un enlace a su página y se ve la caja', async ({
+    browser,
+  }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto('/');
-    await expect(page.locator('[role="tablist"]')).toBeHidden();
-    for (const name of ['Vende', 'Fía', 'Cobra', 'Controla']) {
-      await expect(
-        page.locator(`#panel-${name === 'Fía' ? 'fia' : name.toLowerCase()}`),
-      ).toBeVisible();
+    await expect(page.locator('[role="tablist"]')).toHaveCount(0);
+    for (const id of ['tiendas', 'restaurantes', 'droguerias', 'distribuidores', 'servicios']) {
+      await expect(page.locator(`a#local-${id}`)).toHaveAttribute('href', `/para/${id}`);
     }
+    await expect(page.locator('#caja-tiendas [data-register]')).toBeVisible();
+    await expect(page.locator('#caja-restaurantes')).toBeHidden();
     await context.close();
+  });
+
+  test('el inicio menciona XASKA POS y Aska en un solo bloque cada uno', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('main a[href="/aska"]')).toHaveCount(1);
+    await expect(page.locator('#ecosistema')).toHaveText(
+      'Una caja, y todo lo que se conecta a ella.',
+    );
   });
 
   test('la pregunta del internet dice que se puede vender sin conexión', async ({ page }) => {
@@ -456,14 +468,39 @@ test.describe('páginas de servicios', () => {
     await expect(page.locator('[data-steps]')).toContainText('Revisa todo');
   });
 
-  test('páginas web: cambia el negocio y la pantalla', async ({ page }) => {
+  test('páginas web: el nombre que escribes se vuelve la página y el mensaje', async ({ page }) => {
     await page.goto('/servicios/paginas-web');
-    await page.getByRole('button', { name: 'Taller' }).click();
-    await expect(page.locator('[data-out="name"]')).toHaveText('Taller Motos Ya');
-    await page.getByRole('button', { name: 'Celular' }).click();
-    await expect(page.locator('[data-web]')).toHaveAttribute('data-device', 'celular');
+    await page.locator('#ys-name').fill('Taller El Rayo');
+    await page.getByRole('button', { name: 'Taller', exact: true }).click();
     await page.getByRole('button', { name: 'Color Verde' }).click();
-    await expect(page.locator('[data-web]')).toHaveAttribute('data-color', 'verde');
+    await expect(page.locator('[data-your-site]')).toHaveAttribute('data-color', 'verde');
+    await expect(page.locator('[data-site-domain]')).toHaveText('tallerelrayo.co');
+    await expect(page.locator('#cierre')).toHaveText('¿Le hacemos su página a Taller El Rayo?');
+    const href = await page.locator('main [data-site-wa]').first().getAttribute('href');
+    expect(decodeURIComponent(href ?? '')).toContain('página web para Taller El Rayo (taller)');
+    expect(decodeURIComponent(href ?? '')).toContain('color verde');
+  });
+
+  test('trabajos: cada estrella lleva a su caso y "Tu proyecto" a WhatsApp', async ({ page }) => {
+    await page.goto('/trabajos');
+    const stars = page.getByRole('list').filter({ has: page.locator('.star') });
+    await stars.getByRole('link', { name: /XASKA POS/ }).click();
+    await expect(page).toHaveURL(/#caso-xaska-pos$/);
+    await expect(page.locator('#caso-xaska-pos h3')).toHaveText('XASKA POS');
+    await expect(stars.getByRole('link', { name: /Tu proyecto/ })).toHaveAttribute(
+      'href',
+      /^https:\/\/wa\.me\/573245560729\?text=/,
+    );
+  });
+
+  test('trabajos: sin JavaScript las estrellas son una lista de enlaces', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto('/trabajos');
+    await expect(page.locator('.sky-map')).not.toHaveClass(/is-placed/);
+    await expect(page.locator('.sky-map a[href="#caso-xaska-co"]')).toBeVisible();
+    await expect(page.locator('#caso-aska')).toBeVisible();
+    await context.close();
   });
 
   test('consultoría: cuatro respuestas dan una orientación', async ({ page }) => {

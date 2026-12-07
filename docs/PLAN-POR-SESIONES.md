@@ -37,7 +37,7 @@ Lo que usan todas las demás sesiones.
 - Medición: prueba que avise si una página pesa más de lo permitido en JavaScript o baja de 95 en Lighthouse.
 - **Daniel:** lista de fotos y videos a tomar (te la doy en esta sesión).
 
-### Sesión 1 — Inicio
+### Sesión 1 — Inicio — hecha el 2026-12-07, sin commit (boceto H, "La cuadra conectada")
 
 - Bajar de ~12.000 a ~7.000 px en celular: un resumen rápido arriba (qué hace XASKA en una mirada), XASKA POS una sola vez, Aska en un bloque.
 - Entrada con texto animado y la caja viva de XASKA POS como protagonista.
@@ -48,7 +48,7 @@ Lo que usan todas las demás sesiones.
 - Según `xaska-hub/PROMPT-EQUIPOS-Y-COMPUTADORES.md`: "Arma tu punto" con cables que se conectan, garantía clara, precios "desde" con fecha, línea de alto rendimiento.
 - **Daniel:** responder las 9 decisiones de ese prompt y las fotos.
 
-### Sesión 3 — Páginas web como portafolio (nueva página "Trabajos")
+### Sesión 3 — Páginas web como portafolio (nueva página "Trabajos") — hecha el 2026-12-07, sin commit (bocetos N y R)
 
 - `/servicios/paginas-web` pasa a ser la vitrina: qué hacemos, cómo trabajamos y pruebas medibles (velocidad, accesibilidad).
 - Nueva página **Trabajos** con casos reales: xaska.co (cómo se hizo), XASKA POS y, si el cliente autoriza, la tienda de Farmalider.

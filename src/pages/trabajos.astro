@@ -1,0 +1,475 @@
+---
+/**
+ * Trabajos (sesión 3 del plan, boceto R "El cielo de la cuadra", 2026-12-07).
+ *
+ * La noche sobre la cuadra del inicio: cada trabajo es una estrella y las líneas muestran qué
+ * se conecta con qué. Cada estrella es un enlace a su caso, más abajo en la misma página, así
+ * que todo funciona sin JavaScript. Las estrellas se encienden una por una al cargar (solo CSS)
+ * y con movimiento reducido aparecen ya encendidas.
+ *
+ * Casos en src/content/trabajos/. Un caso de cliente solo sale con su permiso (`publicado`).
+ */
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Section from '@/components/Section.astro';
+import Card from '@/components/Card.astro';
+import Icon from '@/components/Icon.astro';
+import RomboList from '@/components/RomboList.astro';
+import WorkShot from '@/components/WorkShot.astro';
+import WhatsAppButton from '@/components/WhatsAppButton.astro';
+import { whatsappUrl } from '@/config/site';
+
+const all = (await getCollection('trabajos'))
+  .filter((entry) => entry.data.publicado)
+  .sort((a, b) => a.data.order - b.data.order);
+const byId = new Map(all.map((entry) => [entry.id, entry]));
+
+// Líneas de la constelación: una por pareja conectada, sin repetir.
+const seen = new Set<string>();
+const lines = all.flatMap((entry) =>
+  entry.data.conecta.flatMap((otherId) => {
+    const other = byId.get(otherId);
+    const key = [entry.id, otherId].sort().join('|');
+    if (!other || seen.has(key)) return [];
+    seen.add(key);
+    return [{ from: entry.data.estrella, to: other.data.estrella }];
+  }),
+);
+
+const message = 'Hola, vi los trabajos de XASKA y quiero cotizar un proyecto.';
+// Estrellas de fondo (decorativas), en porcentajes del cielo.
+const dust = [
+  [8, 10],
+  [18, 40],
+  [40, 8],
+  [52, 26],
+  [88, 30],
+  [92, 8],
+  [46, 58],
+  [70, 70],
+  [12, 74],
+  [84, 52],
+];
+---
+
+<BaseLayout
+  title="Trabajos de XASKA: páginas web y software hechos en Ibagué"
+  description="Lo que hemos construido en XASKA: xaska.co, XASKA POS, Aska y puntos de venta instalados. Cada caso con el reto, lo que hicimos y lo que se puede medir."
+  whatsappMessage={message}
+>
+  <section class="sky on-deep" aria-labelledby="trabajos-titulo">
+    <div class="mx-auto w-full max-w-(--container-page) px-4 pt-8 sm:px-6 sm:pt-14 lg:px-8">
+      <div class="flex max-w-3xl flex-col gap-4">
+        <p class="sky-eyebrow">Trabajos de XASKA</p>
+        <h1 id="trabajos-titulo" class="text-[2.4rem] leading-[1.04] sm:text-6xl sm:leading-[1.02]">
+          Cuando cae la noche en la cuadra, <span class="sky-accent">salen nuestros trabajos.</span>
+        </h1>
+        <p class="max-w-[52ch] text-lg text-muted">
+          Cada estrella es un proyecto y las líneas muestran qué se conecta con qué. Toca una para
+          ver su historia.
+        </p>
+      </div>
+
+      <div class="sky-map" aria-label="Mapa de trabajos">
+        <div class="sky-dust" aria-hidden="true">
+          {dust.map(([x, y]) => (
+            <span class="dust" data-x={x} data-y={y} />
+          ))}
+        </div>
+        <svg class="sky-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {lines.map((line) => (
+            <path d={`M${line.from.x} ${line.from.y} L${line.to.x} ${line.to.y}`} />
+          ))}
+        </svg>
+        <ul class="sky-stars">
+          {all.map((entry, index) => (
+            <li
+              class:list={[
+                'star',
+                `star-${entry.data.estrella.size}`,
+                `star-${entry.data.estrella.color}`,
+              ]}
+              data-x={entry.data.estrella.x}
+              data-y={entry.data.estrella.y}
+              data-i={index}
+            >
+              <a href={`#caso-${entry.id}`} class="star-link">
+                <span class="star-dot" aria-hidden="true" />
+                <span class="star-name">{entry.data.title}</span>
+                <span class="sr-only">{`: ${entry.data.label}`}</span>
+              </a>
+            </li>
+          ))}
+          <li class="star star-s star-nueva" data-x="82" data-y="66">
+            <a href={whatsappUrl(message)} target="_blank" rel="noopener" class="star-link">
+              <span class="star-dot" aria-hidden="true" />
+              <span class="star-name">Tu proyecto</span>
+              <span class="sr-only">(se abre WhatsApp en una pestaña nueva)</span>
+            </a>
+          </li>
+        </ul>
+        <div class="sky-street" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Section labelledby="casos" class="pt-10 sm:pt-14">
+    <h2 id="casos" class="sr-only">
+      Casos
+    </h2>
+    <div class="flex flex-col gap-6">
+      {all.map((entry) => (
+        <article id={`caso-${entry.id}`} class="case reveal bento rounded-panel">
+          <div class="grid gap-6 lg:grid-cols-12 lg:items-center">
+            <div class="lg:col-span-5">
+              <WorkShot kind={entry.data.kind} />
+            </div>
+            <div class="flex flex-col gap-4 lg:col-span-7">
+              <span class="chip self-start">{entry.data.label}</span>
+              <h3 class="text-3xl">{entry.data.title}</h3>
+              <dl class="grid gap-3">
+                <div>
+                  <dt class="font-bold">El reto</dt>
+                  <dd class="mt-1 text-muted">{entry.data.reto}</dd>
+                </div>
+                <div>
+                  <dt class="font-bold">Lo que hicimos</dt>
+                  <dd class="mt-1 text-muted">{entry.data.hicimos}</dd>
+                </div>
+              </dl>
+              {entry.data.medido.length > 0 && (
+                <div>
+                  <p class="font-bold">Lo que se puede medir</p>
+                  <RomboList items={entry.data.medido} class="mt-2" />
+                </div>
+              )}
+              {entry.data.conecta.length > 0 && (
+                <p class="flex flex-wrap items-center gap-2 text-sm">
+                  <span class="text-muted">Se conecta con</span>
+                  {entry.data.conecta
+                    .filter((id) => byId.has(id))
+                    .map((id) => (
+                      <a class="chip" href={`#caso-${id}`}>
+                        {byId.get(id)?.data.title}
+                      </a>
+                    ))}
+                </p>
+              )}
+              <a
+                class="link inline-flex items-center gap-1 self-start font-semibold"
+                href={entry.data.href}
+              >
+                {entry.data.cta}
+                <Icon name="arrow" size={18} />
+              </a>
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </Section>
+
+  <Section labelledby="cierre-trabajos">
+    <Card
+      tone="deep"
+      size="panel"
+      class="sky-close grid items-center gap-8 lg:grid-cols-[1fr_auto] lg:p-14"
+    >
+      <div>
+        <h2 id="cierre-trabajos" class="text-3xl sm:text-5xl">
+          ¿Prendemos una estrella nueva?
+        </h2>
+        <p class="mt-4 max-w-(--container-prose) text-lg text-muted">
+          Tu página, tu programa o tu punto de venta pueden ser el próximo en el cielo de la cuadra.
+          Cuéntanos qué necesitas y te respondemos al instante.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
+        <WhatsAppButton message={message} label="Cotizar por WhatsApp" variant="solid" />
+        <a class="link font-semibold" href="/servicios/paginas-web">
+          Ver páginas web
+        </a>
+      </div>
+    </Card>
+  </Section>
+</BaseLayout>
+
+<script>
+  // Las posiciones van en data-x / data-y: la CSP no deja estilos en línea, así que se pasan
+  // con CSSOM. Sin JavaScript, el mapa se ve como una lista (ver .sky-map:not(.is-placed)).
+  for (const map of document.querySelectorAll<HTMLElement>('.sky-map')) {
+    for (const el of map.querySelectorAll<HTMLElement>('[data-x]')) {
+      el.style.setProperty('--x', `${el.dataset.x ?? 50}%`);
+      el.style.setProperty('--y', `${el.dataset.y ?? 50}%`);
+      if (el.dataset.i) el.style.setProperty('--i', el.dataset.i);
+    }
+    map.classList.add('is-placed');
+  }
+</script>
+
+<style>
+  .sky {
+    position: relative;
+    overflow: hidden;
+    background-image: linear-gradient(180deg, #050816 0%, #0b1020 55%, #141a3d 100%);
+  }
+  .sky-eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fcd34d;
+  }
+  .sky-accent {
+    color: #fde68a;
+  }
+
+  /* Sin JavaScript (o antes de ubicar): lista de estrellas en fila. */
+  .sky-map {
+    position: relative;
+    margin-top: 1.5rem;
+  }
+  .sky-dust,
+  .sky-lines {
+    display: none;
+  }
+  .sky-stars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 1.5rem;
+    padding: 1.5rem 0 2rem;
+  }
+
+  /* El alto del cielo se reserva desde el primer pintado (sin saltos), si hay JavaScript. */
+  @media (scripting: enabled) {
+    .sky-map {
+      aspect-ratio: 9 / 10;
+    }
+    @media (min-width: 640px) {
+      .sky-map {
+        aspect-ratio: 16 / 8;
+      }
+    }
+  }
+  .is-placed .sky-dust,
+  .is-placed .sky-lines {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .is-placed .sky-stars {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0;
+  }
+  .is-placed .star {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    /* El centro de la estrella (no del nombre) queda en x, y: ahí llegan las líneas. */
+    transform: translate(-50%, calc(var(--dot) / -2 - 0.25rem));
+  }
+  .is-placed .dust {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+  }
+
+  .dust {
+    width: 3px;
+    height: 3px;
+    border-radius: 999px;
+    background-color: #ffffff;
+    opacity: 0.7;
+  }
+
+  .sky-lines path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+    stroke: #818cf8;
+    stroke-width: 1.5px;
+    stroke-dasharray: 3 5;
+    opacity: 0.75;
+  }
+
+  .star-ambar {
+    --glow: #fde68a;
+  }
+  .star-indigo {
+    --glow: #a5b4fc;
+  }
+  .star-rosa {
+    --glow: #fda4af;
+  }
+  .star-verde {
+    --glow: #6ee7b7;
+  }
+  .star-nueva {
+    --glow: #9ca3af;
+  }
+  .star.star-nueva {
+    --dot: 2.5rem;
+  }
+
+  .star-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 1rem;
+    padding: 0.25rem;
+    color: #ffffff;
+    text-decoration: none;
+  }
+  .star-link:focus-visible {
+    outline: 3px solid #fde68a;
+    outline-offset: 2px;
+  }
+  .star {
+    --dot: 2.75rem;
+  }
+  .star.star-m {
+    --dot: 3.75rem;
+  }
+  .star.star-l {
+    --dot: 4.75rem;
+  }
+  @media (min-width: 640px) {
+    .star {
+      --dot: 3.5rem;
+    }
+    .star.star-m {
+      --dot: 4.75rem;
+    }
+    .star.star-l {
+      --dot: 6rem;
+    }
+  }
+  .star-dot {
+    width: var(--dot);
+    height: var(--dot);
+    border-radius: 999px;
+    background-image: radial-gradient(
+      circle,
+      var(--glow) 0 28%,
+      color-mix(in srgb, var(--glow) 30%, transparent) 30% 58%,
+      transparent 60%
+    );
+    transition: transform 200ms ease;
+  }
+  .star-link:hover .star-dot {
+    transform: scale(1.12);
+  }
+  .star-nueva .star-dot {
+    background-image: none;
+    border: 2px dashed #9ca3af;
+  }
+  .star-name {
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  .star-nueva .star-name {
+    color: #c7d2fe;
+  }
+
+  /* La cuadra, de noche, al pie del cielo. */
+  .sky-street {
+    position: absolute;
+    right: -1rem;
+    bottom: 0;
+    left: -1rem;
+    display: none;
+    align-items: flex-end;
+    gap: 0.5rem;
+    height: 3.5rem;
+  }
+  .is-placed .sky-street {
+    display: flex;
+  }
+  .sky-street span {
+    flex: 1;
+    height: 70%;
+    border-radius: 0.4rem 0.4rem 0 0;
+    background-color: #0f1430;
+  }
+  .sky-street span:nth-child(2) {
+    height: 100%;
+  }
+  .sky-street span:nth-child(3) {
+    height: 55%;
+  }
+  .sky-street span:nth-child(4) {
+    height: 85%;
+  }
+  .sky-street span:nth-child(5) {
+    height: 60%;
+  }
+
+  .case {
+    scroll-margin-top: 6rem;
+    padding: 1.25rem;
+    transition: box-shadow 300ms ease;
+  }
+  @media (min-width: 640px) {
+    .case {
+      padding: 2rem;
+    }
+  }
+  .case:target {
+    box-shadow: 0 0 0 3px var(--c-accent);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .is-placed .star {
+      animation: star-on 700ms ease-out both;
+      animation-delay: calc(300ms + var(--i, 4) * 220ms);
+    }
+    .is-placed .sky-lines path {
+      animation: line-draw 1.2s ease-out 1.3s both;
+    }
+    .dust:nth-child(odd) {
+      animation: twinkle 3.2s ease-in-out infinite;
+    }
+    .dust:nth-child(even) {
+      animation: twinkle 4.4s ease-in-out 1s infinite;
+    }
+  }
+  @keyframes star-on {
+    from {
+      opacity: 0;
+      scale: 0.4;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @keyframes line-draw {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 0.75;
+    }
+  }
+  @keyframes twinkle {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+    50% {
+      opacity: 0.9;
+    }
+  }
+</style>
