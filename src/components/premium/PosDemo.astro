@@ -1,0 +1,661 @@
+---
+/**
+ * La caja de XASKA POS en un computador, como se ve en app.xaska.co (pantalla Vender, modo
+ * oscuro), con un celular que recibe el recibo por WhatsApp. Productos y precios de ejemplo.
+ *
+ * - Al cargar, la caja vende sola (demostración). En cuanto el visitante toca un producto o
+ *   Cobrar, la demostración se detiene y la caja queda en sus manos.
+ * - No guarda nada ni habla con ningún servidor. Cada cambio se anuncia (aria-live).
+ * - Con movimiento reducido no hay demostración automática: la caja espera al visitante.
+ * - Sin JavaScript se ve la caja con su mensaje inicial.
+ */
+import Device from './Device.astro';
+import { formatPesos } from '@/lib/money';
+
+interface Props {
+  products: readonly { name: string; price: number }[];
+  caption: string;
+}
+const { products, caption } = Astro.props;
+const stock = [11, 7, 9, 4, 6, 12];
+---
+
+<div class="pd" data-pos-demo>
+  <Device kind="laptop" class="pd-laptop">
+    <div class="pos">
+      <div class="pos-bar">
+        <span class="pos-brand">XASKA</span>
+        <span class="pos-chip">Caja abierta</span>
+        <span class="pos-online">En línea</span>
+      </div>
+      <div class="pos-body">
+        <div class="pos-left">
+          <div class="pos-search" aria-hidden="true">
+            Escanea o escribe el código
+          </div>
+          <div class="pos-cats" aria-hidden="true">
+            <span>Favoritos</span>
+            <span class="on">Todos</span>
+            <span>Bebidas</span>
+            <span>Despensa</span>
+          </div>
+          <ul class="pos-tiles" aria-label="Productos de ejemplo">
+            {products.map((product, i) => (
+              <li>
+                <button
+                  type="button"
+                  class="pos-tile"
+                  data-name={product.name}
+                  data-price={product.price}
+                >
+                  <span class="pos-letter" aria-hidden="true">
+                    {product.name.charAt(0)}
+                  </span>
+                  <span class="pos-name">{product.name}</span>
+                  <span class="pos-price">
+                    {formatPesos(product.price)}
+                    <small aria-hidden="true">{stock[i] ?? 5} disp.</small>
+                  </span>
+                  <span class="sr-only">, agregar a la venta</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <section class="pos-right" aria-label="Venta">
+          <div class="pos-client">
+            <small>Cliente</small>
+            <b>Consumidor final</b>
+          </div>
+          <ul class="pos-lines" data-lines>
+            <li class="pos-empty" data-empty>
+              Toca un producto para empezar la venta.
+            </li>
+          </ul>
+          <div class="pos-pay">
+            <p class="pos-row">
+              <span>Artículos</span>
+              <span data-count>0</span>
+            </p>
+            <p class="pos-total">
+              <span>Total</span>
+              <strong data-total>$0</strong>
+            </p>
+            <button type="button" class="pos-cobrar" data-action="pay">
+              Cobrar
+            </button>
+          </div>
+          <div class="pos-done" data-done hidden>
+            <span class="pos-check" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m5 12.5 4.5 4.5L19 7.5" />
+              </svg>
+            </span>
+            <b>Venta registrada</b>
+            <span data-paid>$0</span>
+            <button type="button" class="pos-new" data-action="reset">
+              Nueva venta
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </Device>
+
+  <Device kind="phone" class="pd-phone">
+    <div class="wa" aria-hidden="true">
+      <div class="wa-bar">
+        <b>Recibos XASKA</b>
+        <small>en línea</small>
+      </div>
+      <div class="wa-chat">
+        <div class="wa-bubble" data-receipt>
+          <b>Recibo de compra</b>
+          Gracias por tu compra.
+          <span class="wa-total">
+            <span>Total</span>
+            <span data-receipt-total>$0</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </Device>
+
+  <p class="sr-only" aria-live="polite" data-announce></p>
+  <p class="pd-caption">{caption}</p>
+</div>
+
+<style>
+  .pd {
+    position: relative;
+    max-width: 62rem;
+    margin: 0 auto;
+  }
+  .pd :global(.pd-laptop) {
+    width: 86%;
+  }
+  .pd :global(.pd-phone) {
+    position: absolute;
+    right: 0;
+    bottom: 3rem;
+    width: clamp(5.5rem, 17%, 11rem);
+    rotate: 4deg;
+  }
+  @media (max-width: 640px) {
+    .pd :global(.pd-laptop) {
+      width: 88%;
+    }
+    .pd :global(.pd-phone) {
+      bottom: 2.75rem;
+      width: 22%;
+    }
+  }
+  .pd-caption {
+    margin-top: 1.25rem;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--c-muted);
+  }
+
+  /* La pantalla Vender de XASKA POS (colores de la app). */
+  .pos {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.6cqw;
+    padding: 1.8cqw;
+    font-size: 1.45cqw;
+  }
+  .pos-bar {
+    display: flex;
+    align-items: center;
+    gap: 1.6cqw;
+    border: 1px solid #222e34;
+    border-radius: 1.4cqw;
+    background-color: #121b1f;
+    padding: 1.1cqw 1.6cqw;
+  }
+  .pos-brand {
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+  .pos-chip {
+    border-radius: 99px;
+    background-color: rgb(52 211 153 / 0.15);
+    padding: 0.3cqw 1cqw;
+    font-weight: 700;
+    color: #6ee7b7;
+  }
+  .pos-online {
+    margin-left: auto;
+    color: #9ea9b1;
+  }
+  .pos-online::before {
+    content: '';
+    display: inline-block;
+    width: 0.8cqw;
+    height: 0.8cqw;
+    margin-right: 0.6cqw;
+    border-radius: 50%;
+    background-color: #34d399;
+  }
+  .pos-body {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 1.6cqw;
+    min-height: 0;
+  }
+  .pos-left {
+    display: flex;
+    flex-direction: column;
+    gap: 1.3cqw;
+    min-height: 0;
+  }
+  .pos-search {
+    border: 1px solid #222e34;
+    border-radius: 1.2cqw;
+    background-color: #0e1619;
+    padding: 1.3cqw 1.6cqw;
+    color: #6b7880;
+  }
+  .pos-cats {
+    display: flex;
+    gap: 0.9cqw;
+    overflow: hidden;
+  }
+  .pos-cats span {
+    flex-shrink: 0;
+    border: 1px solid #222e34;
+    border-radius: 99px;
+    padding: 0.6cqw 1.4cqw;
+    color: #c9d1d9;
+  }
+  .pos-cats .on {
+    border-color: transparent;
+    background-color: #a5b4fc;
+    color: #1e1b4b;
+    font-weight: 700;
+  }
+  .pos-tiles {
+    display: grid;
+    flex: 1;
+    align-content: start;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.1cqw;
+    min-height: 0;
+  }
+  .pos-tiles li {
+    display: flex;
+  }
+  .pos-tile {
+    display: flex;
+    width: 100%;
+    min-height: 16cqw;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6cqw;
+    border: 1px solid #222e34;
+    border-radius: 1.3cqw;
+    background-color: #121b1f;
+    padding: 1.2cqw;
+    text-align: left;
+    color: #f3f4f6;
+    font: inherit;
+    cursor: pointer;
+    transition:
+      transform 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+  .pos-tile:hover {
+    border-color: #4f46e5;
+  }
+  .pos-tile:focus-visible {
+    outline: 2px solid #a5b4fc;
+    outline-offset: 1px;
+  }
+  .pos-tile.is-tap {
+    transform: scale(0.94);
+    border-color: #818cf8;
+    box-shadow: 0 0 0 1px #818cf8;
+  }
+  .pos-letter {
+    display: grid;
+    width: 2.6cqw;
+    height: 2.6cqw;
+    place-items: center;
+    border-radius: 0.7cqw;
+    background-color: #312e81;
+    font-weight: 800;
+    color: #c7d2fe;
+  }
+  .pos-name {
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .pos-price {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    font-weight: 800;
+  }
+  .pos-price small {
+    border-radius: 99px;
+    background-color: #1c262b;
+    padding: 0.2cqw 0.7cqw;
+    font-size: 0.8em;
+    font-weight: 600;
+    color: #9ea9b1;
+  }
+
+  .pos-right {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2cqw;
+    min-height: 0;
+  }
+  .pos-client {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #222e34;
+    border-radius: 1.3cqw;
+    background-color: #121b1f;
+    padding: 1.2cqw 1.4cqw;
+  }
+  .pos-client small {
+    color: #9ea9b1;
+  }
+  .pos-lines {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.8cqw;
+    overflow: hidden;
+    border: 1px solid #222e34;
+    border-radius: 1.3cqw;
+    background-color: #121b1f;
+    padding: 1.3cqw 1.4cqw;
+  }
+  .pos-empty {
+    margin: auto;
+    text-align: center;
+    color: #9ea9b1;
+  }
+  .pos-lines :global(.pos-line) {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.8cqw;
+  }
+  .pos-lines :global(.pos-line span) {
+    color: #c9d1d9;
+  }
+  .pos-pay {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6cqw;
+    border-radius: 1.6cqw;
+    background-image: linear-gradient(160deg, #7c83f7, #a5b4fc);
+    padding: 1.4cqw 1.6cqw;
+    color: #1e1b4b;
+  }
+  .pos-row,
+  .pos-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .pos-total strong {
+    font-size: 2.4em;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  .pos-cobrar,
+  .pos-new {
+    border: 0;
+    border-radius: 1.2cqw;
+    background-color: #312e81;
+    padding: 1.1cqw 0;
+    color: #ffffff;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+      transform 160ms ease,
+      background-color 160ms ease;
+  }
+  .pos-cobrar:hover,
+  .pos-new:hover {
+    background-color: #1e1b4b;
+  }
+  .pos-cobrar.is-tap {
+    transform: scale(0.95);
+  }
+  .pos-cobrar:focus-visible,
+  .pos-new:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+  .pos-done {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8cqw;
+    border-radius: 1.6cqw;
+    background-color: rgb(18 27 31 / 0.96);
+    text-align: center;
+  }
+  .pos-done[hidden] {
+    display: none;
+  }
+  .pos-done b {
+    font-size: 1.5em;
+  }
+  .pos-done [data-paid] {
+    font-size: 1.3em;
+    font-weight: 800;
+    color: #a5b4fc;
+  }
+  .pos-new {
+    padding: 1cqw 2.4cqw;
+    background-color: #4f46e5;
+  }
+  .pos-check {
+    display: grid;
+    width: 5cqw;
+    height: 5cqw;
+    place-items: center;
+    border-radius: 50%;
+    background-color: #4f46e5;
+  }
+  .pos-check svg {
+    width: 50%;
+    stroke: #ffffff;
+  }
+
+  /* Celular con WhatsApp. */
+  .wa {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: #e9e3da;
+    font-size: 6.4cqw;
+    color: #111827;
+  }
+  .wa-bar {
+    display: flex;
+    flex-direction: column;
+    background-color: #075e54;
+    padding: 18cqw 7cqw 5cqw;
+    color: #ffffff;
+  }
+  .wa-bar small {
+    opacity: 0.8;
+  }
+  .wa-chat {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 7cqw 5cqw;
+  }
+  .wa-bubble {
+    display: flex;
+    flex-direction: column;
+    gap: 2cqw;
+    border-radius: 1cqw 6cqw 6cqw;
+    background-color: #ffffff;
+    padding: 6cqw;
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+    transition:
+      opacity 400ms ease,
+      transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1.2);
+  }
+  .wa-bubble.is-on {
+    opacity: 1;
+    transform: none;
+  }
+  .wa-bubble b {
+    color: #4f46e5;
+  }
+  .wa-total {
+    display: flex;
+    justify-content: space-between;
+    border-radius: 3cqw;
+    background-color: #f3f4f6;
+    padding: 4cqw;
+    font-weight: 800;
+  }
+
+  @media (max-width: 640px) {
+    .pos {
+      font-size: 2.1cqw;
+    }
+    .pos-body {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    }
+    .pos-tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pos-tiles li:nth-child(n + 5),
+    .pos-cats span:nth-child(n + 3),
+    .pos-online {
+      display: none;
+    }
+    .pos-letter {
+      width: 3.6cqw;
+      height: 3.6cqw;
+    }
+  }
+</style>
+
+<script>
+  import { formatPesos } from '@/lib/money';
+
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-pos-demo]')) {
+    const tiles = [...root.querySelectorAll<HTMLButtonElement>('button[data-name]')];
+    const lines = root.querySelector<HTMLUListElement>('[data-lines]');
+    const empty = root.querySelector<HTMLElement>('[data-empty]');
+    const total = root.querySelector<HTMLElement>('[data-total]');
+    const count = root.querySelector<HTMLElement>('[data-count]');
+    const pay = root.querySelector<HTMLButtonElement>('[data-action="pay"]');
+    const reset = root.querySelector<HTMLButtonElement>('[data-action="reset"]');
+    const done = root.querySelector<HTMLElement>('[data-done]');
+    const paid = root.querySelector<HTMLElement>('[data-paid]');
+    const receipt = root.querySelector<HTMLElement>('[data-receipt]');
+    const receiptTotal = root.querySelector<HTMLElement>('[data-receipt-total]');
+    const announce = root.querySelector<HTMLElement>('[data-announce]');
+    if (!lines || !empty || !total || !count || !pay || !reset || !done || !paid) continue;
+
+    const cart = new Map<string, { price: number; qty: number }>();
+    let auto = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sum = () => [...cart.values()].reduce((acc, line) => acc + line.price * line.qty, 0);
+    const items = () => [...cart.values()].reduce((acc, line) => acc + line.qty, 0);
+
+    const render = () => {
+      const rows = [...cart.entries()].map(([name, line]) => {
+        const row = document.createElement('li');
+        row.className = 'pos-line';
+        const label = document.createElement('span');
+        label.textContent = `${line.qty} × ${name}`;
+        const value = document.createElement('b');
+        value.textContent = formatPesos(line.price * line.qty);
+        row.append(label, value);
+        return row;
+      });
+      lines.replaceChildren(...(rows.length ? rows : [empty]));
+      total.textContent = formatPesos(sum());
+      count.textContent = String(items());
+    };
+
+    const add = (tile: HTMLButtonElement, speak: boolean) => {
+      const name = tile.dataset.name ?? '';
+      const price = Number(tile.dataset.price);
+      if (!name || !Number.isFinite(price)) return;
+      const line = cart.get(name) ?? { price, qty: 0 };
+      line.qty += 1;
+      cart.set(name, line);
+      render();
+      if (speak && announce)
+        announce.textContent = `${name} agregado. Total ${formatPesos(sum())}.`;
+    };
+
+    const charge = (speak: boolean) => {
+      const amount = sum();
+      if (!amount) return;
+      paid.textContent = formatPesos(amount);
+      if (receiptTotal) receiptTotal.textContent = formatPesos(amount);
+      done.hidden = false;
+      receipt?.classList.add('is-on');
+      cart.clear();
+      if (speak) {
+        if (announce) announce.textContent = `Venta registrada: ${formatPesos(amount)}.`;
+        reset.focus();
+      }
+    };
+
+    const clear = () => {
+      done.hidden = true;
+      receipt?.classList.remove('is-on');
+      render();
+    };
+
+    // Cuando el visitante toca algo, la demostración se detiene y la caja es suya.
+    const takeOver = () => {
+      if (!auto) return;
+      auto = false;
+      cart.clear();
+      clear();
+    };
+
+    for (const tile of tiles) {
+      tile.addEventListener('click', (event) => {
+        if (event.isTrusted) takeOver();
+        add(tile, true);
+      });
+    }
+    pay.addEventListener('click', (event) => {
+      if (event.isTrusted) takeOver();
+      charge(true);
+    });
+    reset.addEventListener('click', (event) => {
+      if (event.isTrusted) takeOver();
+      clear();
+      tiles[0]?.focus();
+    });
+
+    const tap = async (element: HTMLElement) => {
+      element.classList.add('is-tap');
+      await wait(200);
+      element.classList.remove('is-tap');
+    };
+
+    const demo = async () => {
+      const sales = [
+        [0, 1, 2],
+        [3, 4],
+        [5, 0, 1],
+      ];
+      await wait(1800);
+      while (auto) {
+        for (const sale of sales) {
+          for (const index of sale) {
+            const tile = tiles[index];
+            if (!auto || !tile) return;
+            await tap(tile);
+            if (!auto) return;
+            add(tile, false);
+            await wait(850);
+          }
+          if (!auto) return;
+          await tap(pay);
+          if (!auto) return;
+          charge(false);
+          await wait(2600);
+          if (!auto) return;
+          clear();
+          await wait(1100);
+        }
+      }
+    };
+    void demo();
+  }
+</script>

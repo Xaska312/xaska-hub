@@ -1,0 +1,220 @@
+---
+/**
+ * Historia con el scroll (lenguaje premium): palabra gigante a la izquierda y una tablet fija a
+ * la derecha cuya pantalla de XASKA POS cambia con cada capítulo. Datos de ejemplo.
+ *
+ * - Sin JavaScript se ven todos los capítulos y la tablet muestra el primero.
+ * - Con JavaScript, el capítulo que cruza el centro de la pantalla enciende su pantalla.
+ * - Con movimiento reducido, el cambio de pantalla es instantáneo.
+ */
+import Device from './Device.astro';
+
+interface Props {
+  label: string;
+  items: readonly {
+    id: string;
+    title: string;
+    text: string;
+    screen: {
+      tag: string;
+      heading: string;
+      rows: readonly { label: string; value: string }[];
+      big: { label: string; value: string };
+    };
+  }[];
+}
+const { label, items } = Astro.props;
+---
+
+<div class="story" data-story>
+  <ol class="story-steps" aria-label={label}>
+    {items.map((item, index) => (
+      <li class:list={['story-step', index === 0 && 'is-on']} data-step={index}>
+        <h3 class="story-word">{item.title}</h3>
+        <p class="story-text">{item.text}</p>
+      </li>
+    ))}
+  </ol>
+  <div class="story-stage" aria-hidden="true">
+    <Device kind="tablet" class="story-tablet">
+      {items.map((item, index) => (
+        <div class:list={['story-panel', index === 0 && 'is-on']} data-panel={index}>
+          <span class="story-tag">{item.screen.tag}</span>
+          <p class="story-heading">{item.screen.heading}</p>
+          {item.screen.rows.map((row) => (
+            <p class="story-row">
+              <span>{row.label}</span>
+              <b>{row.value}</b>
+            </p>
+          ))}
+          <p class="story-row story-big">
+            <span>{item.screen.big.label}</span>
+            <b>{item.screen.big.value}</b>
+          </p>
+        </div>
+      ))}
+    </Device>
+    <p class="story-note">Datos de ejemplo</p>
+  </div>
+</div>
+
+<style>
+  .story {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(1.5rem, 5vw, 4.5rem);
+  }
+  .story-steps {
+    padding-block: 10vh 30vh;
+  }
+  .story-step {
+    display: flex;
+    min-height: 60vh;
+    flex-direction: column;
+    justify-content: center;
+  }
+  /* Capítulos fuera de foco: más tenues, sin bajar del contraste AA (texto grande 3:1, texto 4,5:1). */
+  .story.is-live .story-step:not(.is-on) .story-word {
+    color: #565d7d;
+  }
+  .story.is-live .story-step:not(.is-on) .story-text {
+    color: #7c84a3;
+  }
+  .story-word,
+  .story-text {
+    transition: color 500ms ease;
+  }
+  .story-word {
+    font-size: clamp(3.4rem, 8vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+  .story-text {
+    margin-top: 1rem;
+    max-width: 34ch;
+    font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+    color: var(--c-muted);
+  }
+  .story-stage {
+    position: sticky;
+    top: max(14vh, 5rem);
+    display: flex;
+    height: min(76vh, 40rem);
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .story-note {
+    text-align: right;
+    font-size: 0.8125rem;
+    color: var(--c-muted);
+  }
+
+  .story-panel {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2.4cqw;
+    padding: 5cqw;
+    font-size: 2.3cqw;
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  .story-panel.is-on {
+    opacity: 1;
+    transform: none;
+  }
+  .story-tag {
+    align-self: flex-start;
+    border-radius: 99px;
+    background-color: #312e81;
+    padding: 0.5cqw 1.8cqw;
+    font-weight: 700;
+    color: #c7d2fe;
+  }
+  .story-heading {
+    font-size: 2em;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .story-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2cqw;
+    border: 1px solid #222e34;
+    border-radius: 1.8cqw;
+    background-color: #121b1f;
+    padding: 2cqw 2.6cqw;
+  }
+  .story-row span {
+    color: #9ea9b1;
+  }
+  .story-big {
+    margin-top: auto;
+    border: 0;
+    background-image: linear-gradient(160deg, #7c83f7, #a5b4fc);
+    color: #1e1b4b;
+  }
+  .story-big span {
+    color: #1e1b4b;
+  }
+  .story-big b {
+    font-size: 2.3em;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .story-panel {
+      transition:
+        opacity 600ms ease,
+        transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+  }
+
+  @media (max-width: 820px) {
+    .story {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .story-stage {
+      order: -1;
+      top: 4.25rem;
+      z-index: 2;
+      height: auto;
+      padding-block: 0.75rem;
+      background-image: linear-gradient(var(--c-bg) 85%, transparent);
+    }
+    .story-stage :global(.device-screen) {
+      aspect-ratio: 16 / 10;
+    }
+    .story-steps {
+      padding-block: 2vh 16vh;
+    }
+    .story-step {
+      min-height: 46vh;
+    }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-story]')) {
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-step]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    root.classList.add('is-live');
+    const show = (index: number) => {
+      steps.forEach((step, i) => step.classList.toggle('is-on', i === index));
+      panels.forEach((panel, i) => panel.classList.toggle('is-on', i === index));
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) show(Number((entry.target as HTMLElement).dataset.step));
+        }
+      },
+      { rootMargin: '-45% 0px -45% 0px' },
+    );
+    steps.forEach((step) => observer.observe(step));
+  }
+</script>

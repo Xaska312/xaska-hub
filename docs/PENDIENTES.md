@@ -10,7 +10,7 @@ Lo que falta aportar o decidir. La sección "Marcadores en el código" se regene
 - [ ] **Decidir "tablet" o "tableta"** para que el sitio y la app digan lo mismo.
 - [ ] **Confirmar la dirección para notificaciones:** el sitio y la política dicen Carrera 10 # 122-39; la app dice 122-33.
 - [ ] Acortar la página de XASKA POS en el celular (mide unos 18.700 px; sesión 4). El inicio ya bajó a unos 7.200 px (sesión 1).
-- [ ] Foto `daniel-trabajando.jpg` y video corto de Daniel para el bloque "Detrás de cada caja hay alguien" del inicio.
+- [ ] Videos de `src/config/videos.ts` (empezar por "Por qué creé XASKA" para el inicio) y fotos de `src/config/photos.ts`. Grabar pantallas solo con un negocio de demostración en XASKA POS.
 - [ ] Mencionar Addi y Sistecrédito (decisión 366 del POS) en la página de XASKA POS.
 - [ ] Imágenes para redes nuevas (la general y la de Aska).
 - [ ] Decidir si se borran las capturas viejas de `src/assets/pos/` y `ScreenCard.astro` (ya no las usa ninguna página).

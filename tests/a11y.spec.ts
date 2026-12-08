@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { stubTurnstile } from './helpers';
 import { publishedPages, unlistedPages } from './pages';
+import { flags } from '../src/config/site';
 
 /**
  * Accesibilidad automática con axe (WCAG 2.0, 2.1 y 2.2, niveles A y AA) en cada página,
@@ -15,7 +16,10 @@ test.beforeEach(async ({ page }) => {
   await stubTurnstile(page);
 });
 
-for (const scheme of ['light', 'dark'] as const) {
+// Con LIGHT_THEME=false el sitio va siempre en oscuro: solo se revisa ese tema.
+const schemes = flags.LIGHT_THEME ? (['light', 'dark'] as const) : (['dark'] as const);
+
+for (const scheme of schemes) {
   test.describe(`axe, tema ${scheme === 'light' ? 'claro' : 'oscuro'}`, () => {
     for (const path of paths) {
       test(`${path} sin infracciones`, async ({ page }) => {

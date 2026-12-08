@@ -1,0 +1,103 @@
+---
+/**
+ * Espacio para un video real (lista en src/config/videos.ts, archivos en public/videos/).
+ * - Si el video existe: <video> con póster, controles, sin reproducción automática ni sonido
+ *   forzado, carga diferida (preload="none") y subtítulos si hay .vtt.
+ * - Si no existe: en la versión de prueba, un recuadro con lo que va a mostrar; en producción
+ *   no se dibuja nada (la sección queda bien sin él).
+ */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { videos, type VideoName } from '@/config/videos';
+import { isProductionBuild } from '@/lib/pendientes';
+
+interface Props {
+  name: VideoName;
+  /** Qué se ve, para lectores de pantalla y como título del video. */
+  title: string;
+  class?: string | undefined;
+}
+const { name, title, class: className } = Astro.props;
+const spec = videos[name];
+const dir = join(process.cwd(), 'public', 'videos');
+const hasVideo = existsSync(join(dir, spec.file));
+const hasPoster = existsSync(join(dir, spec.poster));
+const captions = 'captions' in spec ? spec.captions : undefined;
+const hasCaptions = captions ? existsSync(join(dir, captions)) : false;
+const showPlaceholder = !hasVideo && !isProductionBuild();
+---
+
+{hasVideo && (
+  <figure class:list={['vs', className]}>
+    <video
+      controls
+      playsinline
+      preload="none"
+      poster={hasPoster ? `/videos/${spec.poster}` : undefined}
+      aria-label={title}
+    >
+      <source src={`/videos/${spec.file}`} type="video/mp4" />
+      {hasCaptions && captions && (
+        <track kind="captions" src={`/videos/${captions}`} srclang="es" label="Español" default />
+      )}
+    </video>
+  </figure>
+)}
+{showPlaceholder && (
+  <div
+    class:list={['vs vs-empty', className]}
+    role="img"
+    aria-label={`Espacio para el video: ${title}`}
+  >
+    <span class="vs-play" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M8 5v14l11-7z" />
+      </svg>
+    </span>
+    <span class="vs-brief">Video pendiente · {spec.brief}</span>
+  </div>
+)}
+
+<style>
+  .vs {
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-panel);
+    background-color: var(--c-inset);
+  }
+  .vs video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .vs-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    border-style: dashed;
+    padding: 1.5rem;
+    text-align: center;
+    background-image: radial-gradient(closest-side, rgb(79 70 229 / 0.25), transparent);
+  }
+  .vs-play {
+    display: grid;
+    width: 4rem;
+    height: 4rem;
+    place-items: center;
+    border-radius: 50%;
+    background-color: var(--c-text);
+    color: #0b0e1a;
+  }
+  .vs-play svg {
+    width: 45%;
+    margin-left: 6%;
+  }
+  .vs-brief {
+    max-width: 44ch;
+    font-size: 0.875rem;
+    color: var(--c-muted);
+  }
+</style>

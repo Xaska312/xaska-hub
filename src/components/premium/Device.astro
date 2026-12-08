@@ -1,0 +1,108 @@
+---
+/**
+ * Marco realista de computador, tablet o celular (lenguaje premium). La pantalla es el slot:
+ * adentro va una pantalla de XASKA POS con datos de demostración (nunca una cuenta real).
+ * La pantalla es un contenedor de consultas (`container-type: inline-size`): lo de adentro se
+ * dimensiona con `cqw` y se ve igual en cualquier ancho.
+ */
+interface Props {
+  kind: 'laptop' | 'tablet' | 'phone';
+  class?: string | undefined;
+}
+const { kind, class: className } = Astro.props;
+---
+
+<div class:list={['device', `device-${kind}`, className]}>
+  <div class="device-body">
+    {kind === 'laptop' && <span class="device-cam" aria-hidden="true" />}
+    <div class="device-screen">
+      <slot />
+    </div>
+  </div>
+  {kind === 'laptop' && <div class="device-base" aria-hidden="true" />}
+</div>
+
+<style>
+  .device {
+    position: relative;
+  }
+  .device-body {
+    position: relative;
+    background-image: linear-gradient(160deg, #2a2f3e, #11141d 45%, #1b1f2b);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.08),
+      0 60px 120px -40px rgb(79 70 229 / 0.55),
+      0 30px 60px -30px rgb(0 0 0 / 0.9);
+  }
+  .device-screen {
+    position: relative;
+    overflow: hidden;
+    container-type: inline-size;
+    background-color: #0b1215;
+    color: #f3f4f6;
+  }
+  /* Reflejo suave sobre el vidrio. */
+  .device-screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(115deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 38%);
+  }
+
+  .device-laptop .device-body {
+    border-radius: 1.4rem 1.4rem 0.6rem 0.6rem;
+    padding: 1.6%;
+  }
+  .device-laptop .device-screen {
+    aspect-ratio: 16 / 10;
+    border-radius: 0.6rem;
+  }
+  .device-cam {
+    position: absolute;
+    top: 0.6%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    border-radius: 50%;
+    background-color: #0b0d14;
+    box-shadow: inset 0 0 0 1px #2c3142;
+  }
+  .device-base {
+    position: relative;
+    height: clamp(10px, 1.6vw, 18px);
+    margin: 0 -6%;
+    border-radius: 2px 2px 1.1rem 1.1rem;
+    background-image: linear-gradient(#cfd4e2, #8d93a5 55%, #5a6072);
+    box-shadow: 0 30px 50px -20px rgb(0 0 0 / 0.9);
+  }
+  .device-base::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 42%;
+    left: 42%;
+    height: 36%;
+    border-radius: 0 0 8px 8px;
+    background-color: #a8aec0;
+  }
+
+  .device-tablet .device-body {
+    border-radius: 1.6rem;
+    padding: 2.2%;
+  }
+  .device-tablet .device-screen {
+    aspect-ratio: 4 / 3;
+    border-radius: 1rem;
+  }
+
+  .device-phone .device-body {
+    border-radius: 1.75rem;
+    padding: 4%;
+  }
+  .device-phone .device-screen {
+    aspect-ratio: 9 / 19;
+    border-radius: 1.35rem;
+  }
+</style>

@@ -2,26 +2,26 @@ seo:
   title: XASKA | Software POS para tiendas y pymes en Ibagué
   description: Software para pymes desde Ibagué. XASKA POS, el punto de venta para tiendas, restaurantes y droguerías, y desarrollo a medida, automatización y páginas web.
 
-# Entrada "La cuadra conectada" (sesión 1, boceto H, 2026-12-07). Los locales son los de
-# src/content/landings/, en el orden de la cuadra; "label" es el nombre corto del letrero.
-cuadra:
-  eyebrow: XASKA POS · Software para negocios de Ibagué
-  title:
-    before: Una caja para cada local
-    accent: de la cuadra.
-  lead: XASKA POS se adapta a tiendas, restaurantes, droguerías, distribuidores y talleres, y sigue vendiendo aunque se vaya el internet.
-  hint: Toca un local y prueba su caja aquí mismo.
-  locales:
-    - id: tiendas
-      label: Tienda
-    - id: restaurantes
-      label: Restaurante
-    - id: droguerias
-      label: Droguería
-    - id: distribuidores
-      label: Distribuidor
-    - id: servicios
-      label: Taller
+# Inicio premium (P1, 2026-12-07): el lenguaje de la entrada premium aprobada por Daniel.
+hero:
+  kicker: XASKA POS · hecho en Ibagué
+  # Palabras del titular; "soft" va en gris suave.
+  words:
+    - text: Tu
+    - text: negocio,
+    - text: al
+      soft: true
+    - text: día.
+      soft: true
+  lead:
+    before: La caja que
+    after: desde el computador, la tablet o el celular.
+  # La primera es la que se ve sin JavaScript; las demás se escriben solas, una tras otra.
+  phrases:
+    - vende, fía, cobra y controla
+    - sigue vendiendo sin internet
+    - te dice qué pedirle al proveedor
+    - cuadra la caja en segundos
 
 # Caja de prueba de la portada. Productos y precios de ejemplo, no de un negocio real.
 register:
@@ -40,50 +40,120 @@ register:
     - name: Café 250 g
       price: 11900
 
-# Lo que se conecta a la caja (mapa bajo la cuadra).
-ecosistema:
-  eyebrow: Lo que mantiene la cuadra encendida
-  title: Una caja, y todo lo que se conecta a ella.
-  center:
-    title: XASKA POS
-    text: Vende, fía, cobra y controla el inventario desde el computador, la tablet o el celular. Pruébalo gratis 14 días, sin tarjeta.
-  nodes:
-    - title: Aska
-      text: La IA de XASKA POS. Pregúntale cómo te fue hoy o pásale la factura con una foto.
-      href: /aska
-      link: Conocer Aska
-    - title: Equipos
-      text: El punto de venta instalado y conectado, con impresora, cajón y lector.
-      href: /servicios/equipos-y-computadores
-      link: Ver equipos
-    - title: Páginas web
-      text: Rápidas, claras y fáciles de encontrar en Google. Como esta.
-      href: /servicios/paginas-web
-      link: Ver páginas web
-    - title: A la medida
-      text: Programas, automatizaciones y asesoría para lo que ninguna caja resuelve.
-      href: /servicios
-      link: Ver servicios
-
-# Adelanto del portafolio: la página completa es /trabajos (sesión 3).
-trabajos:
-  title: Lo que hemos hecho
-  lead: Lo diseñamos y lo programamos nosotros, de principio a fin.
+# Historia con el scroll. Pantallas con datos de ejemplo.
+capitulos:
+  label: Lo que hace XASKA POS
   items:
-    - title: xaska.co
-      text: Esta página. Rápida en el celular, accesible y con las cajas que acabas de tocar.
-      kind: web
-    - title: XASKA POS
-      text: Nuestro punto de venta en la web, construido al lado de comerciantes.
-      kind: pos
-  link:
-    label: Ver todos los trabajos
-    href: /trabajos
+    - id: vende
+      title: Vende.
+      text: Toca el producto o pasa el lector. Efectivo, transferencia o las dos, y precio libre para lo que no tiene precio fijo.
+      screen:
+        tag: Vender
+        heading: Venta en curso
+        rows:
+          - label: 2 × Arroz 1 kg
+            value: $8.400
+          - label: Leche 1 L
+            value: $4.600
+          - label: Pan tajado
+            value: $6.500
+        big:
+          label: Total
+          value: $19.500
+    - id: fia
+      title: Fía.
+      text: Cada cliente con su cupo, sus abonos y su estado de cuenta. El recordatorio sale por WhatsApp con tus palabras.
+      screen:
+        tag: Fiado
+        heading: Doña Rosa
+        rows:
+          - label: Cupo
+            value: $150.000
+          - label: Último abono
+            value: Ayer
+          - label: Recordatorio
+            value: WhatsApp
+        big:
+          label: Debe
+          value: $42.300
+    - id: cobra
+      title: Cobra.
+      text: Recibo por WhatsApp, tiquete de 58 u 80 mm y cierre de caja con arqueo. En segundos sabes si cuadra.
+      screen:
+        tag: Cierre de caja
+        heading: Hoy
+        rows:
+          - label: Ventas
+            value: '38'
+          - label: Esperado en caja
+            value: $412.000
+          - label: Contado
+            value: $412.000
+        big:
+          label: Diferencia
+          value: $0
+    - id: controla
+      title: Controla.
+      text: Inventario por sucursal, gastos y gastos fijos, estado de resultados y qué comprarle a cada proveedor.
+      screen:
+        tag: Finanzas
+        heading: Este mes
+        rows:
+          - label: Productos por pedir
+            value: '12'
+          - label: Gastos fijos
+            value: $950.000
+          - label: Ventas
+            value: $9.300.000
+        big:
+          label: Utilidad
+          value: $1.840.000
 
-# La parte humana. La foto sale cuando exista src/assets/fotos/daniel-trabajando.jpg.
+# Hecho para tu negocio: ids de src/content/landings/ y el nombre corto de cada pestaña.
+negocios:
+  title: Hecho para tu negocio.
+  items:
+    - id: tiendas
+      label: Tiendas
+    - id: restaurantes
+      label: Restaurantes
+    - id: droguerias
+      label: Droguerías
+    - id: distribuidores
+      label: Distribuidores
+    - id: servicios
+      label: Talleres
+
+offline:
+  title: Se fue el internet. La caja sigue.
+  text: Las ventas se guardan en el equipo de la caja y se envían solas cuando vuelve la conexión.
+  off: Sin conexión · 3 ventas guardadas
+  on: Conectado · 3 ventas enviadas
+
+aska:
+  title: Pregúntale a Aska.
+  lead: La inteligencia artificial de XASKA POS responde con los números reales de tu negocio.
+
+mas:
+  title: Y cuando necesitas más.
+  items:
+    - title: Equipos
+      text: El punto de venta armado, probado e instalado.
+      href: /servicios/equipos-y-computadores
+    - title: Páginas web
+      text: Como esta, para tu negocio.
+      href: /servicios/paginas-web
+    - title: A la medida
+      text: Programas y automatizaciones para lo que ninguna caja resuelve.
+      href: /servicios
+    - title: Trabajos
+      text: Lo que hemos construido, caso por caso.
+      href: /trabajos
+
+# La parte humana. El video sale cuando exista public/videos/por-que-xaska.mp4 (src/config/videos.ts).
 humano:
-  title: Detrás de cada caja hay alguien
-  text: Estamos en Ibagué y atendemos pymes de toda Colombia. Nos escribes por WhatsApp, Aska te responde al instante y, si hace falta, te pasa con Daniel, que conoce tu caso.
+  title: Detrás de XASKA hay una persona.
+  text: Soy Daniel. Creé XASKA en Ibagué para darles a las pymes herramientas digitales tan buenas como las de las grandes empresas. Nos escribes por WhatsApp, Aska te responde al instante y, si hace falta, te atiendo yo.
 
 # Quiénes somos en una frase (la usa llms.txt).
 about: En XASKA creamos XASKA POS y desarrollamos herramientas a la medida para pymes colombianas. Y cuando lo necesitas, hablas directo con quien lo construye.
@@ -100,5 +170,5 @@ posHighlights:
   - Varios negocios y sucursales, con roles y permisos
 
 closing:
-  title: ¿Prendemos tu local?
-  text: Escríbenos por WhatsApp y nuestro asistente te responde al instante, a cualquier hora. Si hace falta, te pasa con Daniel. También puedes escribirnos al correo.
+  title: Abre mañana con XASKA.
+  text: 14 días gratis, sin tarjeta. Si necesitas ayuda, Aska te responde al instante por WhatsApp y, si hace falta, te pasa con Daniel.

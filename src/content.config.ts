@@ -23,41 +23,61 @@ const home = defineCollection({
   loader: glob({ pattern: 'index.yaml', base: './src/content/home' }),
   schema: z.object({
     seo: z.object({ title: text, description: text }),
-    // Entrada "La cuadra conectada": los locales son ids de src/content/landings/.
-    cuadra: z.object({
-      eyebrow: text,
-      title: z.object({ before: text, accent: text }),
-      lead: text,
-      hint: text,
-      locales: z
-        .array(z.object({ id: z.string().regex(/^[a-z]+$/), label: text }))
-        .min(3)
+    // Inicio premium (P1, 2026-12-07).
+    hero: z.object({
+      kicker: text,
+      words: z
+        .array(z.object({ text: text, soft: z.boolean().default(false) }))
+        .min(2)
         .max(6),
+      lead: z.object({ before: text, after: text }),
+      phrases: z.array(text).min(1).max(6),
     }),
-    // Caja de prueba de la tienda: productos de ejemplo (precio en pesos, sin decimales).
+    // Caja de prueba: productos de ejemplo (precio en pesos, sin decimales).
     register: z.object({
       caption: text,
       products: z
         .array(z.object({ name: text, price: z.number().int().positive() }))
-        .min(3)
+        .min(4)
         .max(6),
     }),
-    ecosistema: z.object({
-      eyebrow: text,
-      title: text,
-      center: z.object({ title: text, text: text }),
-      nodes: z
-        .array(z.object({ title: text, text: text, href: z.string().startsWith('/'), link: text }))
-        .length(4),
-    }),
-    trabajos: z.object({
-      title: text,
-      lead: text,
+    capitulos: z.object({
+      label: text,
       items: z
-        .array(z.object({ title: text, text: text, kind: z.enum(['web', 'pos']) }))
-        .min(1)
-        .max(4),
-      link: z.object({ label: text, href: z.string().startsWith('/') }),
+        .array(
+          z.object({
+            id: z.string().regex(/^[a-z]+$/),
+            title: text,
+            text: text,
+            screen: z.object({
+              tag: text,
+              heading: text,
+              rows: z
+                .array(z.object({ label: text, value: text }))
+                .min(2)
+                .max(4),
+              big: z.object({ label: text, value: text }),
+            }),
+          }),
+        )
+        .min(2)
+        .max(5),
+    }),
+    negocios: z.object({
+      title: text,
+      items: z
+        .array(z.object({ id: z.string().regex(/^[a-z]+$/), label: text }))
+        .min(2)
+        .max(6),
+    }),
+    offline: z.object({ title: text, text: text, off: text, on: text }),
+    aska: z.object({ title: text, lead: text }),
+    mas: z.object({
+      title: text,
+      items: z
+        .array(z.object({ title: text, text: text, href: z.string().startsWith('/') }))
+        .min(2)
+        .max(6),
     }),
     humano: z.object({ title: text, text: text }),
     about: text,

@@ -118,7 +118,19 @@ test.describe('navegación', () => {
 });
 
 test.describe('tema', () => {
+  test('sin tema claro (LIGHT_THEME=false) todo va en oscuro y sin botón de tema', async ({
+    page,
+  }) => {
+    test.skip(flags.LIGHT_THEME, 'solo con el tema claro apagado');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('header [data-theme-toggle]')).toHaveCount(0);
+    await expect(page.locator('header .logo-dark')).toBeVisible();
+  });
+
   test('respeta el tema oscuro del sistema desde el primer pintado', async ({ browser }) => {
+    test.skip(!flags.LIGHT_THEME, 'el sitio va siempre en oscuro');
     const ctx = await browser.newContext({ colorScheme: 'dark' });
     const page = await ctx.newPage();
     // Se lee data-theme apenas existe el DOM, antes de cargar el resto: así se detecta parpadeo.
@@ -131,6 +143,7 @@ test.describe('tema', () => {
   });
 
   test('el selector cambia el tema y lo recuerda', async ({ page }) => {
+    test.skip(!flags.LIGHT_THEME, 'el sitio va siempre en oscuro');
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
     const html = page.locator('html');
@@ -288,10 +301,12 @@ test.describe('contenido de la fase 1', () => {
 });
 
 test.describe('portada viva', () => {
-  test('la caja de prueba suma productos, cobra y empieza otra venta', async ({ page }) => {
+  test('la caja del computador vende sola y el visitante puede tomarla', async ({ page }) => {
     await page.goto('/');
-    const register = page.locator('[data-register]');
-    await expect(register.getByText('Toca un producto para empezar la venta.')).toBeVisible();
+    const register = page.locator('[data-pos-demo]');
+    // La demostración agrega productos sola.
+    await expect(register.locator('.pos-line').first()).toBeVisible({ timeout: 8000 });
+    // Al tocar, la caja queda en manos del visitante (empieza una venta nueva).
     await register.getByRole('button', { name: /Arroz 1 kg/ }).click();
     await register.getByRole('button', { name: /Arroz 1 kg/ }).click();
     await register.getByRole('button', { name: /Leche 1 L/ }).click();
@@ -303,54 +318,61 @@ test.describe('portada viva', () => {
     await register.getByRole('button', { name: 'Cobrar' }).click();
     await expect(register.getByText('Venta registrada', { exact: true })).toBeVisible();
     await expect(register.locator('[data-paid]')).toHaveText('$13.000');
+    await expect(register.locator('[data-receipt-total]')).toHaveText('$13.000');
     const again = register.getByRole('button', { name: 'Nueva venta' });
     await expect(again).toBeFocused();
     await again.click();
     await expect(register.getByText('Toca un producto para empezar la venta.')).toBeVisible();
   });
 
-  test('la cuadra cambia la caja según el local, también con teclado', async ({ page }) => {
+  test('con movimiento reducido la caja no vende sola', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    const tablist = page.getByRole('tablist', { name: 'Elige un tipo de negocio' });
-    const tienda = tablist.getByRole('tab', { name: /Tienda/ });
-    await expect(tienda).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('#caja-tiendas [data-register]')).toBeVisible();
-    await tablist.getByRole('tab', { name: /Restaurante/ }).click();
-    await expect(page.locator('#caja-restaurantes')).toBeVisible();
-    await expect(page.locator('#caja-tiendas')).toBeHidden();
-    await expect(page).toHaveURL(/\/$/);
-    await page.keyboard.press('ArrowRight');
-    const drogueria = tablist.getByRole('tab', { name: /Droguería/ });
-    await expect(drogueria).toBeFocused();
-    await expect(page.getByRole('tabpanel', { name: /Droguería/ })).toBeVisible();
-    await page.keyboard.press('End');
-    await expect(page.locator('#caja-servicios')).toBeVisible();
-    await page.keyboard.press('ArrowRight');
-    await expect(tienda).toBeFocused();
-    await expect(page.locator('#caja-tiendas')).toBeVisible();
+    await page.waitForTimeout(3000);
+    await expect(page.locator('[data-pos-demo] .pos-line')).toHaveCount(0);
+    await expect(page.locator('h1')).toHaveText('Tu negocio, al día.');
   });
 
-  test('sin JavaScript cada local es un enlace a su página y se ve la caja', async ({
-    browser,
-  }) => {
+  test('hecho para tu negocio cambia la pantalla, también con teclado', async ({ page }) => {
+    await page.goto('/');
+    const tablist = page.locator('[data-negocios] [role="tablist"]');
+    const tiendas = tablist.getByRole('tab', { name: 'Tiendas' });
+    await expect(tiendas).toHaveAttribute('aria-selected', 'true');
+    await tablist.getByRole('tab', { name: 'Restaurantes' }).click();
+    await expect(page.locator('#ng-restaurantes')).toBeVisible();
+    await expect(page.locator('#ng-tiendas')).toBeHidden();
+    await expect(page.locator('[data-screen="restaurantes"]')).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+    await page.keyboard.press('ArrowRight');
+    await expect(tablist.getByRole('tab', { name: 'Droguerías' })).toBeFocused();
+    await expect(page.getByRole('tabpanel', { name: 'Droguerías' })).toBeVisible();
+    await page.keyboard.press('End');
+    await expect(page.locator('#ng-servicios')).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(tiendas).toBeFocused();
+  });
+
+  test('sin JavaScript el inicio se lee completo', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto('/');
-    await expect(page.locator('[role="tablist"]')).toHaveCount(0);
     for (const id of ['tiendas', 'restaurantes', 'droguerias', 'distribuidores', 'servicios']) {
-      await expect(page.locator(`a#local-${id}`)).toHaveAttribute('href', `/para/${id}`);
+      await expect(page.locator(`a#ng-tab-${id}`)).toHaveAttribute('href', `/para/${id}`);
     }
-    await expect(page.locator('#caja-tiendas [data-register]')).toBeVisible();
-    await expect(page.locator('#caja-restaurantes')).toBeHidden();
+    for (const word of ['Vende.', 'Fía.', 'Cobra.', 'Controla.']) {
+      await expect(page.getByRole('heading', { name: word, exact: true })).toBeVisible();
+    }
+    await expect(page.locator('[data-typed]')).toHaveText('vende, fía, cobra y controla');
     await context.close();
   });
 
-  test('el inicio menciona XASKA POS y Aska en un solo bloque cada uno', async ({ page }) => {
+  test('el inicio deja el espacio del video de Daniel en la versión de prueba', async ({
+    page,
+  }) => {
     await page.goto('/');
-    await expect(page.locator('main a[href="/aska"]')).toHaveCount(1);
-    await expect(page.locator('#ecosistema')).toHaveText(
-      'Una caja, y todo lo que se conecta a ella.',
-    );
+    await expect(
+      page.getByRole('img', { name: /Espacio para el video: Daniel cuenta por qué creó XASKA/ }),
+    ).toBeVisible();
   });
 
   test('la pregunta del internet dice que se puede vender sin conexión', async ({ page }) => {

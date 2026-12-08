@@ -32,6 +32,11 @@ export const flags = {
    * app.xaska.co. En false no se genera la burbuja y sus pruebas se saltan.
    */
   ASKA_CHAT: true,
+  /**
+   * Tema claro y botón para cambiar de tema. En false (rediseño premium, 2026-12-07) el sitio
+   * va siempre en oscuro, como XASKA POS. Para volver a ofrecer el tema claro, poner true.
+   */
+  LIGHT_THEME: false,
 } as const;
 
 export const site = {

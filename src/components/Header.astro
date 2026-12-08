@@ -5,7 +5,7 @@ import WhatsAppButton from './WhatsAppButton.astro';
 import CTA from './CTA.astro';
 import SegmentGlyph from './SegmentGlyph.astro';
 import { getCollection } from 'astro:content';
-import { mainNav, primaryCta, whatsappMessages } from '@/config/site';
+import { flags, mainNav, primaryCta, whatsappMessages } from '@/config/site';
 
 interface Props {
   whatsappMessage?: string | undefined;
@@ -97,7 +97,7 @@ function isCurrent(href: string): boolean {
 
     <div class="flex items-center gap-1 lg:ml-2 xl:ml-4">
       <WhatsAppButton variant="icon" message={whatsappMessage} class="lg:hidden" />
-      <ThemeToggle />
+      {flags.LIGHT_THEME && <ThemeToggle />}
       <span class="ml-2 hidden whitespace-nowrap sm:inline-flex">
         <CTA href={primaryCta.href} external>
           {primaryCta.label}

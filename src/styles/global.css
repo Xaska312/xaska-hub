@@ -48,16 +48,16 @@
   --c-error: #b91c1c;
 }
 
-/* Tema oscuro: los colores de XASKA POS. */
+/* Tema oscuro (rediseño premium, 2026-12-07): noche casi negra con un toque índigo, como la entrada premium. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --c-bg: #0b1215;
-  --c-surface: #121b1f;
-  --c-inset: #0e1619;
-  --c-text: #f3f4f6;
-  --c-muted: #9ea9b1;
-  --c-line: #222e34;
-  --c-line-strong: #6b7880;
+  --c-bg: #07090f;
+  --c-surface: #0f1322;
+  --c-inset: #0b0e1a;
+  --c-text: #f5f7ff;
+  --c-muted: #a3abc7;
+  --c-line: #1d2338;
+  --c-line-strong: #6e7696;
   --c-accent: var(--brand-indigo-light);
   --c-accent-strong: color-mix(in srgb, var(--brand-indigo-light) 80%, var(--brand-white));
   --c-accent-soft: #1e2550;
@@ -70,13 +70,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --c-bg: #0b1215;
-    --c-surface: #121b1f;
-    --c-inset: #0e1619;
-    --c-text: #f3f4f6;
-    --c-muted: #9ea9b1;
-    --c-line: #222e34;
-    --c-line-strong: #6b7880;
+    --c-bg: #07090f;
+    --c-surface: #0f1322;
+    --c-inset: #0b0e1a;
+    --c-text: #f5f7ff;
+    --c-muted: #a3abc7;
+    --c-line: #1d2338;
+    --c-line-strong: #6e7696;
     --c-accent: var(--brand-indigo-light);
     --c-accent-strong: color-mix(in srgb, var(--brand-indigo-light) 80%, var(--brand-white));
     --c-accent-soft: #1e2550;

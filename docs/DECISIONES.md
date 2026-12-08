@@ -514,6 +514,16 @@ Registro de decisiones del hub de XASKA: fecha, decisión, motivo y alternativa 
 - **Líneas animadas:** las líneas con `vector-effect: non-scaling-stroke` no se pueden "dibujar" con `pathLength` (el trazo se queda a medias). Los cables del inicio aparecen con `clip-path`; las líneas del mapa y de Trabajos, con opacidad.
 - **Medido (Lighthouse local, celular):** Páginas web 99 / 100 accesibilidad; Trabajos 99 / 100, sin saltos (el alto del cielo se reserva con `@media (scripting: enabled)`).
 
+### Rediseño premium: P0 (sistema) y P1 (inicio) (2026-12-07)
+
+- **Por qué:** Daniel revisó las sesiones 1 y 3 en `pnpm dev` y no tenían el nivel visual que buscaba. Revisamos reels de agencias (velvetica.studio, clyxemotion_) y armamos una entrada premium animada como prototipo; la aprobó ("está preciosa y se acerca mucho a lo que tenía pensado"). Plan nuevo en `docs/PLAN-POR-SESIONES.md` (v2).
+- **Solo modo oscuro** (`flags.LIGHT_THEME = false`): `<html data-theme="dark">` desde el servidor, sin script de tema ni botón. Los tokens oscuros pasan a la noche premium (`#07090f`, superficies `#0f1322`, texto `#f5f7ff`, secundario `#a3abc7`); tabla de contrastes actualizada. Con `true` vuelve el tema claro. axe solo revisa el tema oscuro mientras la bandera esté apagada.
+- **Componentes premium** (`src/components/premium/`): `Aura` (brillo índigo que respira, solo transform/opacity), `Device` (computador, tablet y celular con pantalla en `cqw`), `PosDemo` (la pantalla Vender de XASKA POS con el aspecto de app.xaska.co: vende sola y, al tocarla, queda en manos del visitante; recibo por WhatsApp en el celular), `StoryScroll` (palabra gigante y tablet fija), `Negocios` (5 negocios con su pantalla; sin JS son enlaces) y `VideoSlot` (videos de `src/config/videos.ts` en `public/videos/`; sin archivo, recuadro solo en la versión de prueba y nada en producción).
+- **Inicio:** "Tu negocio, al día." palabra por palabra, frase que se escribe sola, la caja vendiendo, Vende/Fía/Cobra/Controla, Hecho para tu negocio, "Se fue el internet. La caja sigue." (las ventas se guardan y se envían al volver la conexión, como dice XASKA POS), Aska con su conversación real de ejemplo, "Y cuando necesitas más", la parte humana con el espacio del video "Por qué creé XASKA", preguntas y cierre "Abre mañana con XASKA.".
+- **Reemplaza** la cuadra de la sesión 1 (`src/components/home/` se borró: nunca se subió). `LiveRegister.astro` y `ChapterTabs.astro` quedan sin uso (borrar en P8).
+- **Capítulos fuera de foco:** se atenúan con color (`#565d7d` el título grande, 3,1:1; `#7c84a3` el texto, 5,4:1), no con opacidad, para cumplir AA.
+- **Medido (local, sin gzip):** inicio celular 98, escritorio 100, accesibilidad 100; JavaScript inicial 4,6 KB. Alto en celular ~9.900 px: la historia con el scroll es larga a propósito (cada capítulo ocupa media pantalla).
+
 ## Tabla de contrastes (WCAG 2.2 AA)
 
 Texto normal ≥ 4,5:1. Texto grande y componentes de interfaz ≥ 3:1.
@@ -532,18 +542,18 @@ Texto normal ≥ 4,5:1. Texto grande y componentes de interfaz ≥ 3:1.
 | Claro     | Texto de botón (hover)       | `#ffffff` sobre `#443ec3` | 7.71:1    | 4.5:1  | Cumple    |
 | Claro     | Borde de control             | `#6b7280` sobre `#ffffff` | 4.83:1    | 3:1    | Cumple    |
 | Claro     | Error de formulario          | `#b91c1c` sobre `#ffffff` | 6.47:1    | 4.5:1  | Cumple    |
-| Oscuro    | Texto                        | `#f3f4f6` sobre `#0b1215` | 17.17:1   | 4.5:1  | Cumple    |
-| Oscuro    | Texto en tarjeta             | `#f3f4f6` sobre `#121b1f` | 15.87:1   | 4.5:1  | Cumple    |
-| Oscuro    | Texto secundario             | `#9ea9b1` sobre `#0b1215` | 7.88:1    | 4.5:1  | Cumple    |
-| Oscuro    | Texto secundario en tarjeta  | `#9ea9b1` sobre `#121b1f` | 7.29:1    | 4.5:1  | Cumple    |
-| Oscuro    | Texto secundario en recuadro | `#9ea9b1` sobre `#0e1619` | 7.64:1    | 4.5:1  | Cumple    |
-| Oscuro    | Enlace / acento              | `#818cf8` sobre `#0b1215` | 6.33:1    | 4.5:1  | Cumple    |
-| Oscuro    | Enlace / acento en tarjeta   | `#818cf8` sobre `#121b1f` | 5.86:1    | 4.5:1  | Cumple    |
+| Oscuro    | Texto                        | `#f5f7ff` sobre `#07090f` | 18.61:1   | 4.5:1  | Cumple    |
+| Oscuro    | Texto en tarjeta             | `#f5f7ff` sobre `#0f1322` | 17.27:1   | 4.5:1  | Cumple    |
+| Oscuro    | Texto secundario             | `#a3abc7` sobre `#07090f` | 8.73:1    | 4.5:1  | Cumple    |
+| Oscuro    | Texto secundario en tarjeta  | `#a3abc7` sobre `#0f1322` | 8.10:1    | 4.5:1  | Cumple    |
+| Oscuro    | Texto secundario en recuadro | `#a3abc7` sobre `#0b0e1a` | 8.43:1    | 4.5:1  | Cumple    |
+| Oscuro    | Enlace / acento              | `#818cf8` sobre `#07090f` | 6.67:1    | 4.5:1  | Cumple    |
+| Oscuro    | Enlace / acento en tarjeta   | `#818cf8` sobre `#0f1322` | 6.19:1    | 4.5:1  | Cumple    |
 | Oscuro    | Etiqueta (chip) y número     | `#818cf8` sobre `#1e2550` | 4.90:1    | 4.5:1  | Cumple    |
 | Oscuro    | Texto de botón               | `#111827` sobre `#818cf8` | 5.95:1    | 4.5:1  | Cumple    |
 | Oscuro    | Texto de botón (hover)       | `#111827` sobre `#9aa3f9` | 7.59:1    | 4.5:1  | Cumple    |
-| Oscuro    | Borde de control             | `#6b7880` sobre `#121b1f` | 3.85:1    | 3:1    | Cumple    |
-| Oscuro    | Error de formulario          | `#fca5a5` sobre `#121b1f` | 9.20:1    | 4.5:1  | Cumple    |
+| Oscuro    | Borde de control             | `#6e7696` sobre `#0f1322` | 4.13:1    | 3:1    | Cumple    |
+| Oscuro    | Error de formulario          | `#fca5a5` sobre `#0f1322` | 9.74:1    | 4.5:1  | Cumple    |
 | Destacada | Texto (extremo más oscuro)   | `#1e1b4b` sobre `#7c83f7` | 4.91:1    | 4.5:1  | Cumple    |
 | Destacada | Texto (extremo más claro)    | `#1e1b4b` sobre `#a5b4fc` | 8.02:1    | 4.5:1  | Cumple    |
 | Destacada | Texto de botón               | `#ffffff` sobre `#1e1b4b` | 15.99:1   | 4.5:1  | Cumple    |

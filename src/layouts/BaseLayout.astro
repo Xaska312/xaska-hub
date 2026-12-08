@@ -78,11 +78,11 @@ if (analytics) {
 ---
 
 <!doctype html>
-<html lang="es-CO">
+<html lang="es-CO" data-theme={flags.LIGHT_THEME ? undefined : 'dark'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <ThemeInit />
+    {flags.LIGHT_THEME && <ThemeInit />}
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
