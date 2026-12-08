@@ -166,6 +166,12 @@ const { label, items } = Astro.props;
     font-variant-numeric: tabular-nums;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .story-panel {
+      transform: none;
+      transition: opacity 400ms ease;
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .story-panel {
       transition:
@@ -189,11 +195,15 @@ const { label, items } = Astro.props;
     .story-stage :global(.device-screen) {
       aspect-ratio: 16 / 10;
     }
+    .story-stage :global(.story-tablet) {
+      width: min(100%, 62vh);
+      margin-inline: auto;
+    }
     .story-steps {
       padding-block: 2vh 16vh;
     }
     .story-step {
-      min-height: 46vh;
+      min-height: 38vh;
     }
   }
 </style>

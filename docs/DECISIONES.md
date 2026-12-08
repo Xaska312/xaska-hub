@@ -522,7 +522,17 @@ Registro de decisiones del hub de XASKA: fecha, decisión, motivo y alternativa 
 - **Inicio:** "Tu negocio, al día." palabra por palabra, frase que se escribe sola, la caja vendiendo, Vende/Fía/Cobra/Controla, Hecho para tu negocio, "Se fue el internet. La caja sigue." (las ventas se guardan y se envían al volver la conexión, como dice XASKA POS), Aska con su conversación real de ejemplo, "Y cuando necesitas más", la parte humana con el espacio del video "Por qué creé XASKA", preguntas y cierre "Abre mañana con XASKA.".
 - **Reemplaza** la cuadra de la sesión 1 (`src/components/home/` se borró: nunca se subió). `LiveRegister.astro` y `ChapterTabs.astro` quedan sin uso (borrar en P8).
 - **Capítulos fuera de foco:** se atenúan con color (`#565d7d` el título grande, 3,1:1; `#7c84a3` el texto, 5,4:1), no con opacidad, para cumplir AA.
+- **Movimiento reducido: reducir, no quitar (revisión en el PC de Daniel, 2026-12-07).** Su Windows tiene apagados los "efectos de animación", así que veía el inicio quieto. Con `prefers-reduced-motion` se quitan los desplazamientos y escalas (las palabras y la caja solo aparecen con un fundido, el brillo queda quieto), pero los cambios de contenido sí corren: la caja vende sola, la frase se escribe y el aviso "Sin conexión" pasa a "enviadas". Para cumplir WCAG 2.2.2, la demostración tiene botón "Pausar demostración" (también pausa la frase), la frase recorre las opciones una sola vez y el aviso cambia una vez cada vez que se ve la sección.
+- **Historia con el scroll:** `overflow: hidden` en las secciones rompía el sticky de la tablet; ahora es `overflow: clip`. En celular el segundo dispositivo (el celular con el recibo) no cabía y tapaba la caja: se oculta y la caja dice "Recibo enviado por WhatsApp".
 - **Medido (local, sin gzip):** inicio celular 98, escritorio 100, accesibilidad 100; JavaScript inicial 4,6 KB. Alto en celular ~9.900 px: la historia con el scroll es larga a propósito (cada capítulo ocupa media pantalla).
+
+### Rediseño premium: P2, XASKA POS (2026-12-07)
+
+- **Página nueva** con el lenguaje premium: entrada "XASKA POS" con el lema grande (Controla. resaltado) y la caja vendiendo (`PosDemo`), **índice fijo** bajo el encabezado (Así funciona, Pantallas, Funciones, Planes, Preguntas; marca la sección que se lee), la historia Vende/Fía/Cobra/Controla (los mismos capítulos del inicio), "Lo que resuelve" en filas grandes, las pantallas dibujadas en un **carrusel** con botones y flechas del teclado, funciones, para quién (los 5 negocios), Aska en una franja, cómo empezar, **planes** con el Negocio destacado por borde (sin etiquetas inventadas tipo "el más elegido") y la **tabla completa plegada** en "Compara los planes", preguntas y cierre.
+- Estilos premium compartidos movidos a `src/styles/premium.css` (`.pband`, `.pinner`, `.ptitle`, `.plead`, `.pbtn`, `.plink`, `.kicker`, `.grain`, `.ctas`).
+- `LiveCheckout.astro` (ventana de cobro) y `AskaBand.astro` quedan sin uso en esta página (AskaBand sigue en /productos); se revisan en P8.
+- Alto en celular: de 18.703 a unos 16.500 px. Lo largo son las funciones y la historia; en celular cada capítulo ocupa ahora 38 % de la pantalla.
+- Pendiente de la página: mencionar Addi y Sistecrédito y decidir "tablet" o "tableta".
 
 ## Tabla de contrastes (WCAG 2.2 AA)
 

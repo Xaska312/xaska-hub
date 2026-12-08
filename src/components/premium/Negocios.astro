@@ -390,6 +390,17 @@ const first = items[0]?.id;
       animation: ng-scan 1.4s ease-in-out infinite;
     }
   }
+  @media (prefers-reduced-motion: reduce) {
+    .scr:not([hidden]),
+    .ng-pane:not([hidden]) {
+      animation: ng-fade 400ms ease;
+    }
+  }
+  @keyframes ng-fade {
+    from {
+      opacity: 0;
+    }
+  }
   @keyframes ng-in {
     from {
       opacity: 0;

@@ -99,6 +99,7 @@ const stock = [11, 7, 9, 4, 6, 12];
             </span>
             <b>Venta registrada</b>
             <span data-paid>$0</span>
+            <small class="pos-sent">Recibo enviado por WhatsApp</small>
             <button type="button" class="pos-new" data-action="reset">
               Nueva venta
             </button>
@@ -128,7 +129,12 @@ const stock = [11, 7, 9, 4, 6, 12];
   </Device>
 
   <p class="sr-only" aria-live="polite" data-announce></p>
-  <p class="pd-caption">{caption}</p>
+  <div class="pd-foot">
+    <p class="pd-caption">{caption}</p>
+    <button type="button" class="pd-pause" data-action="pause" aria-pressed="false">
+      Pausar demostración
+    </button>
+  </div>
 </div>
 
 <style>
@@ -148,12 +154,49 @@ const stock = [11, 7, 9, 4, 6, 12];
     rotate: 4deg;
   }
   @media (max-width: 640px) {
+    /* En el celular no cabe el segundo dispositivo: el recibo se anuncia en la caja. */
     .pd :global(.pd-laptop) {
-      width: 88%;
+      width: 100%;
     }
     .pd :global(.pd-phone) {
-      bottom: 2.75rem;
-      width: 22%;
+      display: none;
+    }
+  }
+  .pd-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem 1rem;
+    margin-top: 1.25rem;
+  }
+  .pd-foot .pd-caption {
+    margin-top: 0;
+  }
+  .pd-pause {
+    min-height: 2.25rem;
+    border: 1px solid var(--c-line);
+    border-radius: 999px;
+    padding: 0 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--c-muted);
+  }
+  .pd-pause:hover {
+    border-color: var(--c-line-strong);
+    color: var(--c-text);
+  }
+  .pd-pause:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+  .pd-pause[hidden] {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pos-tile.is-tap,
+    .pos-cobrar.is-tap {
+      transform: none;
     }
   }
   .pd-caption {
@@ -430,6 +473,9 @@ const stock = [11, 7, 9, 4, 6, 12];
     font-weight: 800;
     color: #a5b4fc;
   }
+  .pos-sent {
+    color: #9ea9b1;
+  }
   .pos-new {
     padding: 1cqw 2.4cqw;
     background-color: #4f46e5;
@@ -546,7 +592,15 @@ const stock = [11, 7, 9, 4, 6, 12];
     if (!lines || !empty || !total || !count || !pay || !reset || !done || !paid) continue;
 
     const cart = new Map<string, { price: number; qty: number }>();
-    let auto = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pause = root.querySelector<HTMLButtonElement>('[data-action="pause"]');
+    // La demostración corre también con movimiento reducido (es un cambio de contenido, no un
+    // desplazamiento), pero se puede pausar (WCAG 2.2.2) y se detiene al tocar la caja.
+    let auto = true;
+    let paused = false;
+    const hold = async (ms: number) => {
+      await wait(ms);
+      while (paused && auto) await wait(200);
+    };
     const sum = () => [...cart.values()].reduce((acc, line) => acc + line.price * line.qty, 0);
     const items = () => [...cart.values()].reduce((acc, line) => acc + line.qty, 0);
 
@@ -604,7 +658,15 @@ const stock = [11, 7, 9, 4, 6, 12];
       auto = false;
       cart.clear();
       clear();
+      if (pause) pause.hidden = true;
     };
+
+    pause?.addEventListener('click', () => {
+      paused = !paused;
+      pause.setAttribute('aria-pressed', String(paused));
+      pause.textContent = paused ? 'Reanudar demostración' : 'Pausar demostración';
+      document.dispatchEvent(new CustomEvent('xaska:pause', { detail: paused }));
+    });
 
     for (const tile of tiles) {
       tile.addEventListener('click', (event) => {
@@ -634,7 +696,7 @@ const stock = [11, 7, 9, 4, 6, 12];
         [3, 4],
         [5, 0, 1],
       ];
-      await wait(1800);
+      await hold(1800);
       while (auto) {
         for (const sale of sales) {
           for (const index of sale) {
@@ -643,16 +705,16 @@ const stock = [11, 7, 9, 4, 6, 12];
             await tap(tile);
             if (!auto) return;
             add(tile, false);
-            await wait(850);
+            await hold(850);
           }
           if (!auto) return;
           await tap(pay);
           if (!auto) return;
           charge(false);
-          await wait(2600);
+          await hold(2600);
           if (!auto) return;
           clear();
-          await wait(1100);
+          await hold(1100);
         }
       }
     };

@@ -212,7 +212,7 @@ test.describe('contenido de la fase 1', () => {
 
   test('XASKA POS muestra sus pantallas con descripción', async ({ page }) => {
     await page.goto('/productos/xaska-pos');
-    const screens = page.locator('#asi-se-ve ~ ul [role="img"]');
+    const screens = page.locator('[data-gallery] [role="img"]');
     await expect(screens).toHaveCount(7);
     for (const label of await screens.evaluateAll((els) =>
       els.map((e) => e.getAttribute('aria-label') ?? ''),
@@ -221,21 +221,16 @@ test.describe('contenido de la fase 1', () => {
     }
   });
 
-  test('la ventana de cobro muestra el cambio según el billete, sin JavaScript', async ({
-    browser,
-  }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false });
-    const page = await context.newPage();
+  test('XASKA POS tiene índice fijo y la tabla de planes se despliega', async ({ page }) => {
     await page.goto('/productos/xaska-pos');
-    const checkout = page.locator('.checkout');
-    await expect(checkout.locator('.ck-amount:visible')).toHaveText('$0');
-    await checkout.locator('label', { hasText: '$50.000' }).click();
-    await expect(checkout.locator('.ck-amount:visible')).toHaveText('$22.400');
-    await checkout.locator('label', { hasText: 'Mixto' }).click();
-    await expect(
-      checkout.getByText('Parte en efectivo y parte por transferencia', { exact: false }),
-    ).toBeVisible();
-    await context.close();
+    const index = page.getByRole('navigation', { name: 'En esta página' });
+    await index.getByRole('link', { name: 'Planes' }).click();
+    await expect(page).toHaveURL(/#planes-seccion$/);
+    await expect(index).toBeInViewport();
+    const compare = page.locator('details.compare');
+    await expect(compare.locator('table')).toBeHidden();
+    await compare.locator('summary').click();
+    await expect(compare.locator('table')).toBeVisible();
   });
 
   test('servicios tiene los cinco servicios con ancla', async ({ page }) => {
@@ -325,12 +320,29 @@ test.describe('portada viva', () => {
     await expect(register.getByText('Toca un producto para empezar la venta.')).toBeVisible();
   });
 
-  test('con movimiento reducido la caja no vende sola', async ({ page }) => {
+  test('la demostración de la caja se puede pausar y reanudar', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
+    const register = page.locator('[data-pos-demo]');
+    const pause = register.getByRole('button', { name: 'Pausar demostración' });
+    await pause.click();
+    await expect(register.getByRole('button', { name: 'Reanudar demostración' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await page.waitForTimeout(3000);
-    await expect(page.locator('[data-pos-demo] .pos-line')).toHaveCount(0);
+    await expect(register.locator('.pos-line')).toHaveCount(0);
+    await register.getByRole('button', { name: 'Reanudar demostración' }).click();
+    await expect(register.locator('.pos-line').first()).toBeVisible({ timeout: 8000 });
     await expect(page.locator('h1')).toHaveText('Tu negocio, al día.');
+  });
+
+  test('la historia mantiene la tablet a la vista mientras se baja', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-step="2"]').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    await expect(page.locator('.story-tablet')).toBeInViewport();
+    await expect(page.locator('[data-panel="2"]')).toHaveClass(/is-on/);
   });
 
   test('hecho para tu negocio cambia la pantalla, también con teclado', async ({ page }) => {
