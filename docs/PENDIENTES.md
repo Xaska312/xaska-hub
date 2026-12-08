@@ -7,13 +7,7 @@ Lo que falta aportar o decidir. La sección "Marcadores en el código" se regene
 - [ ] **Subir la rama `revision-23nov`** (commit 402cf92: burbuja de Aska solo con la "A" en el celular y "Precio final: no se cobra IVA") y pasarla a `main`. Hoy solo está en tu PC.
 - [ ] **Search Console → Sitemaps:** enviar `https://app.xaska.co/sitemap.xml` (con la dirección completa, porque la propiedad es de dominio).
 - [ ] **Search Console → Inspección de URL:** `https://app.xaska.co/manual` → "Probar URL publicada" → "Solicitar indexación".
-- [ ] **Decidir "tablet" o "tableta"** para que el sitio y la app digan lo mismo.
-- [ ] **Confirmar la dirección para notificaciones:** el sitio y la política dicen Carrera 10 # 122-39; la app dice 122-33.
-- [ ] Acortar la página de XASKA POS en el celular (mide unos 18.700 px; sesión 4). El inicio ya bajó a unos 7.200 px (sesión 1).
-- [ ] Videos de `src/config/videos.ts` (empezar por "Por qué creé XASKA" para el inicio) y fotos de `src/config/photos.ts`. Grabar pantallas solo con un negocio de demostración en XASKA POS.
-- [ ] Mencionar Addi y Sistecrédito (decisión 366 del POS) en la página de XASKA POS.
-- [ ] Imágenes para redes nuevas (la general y la de Aska).
-- [ ] Decidir si se borran las capturas viejas de `src/assets/pos/` y `ScreenCard.astro` (ya no las usa ninguna página).
+- [ ] **Videos** (lista en `docs/VIDEOS.md`; mientras tanto salen animaciones de muestra) y fotos de `src/config/photos.ts`. Grabar pantallas solo con un negocio de demostración en XASKA POS.
 - [ ] Videos de Daniel y testimonios reales de clientes, cuando estén listos.
 - [ ] Permiso de Farmalider (y de cada cliente) para publicar su caso en /trabajos, con capturas sin datos privados.
 - [ ] Precios "desde" de las páginas web, si se quieren mostrar.

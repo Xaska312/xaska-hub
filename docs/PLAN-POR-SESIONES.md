@@ -28,8 +28,8 @@
 | P4     | Para tu negocio (5 páginas) con su historia y espacio para el cliente real                                                 | ✅ 2026-12-07, sin commit                             |
 | P5     | Aska: demostración tipo video; "Aska Te Atiende" sigue como próximamente                                                   | ✅ 2026-12-07, sin commit                             |
 | P6     | Servicios y Equipos                                                                                                        | ✅ forma 2026-12-07; Equipos espera decisiones        |
-| P7     | Nosotros y Contacto con el video "Por qué creé XASKA"                                                                      |                                                       |
-| P8     | Cierre: imágenes para redes, títulos, `llms.txt`, borrar lo que no se usa (`LiveRegister`, `ChapterTabs`, capturas viejas) |                                                       |
+| P7     | Nosotros y Contacto con el video "Por qué creé XASKA"                                                                      | ✅ 2026-12-08, sin commit                             |
+| P8     | Cierre: imágenes para redes, títulos, `llms.txt`, borrar lo que no se usa (`LiveRegister`, `ChapterTabs`, capturas viejas) | ✅ 2026-12-08, sin commit                             |
 
 ## Videos y fotos para Daniel
 

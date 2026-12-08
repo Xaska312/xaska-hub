@@ -1,19 +1,21 @@
 ---
 /**
- * Encabezado de página en estilo bento, con el único h1.
+ * Encabezado de página con el único h1, en el lenguaje premium (P7 del plan v2, 2026-12-08):
+ * aura índigo, grano, título enorme que sube por palabras y un solo bloque de acciones. Lo usan
+ * las páginas sencillas (404, mensaje enviado o no, líneas de equipos).
  *
- * Una tarjeta grande (destacada en degradado índigo, o profunda como el ingreso al POS) con
- * el título, y a la derecha tarjetas propias de cada página.
- *
- * - `trail`: migas de pan antes de la página actual.
- * - `badge`: etiqueta corta arriba a la derecha de la tarjeta (p. ej. "Hecho en Ibagué").
+ * - `trail`: migas de pan antes de la página actual (píldora .trail).
+ * - `badge`: línea corta encima del título (p. ej. "Error 404").
  * - `slogan`: lema bajo el título; la última palabra va resaltada.
- * - `tone`: "feature" (degradado índigo claro) o "deep" (índigo profundo).
- * - `word`: palabra gigante cortada al pie de la tarjeta (p. ej. "POS"). Decorativa.
+ * - `tone`: se conserva por compatibilidad; "deep" usa un aura más suave.
+ * - `word`: palabra gigante y tenue al pie (p. ej. "404"). Decorativa.
  * - slot por defecto: acciones (botones) bajo la entrada.
- * - slot "visual": tarjetas a la derecha en escritorio (debajo en celular).
+ * - slot "visual": contenido a la derecha en escritorio (debajo en celular). Sin él, todo va
+ *   centrado.
  * - slot "below": contenido a lo ancho bajo el encabezado.
  */
+import Aura from '@/components/premium/Aura.astro';
+
 interface Props {
   title: string;
   lead: string;
@@ -31,78 +33,138 @@ const sloganLast = slogan?.at(-1);
 const hasVisual = Astro.slots.has('visual');
 ---
 
-<section class="pt-4 pb-2 sm:pt-8">
-  <div class="mx-auto w-full max-w-(--container-page) px-4 sm:px-6 lg:px-8">
-    <div class:list={['grid gap-4', hasVisual && 'lg:grid-cols-12']}>
-      <div
-        class:list={[
-          tone === 'deep' ? 'on-deep' : 'on-feature',
-          'relative flex min-h-[26rem] flex-col justify-between gap-10 overflow-hidden rounded-panel p-6 sm:min-h-[32rem] sm:p-10',
-          hasVisual && 'lg:col-span-7',
-        ]}
-      >
-        <div class="flex flex-wrap items-start justify-between gap-4">
-          {trail && trail.length > 0 ? (
-            <nav aria-label="Ruta" class="text-sm text-muted">
-              <ol class="flex flex-wrap items-center gap-2">
-                {trail.map((item) => (
-                  <li class="flex items-center gap-2">
-                    <a href={item.href} class="underline-offset-4 hover:underline">
-                      {item.label}
-                    </a>
-                    <span aria-hidden="true">/</span>
-                  </li>
-                ))}
-                <li aria-current="page" class="font-semibold text-ink">
-                  {title}
-                </li>
-              </ol>
-            </nav>
-          ) : (
-            <span class="rombo mt-2 text-lg" aria-hidden="true" />
-          )}
-          {badge && <span class="chip">{badge}</span>}
-        </div>
-
-        <div class="relative">
-          <h1 class="max-w-[16ch] text-[2.5rem] leading-[1.04] sm:text-5xl lg:text-[3.6rem] lg:leading-[1.02]">
-            {title}
-          </h1>
-          {sloganLast && (
-            <p class="mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl" data-slogan>
-              {sloganHead.map((item) => `${item} `)}
-              <span class="text-accent">{sloganLast}</span>
-            </p>
-          )}
-          <p class="mt-5 max-w-[52ch] text-lg font-medium text-muted">{lead}</p>
-          {Astro.slots.has('default') && (
-            <div class="mt-8 flex flex-wrap items-center gap-3">
-              <slot />
-            </div>
-          )}
-        </div>
-
-        {word && (
-          <p
-            aria-hidden="true"
-            class="giant-word -mx-2 -mb-6 h-[0.62em] overflow-hidden text-[7rem] sm:-mb-10 sm:text-[11rem]"
-          >
-            {word}
-          </p>
-        )}
-      </div>
-
-      {hasVisual && (
-        <div class="flex min-w-0 flex-col gap-4 lg:col-span-5">
-          <slot name="visual" />
+<section class:list={['pband hero ph', !hasVisual && 'ph-center']} aria-labelledby="ph-titulo">
+  <Aura variant={tone === 'deep' ? 'soft' : 'full'} />
+  <div class="grain" aria-hidden="true"></div>
+  {word && (
+    <p class="ph-word" aria-hidden="true">
+      {word}
+    </p>
+  )}
+  <div class:list={['pinner ph-grid', hasVisual && 'has-visual']}>
+    <div class="ph-copy">
+      {trail && trail.length > 0 && (
+        <nav aria-label="Ruta" class="trail">
+          {trail.map((item) => (
+            <>
+              <a href={item.href}>{item.label}</a>
+              <span class="sep" aria-hidden="true">
+                ·
+              </span>
+            </>
+          ))}
+          <span aria-current="page">{title}</span>
+        </nav>
+      )}
+      {badge && (
+        <p class="kicker ph-kicker">
+          <span aria-hidden="true" />
+          {badge}
+        </p>
+      )}
+      <h1 id="ph-titulo" class="ph-title" data-words>
+        {title}
+      </h1>
+      {sloganLast && (
+        <p class="ph-slogan" data-slogan>
+          {sloganHead.map((item) => `${item} `)}
+          <span class="text-accent">{sloganLast}</span>
+        </p>
+      )}
+      <p class:list={['plead', hasVisual && 'left']}>{lead}</p>
+      {Astro.slots.has('default') && (
+        <div class:list={['ctas', hasVisual && 'ph-ctas-left']}>
+          <slot />
         </div>
       )}
     </div>
-
-    {Astro.slots.has('below') && (
-      <div class="mt-4">
-        <slot name="below" />
+    {hasVisual && (
+      <div class="ph-visual">
+        <slot name="visual" />
       </div>
     )}
   </div>
+  {Astro.slots.has('below') && (
+    <div class="pinner ph-below">
+      <slot name="below" />
+    </div>
+  )}
 </section>
+
+<style>
+  .ph-grid {
+    position: relative;
+    z-index: 1;
+    padding-top: clamp(1.75rem, 4.5vw, 4rem);
+  }
+  .ph-grid.has-visual {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+  .ph-center .ph-copy {
+    text-align: center;
+  }
+  .trail {
+    margin-bottom: 1.25rem;
+  }
+  .ph-kicker {
+    margin-bottom: 1.25rem;
+  }
+  .ph-title {
+    max-width: 16ch;
+    font-size: clamp(2.6rem, 6vw, 5rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .ph-center .ph-title {
+    margin-inline: auto;
+  }
+  .ph-slogan {
+    margin-top: 1rem;
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .ph-ctas-left {
+    justify-content: flex-start;
+  }
+  .ph-visual {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .ph-below {
+    position: relative;
+    z-index: 1;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  /* Palabra gigante y tenue al pie, cortada por el borde de la franja. */
+  .ph-word {
+    position: absolute;
+    right: 0;
+    bottom: -0.32em;
+    left: 0;
+    z-index: 0;
+    text-align: center;
+    font-size: clamp(9rem, 30vw, 24rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(165 180 252 / 0.18);
+    pointer-events: none;
+    user-select: none;
+  }
+  .ph:has(.ph-word) {
+    padding-bottom: clamp(7rem, 16vw, 12rem);
+  }
+
+  @media (max-width: 900px) {
+    .ph-grid.has-visual {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

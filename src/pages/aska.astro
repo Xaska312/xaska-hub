@@ -17,7 +17,7 @@ import Aura from '@/components/premium/Aura.astro';
 import Device from '@/components/premium/Device.astro';
 import StoryScroll from '@/components/premium/StoryScroll.astro';
 import VideoSlot from '@/components/premium/VideoSlot.astro';
-import { products, whatsappMessages, whatsappUrl } from '@/config/site';
+import { askaOgImage, products, whatsappMessages, whatsappUrl } from '@/config/site';
 import { faqPage } from '@/lib/structured-data';
 import { videoExists } from '@/lib/videos';
 
@@ -42,6 +42,7 @@ const askaVideo = videoExists('askaResponde');
   description={aska.seo.description}
   whatsappMessage={whatsappMessages.aska}
   jsonLd={[faqPage(faq.items)]}
+  og={askaOgImage}
 >
   <section class="pband hero" aria-labelledby="aska-titulo">
     <Aura />

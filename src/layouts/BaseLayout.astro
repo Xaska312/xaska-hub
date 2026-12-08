@@ -30,6 +30,8 @@ interface Props {
   jsonLd?: JsonLd[] | undefined;
   /** Barra de avance arriba, para las páginas largas (ScrollProgress.astro). */
   progress?: boolean | undefined;
+  /** Imagen para redes propia de la página (por defecto la general de XASKA). */
+  og?: { path: string; width: number; height: number; alt: string } | undefined;
 }
 
 const {
@@ -39,6 +41,7 @@ const {
   noindex = false,
   jsonLd = [],
   progress = false,
+  og = ogImage,
 } = Astro.props;
 // "Página | XASKA". Si el título ya empieza con "XASKA" (portada, XASKA POS) va tal cual,
 // para que sea completo y con las palabras que la gente busca (50 a 60 caracteres).
@@ -61,7 +64,7 @@ const production = isProductionBuild();
 const pendingCount = production ? 0 : findSourceMarkers(process.cwd(), !import.meta.env.DEV).length;
 const robotsNoindex = noindex || !production;
 
-const ogImageUrl = new URL(ogImage.path, site.url).href;
+const ogImageUrl = new URL(og.path, site.url).href;
 const structuredData = [organization(), ...jsonLd];
 
 // Cloudflare Web Analytics: solo con la bandera ANALYTICS y el token. Abre la CSP únicamente entonces.
@@ -97,14 +100,14 @@ if (analytics) {
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content={String(ogImage.width)} />
-    <meta property="og:image:height" content={String(ogImage.height)} />
-    <meta property="og:image:alt" content={ogImage.alt} />
+    <meta property="og:image:width" content={String(og.width)} />
+    <meta property="og:image:height" content={String(og.height)} />
+    <meta property="og:image:alt" content={og.alt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
-    <meta name="twitter:image:alt" content={ogImage.alt} />
+    <meta name="twitter:image:alt" content={og.alt} />
     {structuredData.map((data) => (
       <script is:inline type="application/ld+json" set:html={serializeJsonLd(data)} />
     ))}

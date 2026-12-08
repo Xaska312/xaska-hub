@@ -58,7 +58,15 @@ export const ogImage = {
   path: '/og/xaska-og.png',
   width: 1200,
   height: 630,
-  alt: 'XASKA, soluciones tecnológicas',
+  alt: 'XASKA: Tu negocio, al día. XASKA POS, páginas web y software a la medida.',
+} as const;
+
+/** Imagen para redes de la página de Aska (misma medida, se genera con `pnpm og:image`). */
+export const askaOgImage = {
+  path: '/og/aska-og.png',
+  width: 1200,
+  height: 630,
+  alt: 'Pregúntale a Aska. Tu negocio te responde. La IA de XASKA POS.',
 } as const;
 
 /** Logo cuadrado para los datos estructurados (JSON-LD). Archivo oficial, sin modificar. */

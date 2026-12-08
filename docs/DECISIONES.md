@@ -570,6 +570,20 @@ Registro de decisiones del hub de XASKA: fecha, decisión, motivo y alternativa 
 - El texto de al lado cambia según exista o no el video (`videoExists` en `src/lib/videos.ts`): en Para tu negocio dice "Así se vende con XASKA POS." hasta que haya grabación de un cliente; antes decía "En un mostrador de verdad", que solo vale con el video real.
 - En la versión de prueba sale debajo "Video pendiente · …" con el archivo esperado; en producción no. La lista para grabar está en `docs/VIDEOS.md`.
 
+### Rediseño premium: P7, Nosotros, Contacto y páginas sencillas (2026-12-08)
+
+- **Nosotros**: entrada con la foto de Daniel en un anillo con el degradado índigo, "Quiénes somos." con el espacio del video "Por qué creé XASKA" (animación de muestra mientras no exista), misión y visión en letra grande, valores en filas, quién está detrás y cierre "¿Trabajamos juntos?".
+- **Contacto**: "Hablemos de tu negocio." con los tres canales en tarjetas (WhatsApp en grande con borde de color, correo, ciudad y horario) y el formulario con Turnstile al lado de una nota para quien prefiere WhatsApp.
+- **Productos**: entrada "Software propio, hecho en Colombia.", XASKA POS como pieza grande con su pantalla de inicio y Aska con su precio.
+- **PageHeader** pasó al lenguaje premium sin cambiar sus opciones, así que 404, mensaje enviado o no enviado y las líneas de equipos quedaron con el mismo estilo (la palabra gigante, como "404", va en contorno tenue). Las páginas legales también.
+
+### P8: cierre y limpieza (2026-12-08)
+
+- Se borraron los componentes que ya no usa ninguna página (`LiveRegister`, `LiveCheckout`, `ChapterTabs`, `ScreenCard`, `AskaBand`, `Section`, `Steps`, `Card`), sus estilos (`.on-feature`, `.on-deep`, `.giant-word`, `.bento-link`, `.icon-tile`, `.seg-blob`, `.seg-moment`, `.seg-panel`) y las capturas viejas de `src/assets/pos/` (1,3 MB). Quedan en el historial de git.
+- **Imágenes para redes nuevas** en el lenguaje premium (`pnpm og:image`): la general ("Tu negocio, al día.") y una propia de Aska ("Pregúntale a Aska."), que BaseLayout recibe con `og`.
+- Revisión de seguridad antes de pasar a `main`: todos los enlaces externos con `rel="noopener"`, sin secretos en el repositorio, JSON-LD escapado, `set:html` solo con íconos propios, cabeceras (`frame-ancestors`, HSTS, nosniff, permisos) y CSP con hashes intactas.
+- **Decisiones de Daniel (2026-12-08):** se queda el texto en primera persona del inicio ("Soy Daniel…"); se dice **"tablet"**; la dirección para notificaciones es **Carrera 10 # 122-39** (la app ya la usa desde la decisión 376 del POS); en Droguerías se quitó "La factura electrónica y el control especial llegan después" (la pregunta frecuente sigue diciendo que todavía no hay factura electrónica, sin prometer fecha); XASKA POS menciona Addi y Sistecrédito entre los medios de pago (decisión 366 del POS).
+
 ## Tabla de contrastes (WCAG 2.2 AA)
 
 Texto normal ≥ 4,5:1. Texto grande y componentes de interfaz ≥ 3:1.

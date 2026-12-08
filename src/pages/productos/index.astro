@@ -1,25 +1,29 @@
 ---
+/**
+ * Productos (P7 del plan v2, lenguaje premium, 2026-12-08). Entrada centrada, XASKA POS como pieza
+ * grande con su pantalla de inicio (datos de ejemplo) y Aska con su precio.
+ */
 import { getEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Section from '@/components/Section.astro';
-import PageHeader from '@/components/PageHeader.astro';
-import Card from '@/components/Card.astro';
-import CTA from '@/components/CTA.astro';
 import Icon from '@/components/Icon.astro';
-import RomboList from '@/components/RomboList.astro';
 import PosScreen from '@/components/PosScreen.astro';
-import AskaBand from '@/components/AskaBand.astro';
+import Aura from '@/components/premium/Aura.astro';
 import { primaryCta, products, whatsappMessages } from '@/config/site';
 
 const entry = await getEntry('products', 'index');
 const posEntry = await getEntry('pos', 'index');
 const homeEntry = await getEntry('home', 'index');
-if (!entry || !posEntry || !homeEntry) {
-  throw new Error('Falta el contenido de productos, de XASKA POS o de la portada');
+const askaEntry = await getEntry('aska', 'index');
+if (!entry || !posEntry || !homeEntry || !askaEntry) {
+  throw new Error('Falta el contenido de productos, de XASKA POS, de Aska o de la portada');
 }
 const page = entry.data;
 const pos = posEntry.data;
 const highlights = homeEntry.data.posHighlights;
+const band = askaEntry.data.band;
+const { aska } = products;
+// El título ya dice la primera frase de la entrada; debajo va el resto.
+const leadRest = page.lead.split('. ').slice(1).join('. ') || page.lead;
 ---
 
 <BaseLayout
@@ -27,79 +31,229 @@ const highlights = homeEntry.data.posHighlights;
   description={page.seo.description}
   whatsappMessage={whatsappMessages.pos}
 >
-  {/* Como el ingreso a XASKA POS: panel índigo profundo con "POS" gigante al pie. */}
-  <PageHeader title={page.title} lead={page.lead} tone="deep" word="POS">
-    <CTA href={products.pos.path}>Conocer XASKA POS</CTA>
+  <section class="pband hero" aria-labelledby="productos-titulo">
+    <Aura />
+    <div class="grain" aria-hidden="true"></div>
+    <div class="pinner head">
+      <p class="kicker">
+        <span aria-hidden="true"></span>
+        {page.title}
+      </p>
+      <h1 id="productos-titulo" class="title" data-words>
+        Software propio, <span class="soft">hecho en Colombia.</span>
+      </h1>
+      <p class="plead">{leadRest}</p>
+      <div class="ctas">
+        <a class="pbtn" href={products.pos.path}>
+          Conocer XASKA POS
+        </a>
+        <a class="plink" href={primaryCta.href} target="_blank" rel="noopener">
+          {primaryCta.longLabel}
+        </a>
+      </div>
+    </div>
+  </section>
 
-    <Fragment slot="visual">
-      <a
-        href={products.pos.path}
-        class="bento bento-link flex flex-1 flex-col justify-between gap-8 rounded-panel p-6 sm:p-8"
-      >
-        <span class="flex items-center justify-between gap-4">
-          <span class="icon-tile">
-            <Icon name="cart" />
-          </span>
-          <Icon name="arrow" class="text-muted" />
-        </span>
-        <span>
-          <span class="block text-3xl font-extrabold tracking-tight">{products.pos.name}</span>
-          <span class="mt-1 block font-bold text-accent">{pos.slogan.join(' ')}</span>
-          <span class="mt-3 block text-muted">{pos.lead}</span>
-        </span>
-      </a>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div class="bento flex items-center gap-4 rounded-block p-5">
-          <span class="icon-tile">
-            <Icon name="monitor" />
-          </span>
-          <p class="font-semibold">Computador, tablet o celular</p>
-        </div>
-        <div class="bento flex items-center gap-4 rounded-block p-5">
-          <span class="icon-tile">
-            <Icon name="check" />
-          </span>
-          <p class="font-semibold">14 días de prueba gratis</p>
+  <section class="pband" aria-labelledby="producto-pos">
+    <div class="pinner piece">
+      <div class="piece-copy">
+        <p class="piece-kicker">
+          <span>01</span>
+          Punto de venta
+        </p>
+        <h2 id="producto-pos" class="piece-title">
+          <a href={products.pos.path}>{products.pos.name}</a>
+        </h2>
+        <p class="piece-slogan">
+          {pos.slogan.slice(0, -1).join(' ')}
+          <span class="text-accent">{pos.slogan.at(-1)}</span>
+        </p>
+        <p class="piece-text">{pos.audience.text}</p>
+        <ul class="piece-list">
+          {highlights.slice(0, 5).map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+        <div class="ctas piece-ctas">
+          <a class="pbtn" href={products.pos.path}>
+            Ver lo que hace
+          </a>
+          <a class="plink" href={primaryCta.href} target="_blank" rel="noopener">
+            {primaryCta.longLabel}
+          </a>
         </div>
       </div>
-    </Fragment>
-  </PageHeader>
-
-  <Section labelledby="lista-productos">
-    <h2 id="lista-productos" class="sr-only">
-      Nuestros productos
-    </h2>
-    <div class="grid gap-4 lg:grid-cols-12">
-      <Card size="panel" class="flex flex-col justify-between gap-10 lg:col-span-5">
-        <div>
-          <span class="chip">POS</span>
-          <h3 class="mt-6 text-3xl sm:text-4xl">
-            <a href={products.pos.path} class="hover:underline">
-              {products.pos.name}
-            </a>
-          </h3>
-          <p class="mt-4 text-lg text-muted">{pos.audience.text}</p>
-          <RomboList items={highlights.slice(0, 5)} class="mt-8" />
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <CTA href={products.pos.path} variant="secondary">
-            Ver lo que hace
-          </CTA>
-          <CTA href={primaryCta.href} external>
-            {primaryCta.longLabel}
-          </CTA>
-        </div>
-      </Card>
       <PosScreen
         screen="inicio"
         title="Inicio"
         description="Inicio de XASKA POS con datos de ejemplo: las ventas del día, la utilidad, el número de ventas, el ticket promedio, las ventas por hora y los productos más vendidos."
-        class="lg:col-span-7"
+        class="piece-screen"
       />
     </div>
-  </Section>
+  </section>
 
-  <Section labelledby="aska-productos">
-    <AskaBand headingId="aska-productos" />
-  </Section>
+  <section class="pband" aria-labelledby="producto-aska">
+    <div class="pinner piece piece-aska">
+      <div class="aska-visual" aria-hidden="true">
+        <i class="aska-glow"></i>
+        <img src={aska.logo} alt="" width="160" height="160" class="aska-halo aska-logo" />
+      </div>
+      <div class="piece-copy">
+        <p class="piece-kicker">
+          <span>02</span>
+          Inteligencia artificial
+        </p>
+        <h2 id="producto-aska" class="piece-title">
+          <a href={aska.path}>{band.title}</a>
+        </h2>
+        <p class="piece-text">{band.text}</p>
+        <p class="aska-price">
+          {aska.price}
+          <span>al mes, sobre cualquier plan de XASKA POS</span>
+        </p>
+        <a class="plink aska-link" href={aska.path}>
+          Conocer Aska
+          <Icon name="arrow" size={18} />
+        </a>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
+
+<style>
+  .head {
+    padding-top: clamp(1.75rem, 4.5vw, 4rem);
+    text-align: center;
+  }
+  .title {
+    max-width: 15ch;
+    margin: 1.25rem auto 0;
+    font-size: clamp(2.6rem, 6.4vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .title .soft {
+    color: var(--c-muted);
+  }
+
+  .piece {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+  .piece-aska {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .piece-kicker {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    font-weight: 700;
+    color: var(--c-muted);
+  }
+  .piece-kicker span {
+    font-variant-numeric: tabular-nums;
+    color: var(--c-accent);
+  }
+  .piece-title {
+    margin-top: 0.75rem;
+    font-size: clamp(2.5rem, 5vw, 4.25rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .piece-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .piece-title a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 8px;
+  }
+  .piece-title a:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 4px;
+  }
+  .piece-slogan {
+    margin-top: 0.75rem;
+    font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .piece-text {
+    margin-top: 1.25rem;
+    font-size: 1.0625rem;
+    color: var(--c-muted);
+  }
+  .piece-list {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--c-line);
+  }
+  .piece-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--c-line);
+    padding-block: 0.75rem;
+    font-weight: 600;
+  }
+  .piece-list li::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    translate: 0 -2px;
+    rotate: 45deg;
+    border-radius: 2px;
+    background-color: var(--c-accent);
+  }
+  .piece-ctas {
+    justify-content: flex-start;
+  }
+
+  .aska-visual {
+    position: relative;
+    display: grid;
+    min-height: 20rem;
+    place-items: center;
+  }
+  .aska-glow {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background-image: radial-gradient(closest-side, #f472b6, transparent);
+    opacity: 0.25;
+  }
+  .aska-logo {
+    position: relative;
+    width: min(10rem, 40vw);
+    height: auto;
+  }
+  .aska-price {
+    margin-top: 1.5rem;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+  .aska-price span {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--c-muted);
+  }
+  .aska-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 900px) {
+    .piece,
+    .piece-aska {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

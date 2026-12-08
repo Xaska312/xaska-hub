@@ -87,69 +87,6 @@
   }
 }
 
-/*
- * Tarjeta destacada: degradado índigo claro con texto en índigo profundo (≥ 4.9:1 en todo
- * el degradado). Redefine los tokens para que botones, enlaces y foco funcionen adentro.
- */
-.on-feature {
-  color-scheme: light;
-  background-image: linear-gradient(140deg, var(--feature-from) 0%, var(--feature-to) 100%);
-  --c-surface: rgb(255 255 255 / 0.22);
-  --c-inset: rgb(30 27 75 / 0.1);
-  --c-text: var(--feature-ink);
-  --c-muted: var(--feature-ink);
-  --c-line: rgb(30 27 75 / 0.18);
-  --c-line-strong: var(--feature-ink);
-  --c-accent: var(--feature-ink);
-  --c-accent-strong: #312e81;
-  --c-accent-soft: rgb(30 27 75 / 0.12);
-  --c-on-accent: var(--brand-white);
-  --c-focus: var(--feature-ink);
-  color: var(--c-text);
-}
-
-/* Panel profundo: índigo oscuro, como el panel de ingreso a XASKA POS. */
-.on-deep {
-  color-scheme: dark;
-  background-image: linear-gradient(
-    165deg,
-    var(--deep-from) 0%,
-    var(--deep-mid) 55%,
-    var(--deep-to) 100%
-  );
-  --c-surface: rgb(255 255 255 / 0.07);
-  --c-inset: rgb(255 255 255 / 0.05);
-  --c-text: var(--brand-white);
-  --c-muted: #c7d2fe;
-  --c-line: rgb(199 210 254 / 0.18);
-  --c-line-strong: #9aa3f0;
-  --c-accent: #a5b4fc;
-  --c-accent-strong: #c7d2fe;
-  --c-accent-soft: rgb(165 180 252 / 0.16);
-  --c-on-accent: var(--feature-ink);
-  --c-focus: #c7d2fe;
-  --c-error: #fca5a5;
-  color: var(--c-text);
-}
-
-/* Palabra gigante cortada (como "POS" en el ingreso al POS). Decorativa: siempre aria-hidden. */
-.giant-word {
-  background-image: linear-gradient(180deg, var(--brand-indigo-light) 0%, #a5b4fc 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 0.74;
-  white-space: nowrap;
-  user-select: none;
-}
-
-/* Sobre la tarjeta destacada, la palabra gigante va en índigo profundo translúcido. */
-.on-feature .giant-word {
-  background-image: linear-gradient(180deg, rgb(30 27 75 / 0.7) 0%, rgb(30 27 75 / 0.25) 100%);
-}
-
 @theme inline {
   --color-bg: var(--c-bg);
   --color-surface: var(--c-surface);
@@ -271,32 +208,9 @@
    * Las tarjetas se pueden encoger dentro de una cuadrícula o un flex (min-width: auto las dejaba
    * más anchas que un celular de 320 px), y las palabras largas parten en vez de salirse.
    */
-  .bento,
-  .on-deep,
-  .on-feature {
+  .bento {
     min-width: 0;
     overflow-wrap: break-word;
-  }
-
-  /* Tarjeta que es un enlace completo: el borde se ilumina, sube un poco y se hunde al tocarla. */
-  .bento-link {
-    transition:
-      border-color 150ms,
-      transform 220ms var(--ease-bounce),
-      box-shadow 200ms,
-      background-color 150ms;
-  }
-  .bento-link:hover {
-    border-color: var(--c-accent);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .bento-link:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 18px 36px -24px color-mix(in srgb, var(--c-accent) 70%, transparent);
-    }
-    .bento-link:active {
-      transform: scale(0.98);
-    }
   }
 
   /*
@@ -371,19 +285,6 @@
     }
   }
 
-  /* Ícono dentro de una casilla, como en las tarjetas del POS. */
-  .icon-tile {
-    display: inline-flex;
-    width: 3rem;
-    height: 3rem;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.875rem;
-    background-color: var(--c-accent-soft);
-    color: var(--c-accent);
-  }
-
   /* Etiqueta pequeña (chip), como "POS" junto al logo del POS. */
   .chip {
     display: inline-flex;
@@ -446,15 +347,6 @@
     background-color: var(--c-accent);
     transform: rotate(45deg);
     flex: none;
-  }
-
-  /*
-   * Chispa de Aska: el ámbar del monograma de Aska (#FCD34D, el mismo del POS).
-   * Solo sobre el índigo profundo (.on-deep): de 11,2:1 (#1E1B4B) a 6,9:1 (#3730A3) en el degradado.
-   * Sobre fondo claro no cumple contraste: no usarlo ahí.
-   */
-  .on-deep .aska-spark {
-    color: #fcd34d;
   }
 
   /*
