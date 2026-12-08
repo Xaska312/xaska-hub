@@ -596,6 +596,15 @@ test.describe('páginas de servicios', () => {
     await expect(page.locator('[data-grid]')).toContainText('Equipo de alto rendimiento');
   });
 
+  test('Servicios: la pantalla de cada servicio se enciende al llegar', async ({ page }) => {
+    await page.goto('/servicios');
+    const consultoria = page.locator('section#consultoria');
+    await expect(consultoria).not.toHaveClass(/is-in/);
+    await consultoria.scrollIntoViewIfNeeded();
+    await expect(consultoria).toHaveClass(/is-in/);
+    await expect(consultoria.locator('.svc-device')).toBeVisible();
+  });
+
   test('Servicios enlaza la página de cada servicio', async ({ page }) => {
     await page.goto('/servicios');
     const nav = page.getByRole('navigation', { name: 'Servicios' }).first();

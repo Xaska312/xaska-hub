@@ -558,6 +558,12 @@ Registro de decisiones del hub de XASKA: fecha, decisión, motivo y alternativa 
 
 - Pedido de Daniel: los títulos de sección se animan como el titular del inicio. `TitleReveal.astro` (en BaseLayout) parte en palabras los `.ptitle` y los títulos de entrada con `data-words` (XASKA POS, Páginas web, Trabajos, Para tu negocio, Aska) y las hace subir una tras otra cuando el título llega a la pantalla, una sola vez. Un texto con degradado se anima entero. Sin JavaScript no cambia nada; con movimiento reducido las palabras solo aparecen. Estilos en `premium.css` (`.tw-ready`, `.tw`).
 
+### Rediseño premium: P6, Servicios (2026-12-07)
+
+- **Servicios** (`/servicios`): entrada "Lo que no viene en una caja, lo construimos contigo." (frase del texto aprobado) con los cinco servicios en píldoras. Cada servicio es una pieza grande como en Trabajos: su **pantalla de ejemplo dentro de un aparato** (`ServiceScreen.astro`: el plano del programa, el flujo automático cuya línea se llena, una página de panadería en un celular, la pregunta del diagnóstico con su resultado y el kit del punto de venta), que **se enciende al llegar** y sube con el scroll. Se conservan las anclas (`#desarrollo-a-medida`, …, `#como-trabajamos`). El detalle largo de cada servicio queda en su página.
+- **Páginas de cada servicio**: entrada centrada con brillo del color del servicio, título que sube por palabras, la ilustración interactiva que sube al cargar, "Lo que recibes." en filas grandes, "Para quién es." con los ejemplos numerados, cómo trabajamos con números grandes, cierre y otros servicios en filas. El constructor de desarrollo a medida y el flujo de automatización pasan a los colores oscuros (piezas oscuras con borde de color, mensaje como burbuja de WhatsApp, tablero "a mano" oscuro).
+- **Equipos y computadores** solo cambia de forma: el contenido sigue igual hasta las 9 decisiones y las fotos de producto.
+
 ## Tabla de contrastes (WCAG 2.2 AA)
 
 Texto normal ≥ 4,5:1. Texto grande y componentes de interfaz ≥ 3:1.
