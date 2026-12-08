@@ -405,6 +405,16 @@ test.describe('Aska viva', () => {
     await expect(page.getByRole('button', { name: '¿Cómo me fue hoy?' })).toBeFocused();
   });
 
+  test('los títulos suben palabra por palabra al llegar y conservan su texto', async ({ page }) => {
+    await page.goto('/aska');
+    const title = page.locator('#confianza');
+    await expect(title).toHaveClass(/tw-ready/);
+    await title.scrollIntoViewIfNeeded();
+    await expect(title).toHaveClass(/tw-in/);
+    await expect(title).toHaveText('IA en la que puedes confiar');
+    await expect(page.locator('h1')).toHaveClass(/tw-in/);
+  });
+
   test('lo que hace Aska se cuenta con el scroll, una pantalla por función', async ({ page }) => {
     await page.goto('/aska');
     const steps = page.getByRole('list', { name: 'Lo que hace Aska' }).locator('[data-step]');

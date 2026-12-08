@@ -554,6 +554,10 @@ Registro de decisiones del hub de XASKA: fecha, decisión, motivo y alternativa 
 - **Lo que hace Aska se cuenta con el scroll** (`StoryScroll` con `size="md"` y `kicker`): una pantalla de ejemplo por función (pregunta, factura del proveedor con foto, cuaderno, pedido, resumen del día, lista de precios). Las pantallas van en `src/content/aska/index.yaml` (`features.items[].screen`), con datos de demostración.
 - Confianza en filas grandes, espacio para el video `askaResponde` (solo en prueba hasta que exista), precio en grande centrado, "Aska Te Atiende" como próximamente (sin maqueta, para no dar a entender que ya existe) y preguntas.
 
+### Títulos que suben palabra por palabra (2026-12-07)
+
+- Pedido de Daniel: los títulos de sección se animan como el titular del inicio. `TitleReveal.astro` (en BaseLayout) parte en palabras los `.ptitle` y los títulos de entrada con `data-words` (XASKA POS, Páginas web, Trabajos, Para tu negocio, Aska) y las hace subir una tras otra cuando el título llega a la pantalla, una sola vez. Un texto con degradado se anima entero. Sin JavaScript no cambia nada; con movimiento reducido las palabras solo aparecen. Estilos en `premium.css` (`.tw-ready`, `.tw`).
+
 ## Tabla de contrastes (WCAG 2.2 AA)
 
 Texto normal ≥ 4,5:1. Texto grande y componentes de interfaz ≥ 3:1.

@@ -1,0 +1,84 @@
+---
+/**
+ * Títulos que suben palabra por palabra al llegar a su sección, como el titular del inicio
+ * (pedido de Daniel, 2026-12-07). Aplica a los títulos de sección premium (`.ptitle`) y a los
+ * títulos de entrada marcados con `data-words`. Va una vez en BaseLayout.
+ *
+ * - Sin JavaScript no se toca nada: el título se ve completo.
+ * - Parte en palabras el texto del título (también dentro de sus <span>); un texto con degradado
+ *   (`background-clip: text`) se anima entero para no romper el degradado.
+ * - Cada título se anima una sola vez. Con movimiento reducido las palabras solo aparecen.
+ * Estilos en src/styles/premium.css (.tw-ready, .tw).
+ */
+---
+
+<script>
+  const MAX_DELAY_STEPS = 12;
+
+  function isGradientText(el: Element): boolean {
+    const style = getComputedStyle(el);
+    return (
+      style.backgroundClip === 'text' ||
+      style.getPropertyValue('-webkit-background-clip') === 'text'
+    );
+  }
+
+  function split(root: HTMLElement): number {
+    let index = 0;
+    const mark = (el: HTMLElement) => {
+      el.classList.add('tw');
+      el.style.setProperty('--wi', String(Math.min(index, MAX_DELAY_STEPS)));
+      index += 1;
+    };
+    const walk = (node: Node) => {
+      for (const child of [...node.childNodes]) {
+        if (child.nodeType === Node.TEXT_NODE) {
+          const parts = (child.textContent ?? '').split(/(\s+)/);
+          if (!parts.some((part) => part.trim())) continue;
+          const fragment = document.createDocumentFragment();
+          for (const part of parts) {
+            if (!part) continue;
+            if (!part.trim()) {
+              fragment.append(part);
+              continue;
+            }
+            const word = document.createElement('span');
+            word.textContent = part;
+            mark(word);
+            fragment.append(word);
+          }
+          child.replaceWith(fragment);
+        } else if (child instanceof HTMLElement) {
+          if (child.tagName === 'BR' || child.classList.contains('sr-only')) continue;
+          if (isGradientText(child)) {
+            mark(child);
+            continue;
+          }
+          walk(child);
+        }
+      }
+    };
+    walk(root);
+    return index;
+  }
+
+  const titles = [...document.querySelectorAll<HTMLElement>('.ptitle, [data-words]')];
+  if (titles.length > 0 && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('tw-in');
+          observer.unobserve(entry.target);
+        }
+      },
+      { rootMargin: '0px 0px -12% 0px' },
+    );
+    for (const title of titles) {
+      if (title.classList.contains('tw-ready')) continue;
+      if (split(title) === 0) continue;
+      title.classList.add('tw-ready');
+      observer.observe(title);
+    }
+  }
+</script>

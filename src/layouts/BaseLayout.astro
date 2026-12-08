@@ -7,6 +7,7 @@ import Footer from '@/components/Footer.astro';
 import PreviewBanner from '@/components/PreviewBanner.astro';
 import AskaChat from '@/components/AskaChat.astro';
 import ScrollProgress from '@/components/ScrollProgress.astro';
+import TitleReveal from '@/components/premium/TitleReveal.astro';
 import { flags, ogImage, products, site } from '@/config/site';
 import { findSourceMarkers, isProductionBuild } from '@/lib/pendientes';
 import { organization, serializeJsonLd, type JsonLd } from '@/lib/structured-data';
@@ -122,6 +123,7 @@ if (analytics) {
       Saltar al contenido
     </a>
     {progress && <ScrollProgress />}
+    <TitleReveal />
     {!production && <PreviewBanner count={pendingCount} />}
     <Header whatsappMessage={whatsappMessage} />
     <main id="contenido" tabindex="-1" class="flex-1 focus:outline-none">
