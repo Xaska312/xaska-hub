@@ -6,6 +6,8 @@ import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import PreviewBanner from '@/components/PreviewBanner.astro';
 import AskaChat from '@/components/AskaChat.astro';
+import ScrollProgress from '@/components/ScrollProgress.astro';
+import TitleReveal from '@/components/premium/TitleReveal.astro';
 import { flags, ogImage, products, site } from '@/config/site';
 import { findSourceMarkers, isProductionBuild } from '@/lib/pendientes';
 import { organization, serializeJsonLd, type JsonLd } from '@/lib/structured-data';
@@ -26,9 +28,21 @@ interface Props {
   noindex?: boolean | undefined;
   /** Datos estructurados propios de la página (la organización ya va en todas). */
   jsonLd?: JsonLd[] | undefined;
+  /** Barra de avance arriba, para las páginas largas (ScrollProgress.astro). */
+  progress?: boolean | undefined;
+  /** Imagen para redes propia de la página (por defecto la general de XASKA). */
+  og?: { path: string; width: number; height: number; alt: string } | undefined;
 }
 
-const { title, description, whatsappMessage, noindex = false, jsonLd = [] } = Astro.props;
+const {
+  title,
+  description,
+  whatsappMessage,
+  noindex = false,
+  jsonLd = [],
+  progress = false,
+  og = ogImage,
+} = Astro.props;
 // "Página | XASKA". Si el título ya empieza con "XASKA" (portada, XASKA POS) va tal cual,
 // para que sea completo y con las palabras que la gente busca (50 a 60 caracteres).
 const fullTitle =
@@ -50,7 +64,7 @@ const production = isProductionBuild();
 const pendingCount = production ? 0 : findSourceMarkers(process.cwd(), !import.meta.env.DEV).length;
 const robotsNoindex = noindex || !production;
 
-const ogImageUrl = new URL(ogImage.path, site.url).href;
+const ogImageUrl = new URL(og.path, site.url).href;
 const structuredData = [organization(), ...jsonLd];
 
 // Cloudflare Web Analytics: solo con la bandera ANALYTICS y el token. Abre la CSP únicamente entonces.
@@ -68,11 +82,11 @@ if (analytics) {
 ---
 
 <!doctype html>
-<html lang="es-CO">
+<html lang="es-CO" data-theme={flags.LIGHT_THEME ? undefined : 'dark'}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <ThemeInit />
+    {flags.LIGHT_THEME && <ThemeInit />}
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -86,14 +100,14 @@ if (analytics) {
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content={String(ogImage.width)} />
-    <meta property="og:image:height" content={String(ogImage.height)} />
-    <meta property="og:image:alt" content={ogImage.alt} />
+    <meta property="og:image:width" content={String(og.width)} />
+    <meta property="og:image:height" content={String(og.height)} />
+    <meta property="og:image:alt" content={og.alt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
-    <meta name="twitter:image:alt" content={ogImage.alt} />
+    <meta name="twitter:image:alt" content={og.alt} />
     {structuredData.map((data) => (
       <script is:inline type="application/ld+json" set:html={serializeJsonLd(data)} />
     ))}
@@ -111,6 +125,8 @@ if (analytics) {
     >
       Saltar al contenido
     </a>
+    {progress && <ScrollProgress />}
+    <TitleReveal />
     {!production && <PreviewBanner count={pendingCount} />}
     <Header whatsappMessage={whatsappMessage} />
     <main id="contenido" tabindex="-1" class="flex-1 focus:outline-none">

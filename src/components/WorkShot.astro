@@ -1,0 +1,199 @@
+---
+/**
+ * Miniatura dibujada de un trabajo (inicio y /trabajos). Sin capturas de pantalla: así nunca
+ * sale un dato real de un negocio. Decorativa: el nombre del trabajo va escrito al lado.
+ */
+interface Props {
+  kind: 'web' | 'pos' | 'ia' | 'equipos';
+  class?: string | undefined;
+}
+
+const { kind, class: className } = Astro.props;
+---
+
+<div class:list={['shot', `shot-${kind}`, className]} aria-hidden="true">
+  {kind === 'web' && (
+    <>
+      <span class="shot-bar">
+        <span />
+        <span />
+        <span />
+      </span>
+      <span class="shot-sky" />
+      <span class="shot-row">
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
+      </span>
+    </>
+  )}
+  {kind === 'pos' && (
+    <>
+      <span class="shot-tiles">
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
+      </span>
+      <span class="shot-total" />
+    </>
+  )}
+  {kind === 'ia' && (
+    <>
+      <span class="shot-bubble shot-bubble-me" />
+      <span class="shot-bubble shot-bubble-bot" />
+      <span class="shot-bubble shot-bubble-me shot-short" />
+    </>
+  )}
+  {kind === 'equipos' && (
+    <span class="shot-desk">
+      <span class="shot-screen" />
+      <span class="shot-printer" />
+      <span class="shot-drawer" />
+    </span>
+  )}
+</div>
+
+<style>
+  .shot {
+    display: flex;
+    aspect-ratio: 16 / 9;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-control);
+  }
+
+  .shot-web {
+    background-image: linear-gradient(180deg, #7c2d12, #831843 35%, #3730a3 70%, #0b1020);
+  }
+  .shot-bar {
+    display: flex;
+    gap: 0.3rem;
+    background-color: rgb(17 24 39 / 0.6);
+    padding: 0.45rem 0.6rem;
+  }
+  .shot-bar span {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background-color: rgb(255 255 255 / 0.5);
+  }
+  .shot-sky {
+    flex: 1;
+  }
+  .shot-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 6%;
+    padding: 0 8%;
+  }
+  .shot-row span {
+    flex: 1;
+    height: 2.2rem;
+    border-radius: 0.3rem 0.3rem 0 0;
+    border-top: 0.45rem solid #a5b4fc;
+    background-color: #1a2140;
+  }
+  .shot-row span:nth-child(2) {
+    height: 3rem;
+    border-top-color: #fda4af;
+  }
+  .shot-row span:nth-child(3) {
+    height: 1.7rem;
+    border-top-color: #6ee7b7;
+  }
+  .shot-row span:nth-child(4) {
+    height: 2.6rem;
+    border-top-color: #7dd3fc;
+  }
+  .shot-row span:nth-child(5) {
+    border-top-color: #fcd34d;
+  }
+
+  .shot-pos {
+    justify-content: space-between;
+    gap: 0.6rem;
+    background-image: linear-gradient(165deg, var(--deep-from), var(--deep-to));
+    padding: 0.9rem;
+  }
+  .shot-tiles {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+  .shot-tiles span {
+    border-radius: 0.45rem;
+    background-color: #eef2ff;
+  }
+  .shot-tiles span:nth-child(2) {
+    background-color: #fef3c7;
+  }
+  .shot-tiles span:nth-child(4) {
+    background-color: #dcfce7;
+  }
+  .shot-total {
+    height: 1.6rem;
+    border-radius: 0.45rem;
+    background-color: var(--brand-indigo);
+  }
+
+  .shot-ia {
+    justify-content: center;
+    gap: 0.6rem;
+    background-image: linear-gradient(165deg, #312e81, #831843);
+    padding: 1rem 1.25rem;
+  }
+  .shot-bubble {
+    height: 1.4rem;
+    width: 62%;
+    border-radius: 0.9rem;
+  }
+  .shot-bubble-me {
+    align-self: flex-end;
+    background-color: #818cf8;
+  }
+  .shot-bubble-bot {
+    width: 78%;
+    height: 2.2rem;
+    background-color: rgb(255 255 255 / 0.85);
+  }
+  .shot-short {
+    width: 38%;
+  }
+
+  .shot-equipos {
+    justify-content: flex-end;
+    background-image: linear-gradient(180deg, #022c22, #065f46);
+    padding: 0 1.25rem;
+  }
+  .shot-desk {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.6rem;
+    border-bottom: 0.5rem solid #a7f3d0;
+  }
+  .shot-screen {
+    width: 46%;
+    height: 4.2rem;
+    border: 0.35rem solid #111827;
+    border-radius: 0.4rem;
+    background-color: #eef2ff;
+  }
+  .shot-printer {
+    width: 20%;
+    height: 2rem;
+    border-radius: 0.35rem 0.35rem 0 0;
+    background-color: #111827;
+  }
+  .shot-drawer {
+    width: 26%;
+    height: 1.4rem;
+    border-radius: 0.35rem 0.35rem 0 0;
+    background-color: #374151;
+  }
+</style>

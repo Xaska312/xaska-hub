@@ -1,28 +1,27 @@
 ---
 /**
  * Página propia de cada servicio: /servicios/desarrollo-a-medida, /servicios/automatizacion,
- * /servicios/paginas-web, /servicios/consultoria y /servicios/equipos-y-computadores.
- * Contenido en src/content/services/<servicio>.md; color en src/styles/segments.css;
- * ilustración interactiva en src/components/services/. Sin precios: cada trabajo se cotiza.
+ * /servicios/consultoria y /servicios/equipos-y-computadores (P6 del plan v2, lenguaje premium,
+ * 2026-12-07). Contenido en src/content/services/<servicio>.md; color en
+ * src/styles/segments.css; ilustración interactiva en src/components/services/. Sin precios:
+ * cada trabajo se cotiza. Equipos conserva su contenido hasta las 9 decisiones de Daniel.
  */
 import type { GetStaticPaths } from 'astro';
 import { getCollection, getEntry, render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Section from '@/components/Section.astro';
 import Icon from '@/components/Icon.astro';
-import Steps from '@/components/Steps.astro';
-import RomboList from '@/components/RomboList.astro';
 import WhatsAppButton from '@/components/WhatsAppButton.astro';
+import Aura from '@/components/premium/Aura.astro';
 import CustomBuilder from '@/components/services/CustomBuilder.astro';
 import AutomationFlow from '@/components/services/AutomationFlow.astro';
-import WebPreview from '@/components/services/WebPreview.astro';
 import Diagnosis from '@/components/services/Diagnosis.astro';
 import KitChooser from '@/components/services/KitChooser.astro';
 import { serviceIcon } from '@/lib/service-icons';
 import { contact } from '@/config/site';
 
 export const getStaticPaths = (async () => {
-  const services = await getCollection('services');
+  // Páginas web tiene página propia (servicios/paginas-web.astro, sesión 3).
+  const services = (await getCollection('services')).filter((entry) => entry.id !== 'paginas-web');
   return services.map((entry) => ({ params: { servicio: entry.id }, props: { entry } }));
 }) satisfies GetStaticPaths;
 
@@ -49,137 +48,354 @@ const ownCta = id === 'desarrollo-a-medida' || id === 'consultoria';
   description={service.seo.description}
   whatsappMessage={service.whatsapp}
 >
-  <div class:list={['seg-page pb-8', `seg-${id}`]}>
-    <section class="pt-6 pb-4 sm:pt-10" aria-labelledby="servicio">
-      <div class="mx-auto flex w-full max-w-(--container-page) flex-col gap-8 px-4 sm:px-6 lg:px-8">
-        <nav aria-label="Ruta" class="text-sm text-muted">
-          <a class="link" href="/servicios">
-            Servicios
-          </a>
-          <span aria-hidden="true"> › </span>
+  <div class:list={['seg-page', `seg-${id}`]}>
+    <section class="pband hero" aria-labelledby="servicio">
+      <Aura />
+      <i class="seg-glow" aria-hidden="true"></i>
+      <div class="grain" aria-hidden="true"></div>
+      <div class="pinner head">
+        <nav aria-label="Ruta" class="trail">
+          <a href="/servicios">Servicios</a>
+          <span class="sep" aria-hidden="true">
+            ·
+          </span>
           <span aria-current="page">{service.title}</span>
         </nav>
-        <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div class="flex min-w-0 flex-col gap-5">
-            <span class="seg-chip self-start">
-              <Icon name={serviceIcon(id)} size={18} />
-              {service.title}
-            </span>
-            <h1
-              id="servicio"
-              class="max-w-[20ch] text-[2.4rem] leading-[1.04] sm:text-5xl lg:text-[3.4rem] lg:leading-[1.02]"
-            >
-              {service.hero.title}
-            </h1>
-            <p class="max-w-[54ch] text-lg font-medium text-muted">{service.hero.lead}</p>
+        <h1 id="servicio" class="title" data-words>
+          {service.hero.title}
+        </h1>
+        <p class="plead">{service.hero.lead}</p>
+        {!ownCta && (
+          <div class="ctas">
+            <WhatsAppButton message={service.whatsapp} label={service.hero.cta} variant="segment" />
           </div>
-          {!ownCta && (
-            <div class="flex shrink-0 flex-col gap-2">
-              <WhatsAppButton
-                message={service.whatsapp}
-                label={service.hero.cta}
-                variant="segment"
-              />
-              <p class="max-w-[34ch] text-sm text-muted">{contact.assistant}</p>
+        )}
+        {!ownCta && <p class="assistant">{contact.assistant}</p>}
+      </div>
+      <div class="pinner stage">
+        {id === 'desarrollo-a-medida' && <CustomBuilder cta={service.hero.cta} />}
+        {id === 'automatizacion' && <AutomationFlow />}
+        {id === 'consultoria' && <Diagnosis />}
+        {id === 'equipos-y-computadores' && <KitChooser />}
+      </div>
+    </section>
+
+    <section class="pband" aria-labelledby="destacados">
+      <div class="pinner">
+        <h2 id="destacados" class="ptitle">
+          Lo que recibes.
+        </h2>
+        <dl class="rows">
+          {service.highlights.map((item) => (
+            <div class="row reveal">
+              <dt>{item.title}</dt>
+              <dd>{item.text}</dd>
             </div>
-          )}
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <section class="pband" aria-labelledby="detalle">
+      <div class="pinner split">
+        <div class="split-copy">
+          <h2 id="detalle" class="ptitle">
+            Para quién es.
+          </h2>
+          <p class="for-who">{service.forWho}</p>
+          <div class="prose-xaska detail-text">
+            <Content />
+          </div>
         </div>
-        <div class="min-w-0">
-          {id === 'desarrollo-a-medida' && <CustomBuilder cta={service.hero.cta} />}
-          {id === 'automatizacion' && <AutomationFlow />}
-          {id === 'paginas-web' && <WebPreview />}
-          {id === 'consultoria' && <Diagnosis />}
-          {id === 'equipos-y-computadores' && <KitChooser />}
+        <div>
+          <p class="kinds-title">Por ejemplo</p>
+          <ul class="kinds">
+            {service.examples.map((example, index) => (
+              <li class="kind reveal">
+                <span class="kind-num" aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                {example}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
 
-    <Section labelledby="destacados">
-      <h2 id="destacados" class="sr-only">
-        Lo que recibes
-      </h2>
-      <ul
-        class:list={[
-          'grid gap-4',
-          service.highlights.length === 4 ? 'sm:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-3',
-        ]}
-      >
-        {service.highlights.map((item) => (
-          <li class="seg-moment flex flex-col gap-2 p-6 sm:p-7">
-            <h3 class="text-lg">{item.title}</h3>
-            <p class="seg-moment-text text-muted">{item.text}</p>
-          </li>
-        ))}
-      </ul>
-    </Section>
-
-    <Section labelledby="detalle">
-      <div class="grid gap-4 lg:grid-cols-12">
-        <div class="bento flex flex-col gap-5 rounded-panel p-7 sm:p-9 lg:col-span-7">
-          <h2 id="detalle" class="text-3xl sm:text-4xl">
-            Para quién es
-          </h2>
-          <p class="text-lg">{service.forWho}</p>
-          <div class="prose-xaska max-w-(--container-prose) text-muted">
-            <Content />
-          </div>
-        </div>
-        <div class="seg-panel flex flex-col gap-4 rounded-panel p-7 sm:p-9 lg:col-span-5">
-          <h3 class="text-lg">Por ejemplo</h3>
-          <RomboList items={service.examples} />
-        </div>
+    <section class="pband" aria-labelledby="como-trabajamos">
+      <div class="pinner">
+        <h2 id="como-trabajamos" class="ptitle">
+          {process.title}.
+        </h2>
+        <ol class="steps">
+          {process.steps.map((step, index) => (
+            <li class="step reveal">
+              <span class="num" aria-hidden="true">
+                {index + 1}
+              </span>
+              <h3>{step.title}</h3>
+              <p class="text-muted">{step.text}</p>
+            </li>
+          ))}
+        </ol>
       </div>
-    </Section>
+    </section>
 
-    <Section labelledby="como-trabajamos">
-      <h2 id="como-trabajamos" class="text-3xl sm:text-4xl">
-        {process.title}
-      </h2>
-      <div class="mt-8">
-        <Steps steps={process.steps} />
-      </div>
-      <div class="bento mt-4 flex flex-wrap items-center justify-between gap-6 rounded-panel p-7 sm:p-9">
-        <p class="text-2xl font-extrabold tracking-tight sm:text-3xl">Cuéntanos qué necesitas</p>
-        <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
+    <section class="pband center" aria-labelledby="cierre-servicio">
+      <Aura variant="soft" />
+      <i class="seg-glow seg-glow-low" aria-hidden="true"></i>
+      <div class="pinner">
+        <h2 id="cierre-servicio" class="ptitle narrow">
+          Cuéntanos qué necesitas.
+        </h2>
+        <p class="plead">{contact.assistant}</p>
+        <div class="ctas">
           <WhatsAppButton
             message={service.whatsapp}
             label="Escribir por WhatsApp"
             variant="segment"
           />
-          <a class="link font-semibold" href={`mailto:${contact.email}`}>
+          <a class="plink" href={`mailto:${contact.email}`}>
             {contact.email}
           </a>
         </div>
       </div>
-    </Section>
+    </section>
 
-    <Section labelledby="otros-servicios">
-      <h2 id="otros-servicios" class="text-2xl">
-        Otros servicios
-      </h2>
-      <ul class="mt-6 flex flex-wrap gap-2">
-        {others.map((item) => (
-          <li class={`seg-${item.id}`}>
-            <a
-              href={`/servicios/${item.id}`}
-              class="press inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-5 font-semibold hover:border-(--seg)"
-            >
-              <span class="text-(--seg-strong)">
-                <Icon name={serviceIcon(item.id)} size={18} />
+    <section class="pband" aria-labelledby="otros-servicios">
+      <div class="pinner">
+        <h2 id="otros-servicios" class="others-title">
+          Otros servicios
+        </h2>
+        <ul class="others">
+          {others.map((item) => (
+            <li class={`seg-${item.id}`}>
+              <a href={`/servicios/${item.id}`} class="other">
+                <span class="other-icon">
+                  <Icon name={serviceIcon(item.id)} size={20} />
+                </span>
+                <span>{item.data.title}</span>
+                <Icon name="arrow" size={18} class="other-arrow" />
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href="/servicios" class="other">
+              <span class="other-icon">
+                <Icon name="arrow" size={20} />
               </span>
-              {item.data.title}
+              <span>Todos los servicios</span>
+              <Icon name="arrow" size={18} class="other-arrow" />
             </a>
           </li>
-        ))}
-        <li>
-          <a
-            href="/servicios"
-            class="press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 font-semibold hover:border-ink"
-          >
-            Todos los servicios
-          </a>
-        </li>
-      </ul>
-    </Section>
+        </ul>
+      </div>
+    </section>
   </div>
 </BaseLayout>
+
+<style>
+  .seg-glow {
+    position: absolute;
+    top: -10%;
+    left: 50%;
+    z-index: 0;
+    width: min(70rem, 120vw);
+    height: 40rem;
+    translate: -50% 0;
+    border-radius: 50%;
+    background-image: radial-gradient(closest-side, var(--seg), transparent);
+    opacity: 0.16;
+    pointer-events: none;
+  }
+  .seg-glow-low {
+    top: 10%;
+    opacity: 0.12;
+  }
+
+  .head {
+    padding-top: clamp(1.75rem, 4.5vw, 4rem);
+    text-align: center;
+  }
+  .title {
+    max-width: 17ch;
+    margin: 1.25rem auto 0;
+    font-size: clamp(2.6rem, 6vw, 5rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .assistant {
+    max-width: 44ch;
+    margin: 1rem auto 0;
+    font-size: 0.875rem;
+    color: var(--c-muted);
+  }
+  .stage {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .rows {
+    margin-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--c-line);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    border-bottom: 1px solid var(--c-line);
+    padding-block: clamp(1.25rem, 2.6vw, 2rem);
+  }
+  .row dt {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .row dd {
+    align-self: center;
+    font-size: 1.0625rem;
+    color: var(--c-muted);
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: start;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+  .for-who {
+    margin-top: 1.5rem;
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  .detail-text {
+    margin-top: 1rem;
+    font-size: 1.0625rem;
+    color: var(--c-muted);
+  }
+  .kinds-title {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .kinds {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  .kind {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-panel);
+    background-color: var(--c-surface);
+    padding: 1.125rem 1.375rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .kind-num {
+    flex: none;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--seg-strong);
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1.5rem 2rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .step h3 {
+    margin-top: 1rem;
+    font-size: 1.375rem;
+  }
+  .step p {
+    margin-top: 0.5rem;
+  }
+  .num {
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--seg);
+  }
+
+  .others-title {
+    font-size: 1.5rem;
+  }
+  .others {
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--c-line);
+  }
+  .other {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    border-bottom: 1px solid var(--c-line);
+    padding-block: 1.125rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--c-text);
+    text-decoration: none;
+  }
+  .other-icon {
+    display: inline-flex;
+    color: var(--seg, var(--c-accent));
+  }
+  .other :global(.other-arrow) {
+    margin-left: auto;
+    color: var(--c-muted);
+    transition: translate 200ms ease;
+  }
+  .other:hover :global(.other-arrow) {
+    color: var(--c-text);
+  }
+  .other:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+
+  /* La ilustración sube al cargar, como la caja del inicio. */
+  @media (prefers-reduced-motion: no-preference) {
+    .stage {
+      animation: stage-up 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) 500ms both;
+    }
+    .other:hover :global(.other-arrow) {
+      translate: 4px 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stage {
+      animation: stage-fade 700ms ease 300ms both;
+    }
+  }
+  @keyframes stage-up {
+    from {
+      opacity: 0;
+      transform: translateY(40px) scale(0.98);
+    }
+  }
+  @keyframes stage-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 820px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+  }
+</style>

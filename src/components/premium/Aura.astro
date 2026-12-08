@@ -1,0 +1,94 @@
+---
+/**
+ * Brillo índigo que respira detrás de una sección (lenguaje premium, 2026-12-07).
+ * Decorativo. El padre debe tener `position: relative` y `overflow: hidden` (clase .premium-band).
+ * Solo anima transform y opacity, sin filtros, para no trabar celulares; con movimiento reducido
+ * queda quieto.
+ */
+interface Props {
+  /** full: tres brillos (entradas); soft: uno solo, más tenue (bandas intermedias). */
+  variant?: 'full' | 'soft';
+}
+const { variant = 'full' } = Astro.props;
+---
+
+<div class:list={['aura', `aura-${variant}`]} aria-hidden="true">
+  <i class="aura-a"></i>
+  {variant === 'full' && <i class="aura-b"></i>}
+  {variant === 'full' && <i class="aura-c"></i>}
+</div>
+
+<style>
+  .aura {
+    position: absolute;
+    inset: -20% -10% auto;
+    z-index: 0;
+    height: 120%;
+    pointer-events: none;
+  }
+  .aura i {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.55;
+  }
+  .aura-a {
+    top: 16%;
+    left: 50%;
+    width: min(70vw, 900px);
+    height: min(70vw, 900px);
+    transform: translateX(-50%);
+    background-image: radial-gradient(closest-side, rgb(79 70 229 / 0.55), rgb(79 70 229 / 0));
+  }
+  .aura-soft .aura-a {
+    top: 24%;
+    opacity: 0.4;
+  }
+  .aura-b {
+    top: 34%;
+    left: 12%;
+    width: min(46vw, 620px);
+    height: min(46vw, 620px);
+    background-image: radial-gradient(closest-side, rgb(56 189 248 / 0.26), rgb(56 189 248 / 0));
+  }
+  .aura-c {
+    top: 26%;
+    right: 8%;
+    width: min(40vw, 560px);
+    height: min(40vw, 560px);
+    background-image: radial-gradient(closest-side, rgb(129 140 248 / 0.38), rgb(129 140 248 / 0));
+  }
+  @media (max-width: 640px) {
+    .aura-a {
+      width: 140vw;
+      height: 140vw;
+    }
+    .aura-b,
+    .aura-c {
+      width: 90vw;
+      height: 90vw;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .aura-a {
+      animation: aura-breathe 9s ease-in-out infinite;
+    }
+    .aura-b {
+      animation: aura-drift 13s ease-in-out infinite;
+    }
+    .aura-c {
+      animation: aura-drift 11s ease-in-out -4s infinite reverse;
+    }
+  }
+  @keyframes aura-breathe {
+    50% {
+      opacity: 0.85;
+      transform: translateX(-50%) scale(1.08);
+    }
+  }
+  @keyframes aura-drift {
+    50% {
+      opacity: 0.8;
+      transform: translate(6%, -5%) scale(1.1);
+    }
+  }
+</style>

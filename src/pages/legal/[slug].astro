@@ -2,7 +2,7 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Section from '@/components/Section.astro';
+import Aura from '@/components/premium/Aura.astro';
 import { whatsappMessages } from '@/config/site';
 import { isProductionBuild } from '@/lib/pendientes';
 
@@ -29,26 +29,55 @@ const updated = new Intl.DateTimeFormat('es-CO', {
   description={doc.data.description}
   whatsappMessage={whatsappMessages.general}
 >
-  <Section class="pt-4 sm:pt-8">
-    <div class="on-feature rounded-panel p-6 sm:p-10">
-      {!doc.data.reviewed && (
-        <p class="mb-8 rounded-control border border-line-strong px-4 py-3 font-semibold">
-          Borrador pendiente de revisión legal
-        </p>
-      )}
-      <span class="chip">Legal</span>
-      <h1 class="mt-6 max-w-[20ch] text-4xl sm:text-5xl">{doc.data.title}</h1>
-      <p class="mt-4 font-medium">{`Última actualización: ${updated}`}</p>
+  <section class="pband hero" aria-labelledby="legal-titulo">
+    <Aura variant="soft" />
+    <div class="grain" aria-hidden="true"></div>
+    <div class="pinner legal-head">
+      {!doc.data.reviewed && <p class="legal-draft">Borrador pendiente de revisión legal</p>}
+      <p class="kicker">
+        <span aria-hidden="true" />
+        Legal
+      </p>
+      <h1 id="legal-titulo" class="legal-title" data-words>
+        {doc.data.title}
+      </h1>
+      <p class="legal-updated">{`Última actualización: ${updated}`}</p>
     </div>
-    <div class="bento mt-4 rounded-panel p-6 sm:p-10">
+  </section>
+  <section class="pband legal-body" aria-label="Contenido">
+    <div class="pinner">
       <div class="prose-xaska legal max-w-(--container-prose)">
         <Content />
       </div>
     </div>
-  </Section>
+  </section>
 </BaseLayout>
 
 <style>
+  .legal-head {
+    padding-top: clamp(1.75rem, 4.5vw, 4rem);
+  }
+  .legal-draft {
+    margin-bottom: 2rem;
+    border: 1px solid var(--c-line-strong);
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+  }
+  .legal-title {
+    max-width: 18ch;
+    margin-top: 1.25rem;
+    font-size: clamp(2.25rem, 5vw, 4rem);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+  .legal-updated {
+    margin-top: 1rem;
+    color: var(--c-muted);
+  }
+  .legal-body {
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+  }
   .legal :global(h2) {
     margin-top: 2.5rem;
     font-size: var(--text-xl);

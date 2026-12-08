@@ -5,7 +5,7 @@ import WhatsAppButton from './WhatsAppButton.astro';
 import CTA from './CTA.astro';
 import SegmentGlyph from './SegmentGlyph.astro';
 import { getCollection } from 'astro:content';
-import { mainNav, primaryCta, whatsappMessages } from '@/config/site';
+import { flags, mainNav, primaryCta, whatsappMessages } from '@/config/site';
 
 interface Props {
   whatsappMessage?: string | undefined;
@@ -24,7 +24,7 @@ function isCurrent(href: string): boolean {
 }
 ---
 
-<header class="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
+<header data-site-header class="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
   <div class="mx-auto flex h-16 w-full max-w-(--container-page) items-center gap-2 px-4 sm:px-6 lg:h-20 lg:px-8">
     <a href="/" class="mr-auto inline-flex shrink-0 py-3 pr-3" aria-label="XASKA, ir al inicio">
       <Logo height={28} class="shrink-0" />
@@ -34,8 +34,10 @@ function isCurrent(href: string): boolean {
       <ul class="flex items-center gap-1 rounded-full border border-line bg-surface p-1">
         {mainNav.map((item) => (
           <Fragment>
-            {/* Entre 1024 y 1280 px no cabe todo: "Inicio" se oculta (el logo lleva al inicio). */}
-            <li class:list={[item.href === '/' && 'hidden xl:block']}>
+            {/* Entre 1024 y 1280 px no cabe todo: se ocultan "Inicio" (el logo lleva al inicio) y "Nosotros" (está en el pie de página). */}
+            <li
+              class:list={[(item.href === '/' || item.href === '/nosotros') && 'hidden xl:block']}
+            >
               <a
                 href={item.href}
                 aria-current={isCurrent(item.href) ? 'page' : undefined}
@@ -95,7 +97,7 @@ function isCurrent(href: string): boolean {
 
     <div class="flex items-center gap-1 lg:ml-2 xl:ml-4">
       <WhatsAppButton variant="icon" message={whatsappMessage} class="lg:hidden" />
-      <ThemeToggle />
+      {flags.LIGHT_THEME && <ThemeToggle />}
       <span class="ml-2 hidden whitespace-nowrap sm:inline-flex">
         <CTA href={primaryCta.href} external>
           {primaryCta.label}

@@ -1,0 +1,155 @@
+/*
+ * Lenguaje premium (rediseño 2026-12-07): bandas de página, títulos grandes, botón blanco y
+ * enlace subrayado. Lo usan el inicio y las páginas que se van pasando a este estilo.
+ */
+.pband {
+  position: relative;
+  /* clip y no hidden: hidden rompe el sticky de la historia (crea un contenedor de scroll). */
+  overflow: clip;
+  border-top: 1px solid var(--c-line);
+  padding-block: clamp(4rem, 9vw, 8rem);
+}
+.pband.hero {
+  border-top: 0;
+  padding-block: 0 clamp(3rem, 6vw, 6rem);
+}
+.pinner {
+  position: relative;
+  z-index: 1;
+  max-width: var(--container-page);
+  margin: 0 auto;
+  padding-inline: max(5vw, 1rem);
+}
+.center {
+  text-align: center;
+}
+.grain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px);
+  background-size: 3px 3px;
+  mask-image: linear-gradient(#000 40%, transparent);
+}
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  background-color: rgb(15 19 34 / 0.5);
+  padding: 0.375rem 0.875rem;
+  font-size: 0.8125rem;
+  color: var(--c-muted);
+}
+.kicker span {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  background-color: var(--c-accent);
+  rotate: 45deg;
+}
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem 1.5rem;
+  margin-top: 2rem;
+}
+.pbtn {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  border-radius: 999px;
+  background-color: var(--c-text);
+  padding: 0 1.5rem;
+  font-weight: 700;
+  color: #0b0e1a;
+  text-decoration: none;
+  transition:
+    transform 250ms ease,
+    box-shadow 250ms ease;
+}
+.pbtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 40px -10px rgb(129 140 248 / 0.7);
+}
+.pbtn:focus-visible,
+.plink:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 3px;
+}
+.plink {
+  border-bottom: 1px solid var(--c-line-strong);
+  padding-bottom: 2px;
+  font-weight: 600;
+  color: var(--c-text);
+  text-decoration: none;
+}
+.plink:hover {
+  border-color: var(--c-accent);
+}
+
+/* Títulos de sección */
+.ptitle {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.ptitle.narrow {
+  max-width: 14ch;
+  margin-inline: auto;
+}
+.plead {
+  max-width: 46ch;
+  margin: 1.375rem auto 0;
+  font-size: 1.125rem;
+  color: var(--c-muted);
+}
+.plead.left {
+  margin-inline: 0;
+}
+/* Ruta de la página (Servicios · Páginas web) en una píldora. */
+.trail {
+  display: inline-flex;
+  gap: 0.5rem;
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  padding: 0.375rem 0.875rem;
+  font-size: 0.8125rem;
+  color: var(--c-muted);
+}
+.trail a {
+  color: var(--c-muted);
+}
+.trail a:hover {
+  color: var(--c-text);
+}
+
+/*
+ * Títulos que suben palabra por palabra al llegar a su sección (TitleReveal.astro). Solo con
+ * JavaScript (.tw-ready); con movimiento reducido las palabras solo aparecen.
+ */
+.tw-ready .tw {
+  display: inline-block;
+}
+.tw-ready:not(.tw-in) .tw {
+  opacity: 0;
+}
+.tw-ready .tw {
+  transition: opacity 600ms ease;
+  transition-delay: calc(var(--wi, 0) * 50ms);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tw-ready:not(.tw-in) .tw {
+    transform: translateY(0.35em);
+  }
+  .tw-ready .tw {
+    transition:
+      opacity 700ms ease,
+      transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: calc(var(--wi, 0) * 70ms);
+  }
+}

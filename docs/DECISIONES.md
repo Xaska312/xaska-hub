@@ -469,6 +469,121 @@ Registro de decisiones del hub de XASKA: fecha, decisión, motivo y alternativa 
 
 - Decisión 376 del POS: la IA se llama **Aska** en todas partes. Antes era "ASKA" en este sitio y "XASKA IA" como adicional en XASKA POS. Cambian el menú, la página `/aska` (título, botones, conversación de ejemplo), las preguntas frecuentes, `llms.txt`, el bloque `AskaBand`, la opción "Aska" del formulario (antes "ASKA (XASKA IA)") y el próximo "Aska Te Atiende". La dirección `/aska` no cambia.
 
+### Revisión del 23 de noviembre: burbuja de Aska y precios sin IVA (2026-11-26)
+
+- **Celular:** la burbuja del chat muestra solo la "A" por debajo de 640 px, porque el texto "Pregúntale a Aska" tapaba la caja de demostración del inicio y de XASKA POS. El texto sigue para lectores de pantalla.
+- **IVA:** XASKA no es responsable de IVA. Planes de XASKA POS, Aska y las secciones por negocio dicen "Precio final: no se cobra IVA." (`products.pos.taxNote` en `src/config/site.ts`). Reemplaza la regla anterior de no mencionar el IVA, porque la revisión encontró que la gente no sabía si el precio lo incluía.
+- Quedan de esa revisión, por decidir: "tablet" (sitio) o "tableta" (app), la dirección para notificaciones (Carrera 10 # 122-39 en el sitio y 122-33 en la app) y acortar el inicio y XASKA POS en el celular.
+
+### Documentación al día (2026-12-01)
+
+- README, roadmap y pendientes revisados contra el código y Search Console. Se quitó lo que ya no aplica (capturas de XASKA POS en `src/assets/pos/`, que ya no usa ninguna página, y `ScreenCard`, sin uso) de las instrucciones; los archivos siguen en el repositorio hasta que se decida borrarlos.
+
+### Plan por sesiones y sesión 0: bases de movimiento, fotos y medición (2026-12-07)
+
+- **Plan:** el sitio se mejora por sesiones (`docs/PLAN-POR-SESIONES.md`), en el orden que aprobó Daniel: bases, inicio, equipos, páginas web y trabajos, XASKA POS, para tu negocio, servicios, Aska, nosotros y contacto, cierre. Meta: que el sitio sea la muestra de lo que XASKA sabe hacer, sin perder velocidad (Lighthouse 100). El prompt de la sesión de equipos está en `docs/PROMPT-EQUIPOS-Y-COMPUTADORES.md`.
+- **Movimiento por capas** (`src/styles/global.css`, `src/lib/motion.ts`):
+  1. CSS nativo: transición entre páginas con View Transitions (`@view-transition`, el encabezado queda quieto), `.reveal` para aparecer al entrar en pantalla y `.scroll-progress` (barra de avance, `ScrollProgress.astro`, prop `progress` de BaseLayout). Las animaciones ligadas al scroll están en Chrome, Safari y Firefox desde el 2026-10-27; sin soporte, todo se ve normal.
+  2. GSAP 3.15.1 (licencia estándar gratuita, con ScrollTrigger y DrawSVG) solo con `loadGsap()`, que lo trae con import dinámico y no lo carga con movimiento reducido. GSAP escribe estilos por CSSOM, que la CSP permite.
+  - Las animaciones con `animation-timeline` se escriben con propiedades sueltas: el minificador juntaba el atajo `animation` con la línea de tiempo en una forma que los navegadores rechazan.
+  - Alternativa descartada: GSAP para todo. Pesa unos 46 KB comprimido y el sitio hoy carga menos de 5 KB de JavaScript por página.
+- **Barra de avance** solo en XASKA POS por ahora (la página más larga); las demás la reciben en su sesión si siguen siendo largas.
+- **Fotos reales:** lista en `src/config/photos.ts` (qué debe mostrar cada una y dónde se usa) y archivos en `src/assets/fotos/`. `Photo.astro` las publica en AVIF y WebP con ancho, alto y carga diferida; mientras falte el archivo dibuja un recuadro con la cuadrícula del sitio y lo que va a mostrar, sin `PENDIENTE:` (que detendría el build de producción). `pnpm pendientes` lista las fotos por subir.
+- **Presupuesto de JavaScript** (`scripts/check-budget.ts`, `pnpm budget`, dentro de `pnpm verify`): por página, inicial ≤ 30 KB y diferido ≤ 100 KB comprimidos. Hoy: de 2,9 a 4,4 KB iniciales y 0 diferidos.
+- "Aska Te Atiende" para negocios sigue en desarrollo (Daniel, 2026-12-07): la página de Aska mantiene "próximamente".
+
+### Sesión 1: inicio "La cuadra conectada" (2026-12-07)
+
+- **Elección:** de 9 bocetos (A–I, en el lienzo de diseño), Daniel eligió el **H**, que une la "cuadra" (G) con el "lienzo de conexiones" (B).
+- **Entrada:** una cuadra al atardecer con los 5 tipos de negocio de `/para/` (tienda, restaurante, droguería, distribuidor, taller). Las ventanas se prenden al cargar, cae la noche al bajar (`animation-timeline: view()`) y de cada local baja un cable de luz hasta la caja. Sin GSAP: todo es CSS. El JavaScript inicial del inicio es de 7,0 KB (gzip), dentro del presupuesto de 30 KB.
+- **La caja según el negocio:** la tienda usa la caja de prueba del inicio (`LiveRegister`); los demás, las escenas que ya existían en sus páginas. Sin JavaScript los locales son enlaces a `/para/...`; con JavaScript son pestañas (flechas, Inicio y Fin).
+- **Texto sin inventar:** "Una caja para cada local de la cuadra" (no "toda la cuadra vende con XASKA", que daría a entender clientes que no hay). Se dice "sigue vendiendo aunque se vaya el internet", no "se fue la luz".
+- **Lo que se quitó del inicio:** las pestañas Vende/Fía/Cobra/Controla, el bloque grande de XASKA POS, la banda de Aska, los pilares, la lista de servicios, "Por qué" y "Cómo trabajamos". Su lugar lo toman el mapa "Una caja, y todo lo que se conecta a ella" (XASKA POS al centro; Aska, Equipos, Páginas web y A la medida alrededor), "Lo que hemos hecho", la parte humana, las preguntas y el cierre "¿Prendemos tu local?".
+- **Foto de Daniel:** el bloque humano la muestra solo cuando exista `src/assets/fotos/daniel-trabajando.jpg` (`photoExists`); mientras tanto va sin recuadro de placeholder, para no dejar un hueco visible en la portada.
+- **Medido (390 px):** de 12.219 a 7.239 px de alto. Lighthouse local (sin gzip): celular 96–97, escritorio 100, accesibilidad 100. El inicio anterior daba 98 con la misma medición: el HTML y el CSS de las escenas suman unos 8 KB comprimidos.
+- `ChapterTabs.astro` queda sin uso: se puede reutilizar en la sesión 4 (índice por capítulos de XASKA POS) o borrar en la 9.
+
+### Sesión 3: Páginas web "Escribe tu nombre" y la página Trabajos (2026-12-07)
+
+- **Elección:** de 11 bocetos (J–R), Daniel eligió **N** para Páginas web y **R** para Trabajos.
+- **Páginas web** (`src/pages/servicios/paginas-web.astro`, ya no sale de `[servicio].astro`): el visitante escribe el nombre de su negocio, elige el tipo y un color, y ve su página en un celular con su dominio de ejemplo. Todo lo que dice el nombre en la página y el mensaje de WhatsApp para cotizar se actualizan (`YourSite.astro`, `WhatsAppButton live`). No se guarda ni se envía nada: el texto va con `textContent` y solo sale si el visitante manda el mensaje. Reemplaza a `WebPreview.astro` (borrado).
+- **Trabajos** (`/trabajos`, casos en `src/content/trabajos/`): el cielo de noche sobre la cuadra del inicio. Cada trabajo es una estrella (enlace a su caso en la misma página) y las líneas muestran qué se conecta con qué; "Tu proyecto" es una estrella punteada que abre WhatsApp. Sin JavaScript el cielo es una lista de enlaces. Las posiciones van en `data-x`/`data-y` y se pasan con CSSOM por la CSP.
+- **Casos publicados:** xaska.co, XASKA POS, Aska y Puntos de venta. Un caso de cliente (por ejemplo Farmalider) solo sale con su permiso (`publicado: false` lo deja fuera). Lo medido de xaska.co es real (accesibilidad 100 en Lighthouse, JavaScript inicial bajo 10 KB, más de 300 pruebas): actualizarlo si cambia.
+- **Menú:** "Trabajos" entra al menú principal. Entre 1024 y 1280 px no cabía todo: ahí se ocultan "Inicio" y "Nosotros" (siguen en el menú del celular y en el pie de página).
+- **Miniaturas:** `WorkShot.astro` dibuja la miniatura de cada trabajo (web, pos, ia, equipos) sin capturas de pantalla; la usan el inicio y Trabajos.
+- **Líneas animadas:** las líneas con `vector-effect: non-scaling-stroke` no se pueden "dibujar" con `pathLength` (el trazo se queda a medias). Los cables del inicio aparecen con `clip-path`; las líneas del mapa y de Trabajos, con opacidad.
+- **Medido (Lighthouse local, celular):** Páginas web 99 / 100 accesibilidad; Trabajos 99 / 100, sin saltos (el alto del cielo se reserva con `@media (scripting: enabled)`).
+
+### Rediseño premium: P0 (sistema) y P1 (inicio) (2026-12-07)
+
+- **Por qué:** Daniel revisó las sesiones 1 y 3 en `pnpm dev` y no tenían el nivel visual que buscaba. Revisamos reels de agencias (velvetica.studio, clyxemotion_) y armamos una entrada premium animada como prototipo; la aprobó ("está preciosa y se acerca mucho a lo que tenía pensado"). Plan nuevo en `docs/PLAN-POR-SESIONES.md` (v2).
+- **Solo modo oscuro** (`flags.LIGHT_THEME = false`): `<html data-theme="dark">` desde el servidor, sin script de tema ni botón. Los tokens oscuros pasan a la noche premium (`#07090f`, superficies `#0f1322`, texto `#f5f7ff`, secundario `#a3abc7`); tabla de contrastes actualizada. Con `true` vuelve el tema claro. axe solo revisa el tema oscuro mientras la bandera esté apagada.
+- **Componentes premium** (`src/components/premium/`): `Aura` (brillo índigo que respira, solo transform/opacity), `Device` (computador, tablet y celular con pantalla en `cqw`), `PosDemo` (la pantalla Vender de XASKA POS con el aspecto de app.xaska.co: vende sola y, al tocarla, queda en manos del visitante; recibo por WhatsApp en el celular), `StoryScroll` (palabra gigante y tablet fija), `Negocios` (5 negocios con su pantalla; sin JS son enlaces) y `VideoSlot` (videos de `src/config/videos.ts` en `public/videos/`; sin archivo, recuadro solo en la versión de prueba y nada en producción).
+- **Inicio:** "Tu negocio, al día." palabra por palabra, frase que se escribe sola, la caja vendiendo, Vende/Fía/Cobra/Controla, Hecho para tu negocio, "Se fue el internet. La caja sigue." (las ventas se guardan y se envían al volver la conexión, como dice XASKA POS), Aska con su conversación real de ejemplo, "Y cuando necesitas más", la parte humana con el espacio del video "Por qué creé XASKA", preguntas y cierre "Abre mañana con XASKA.".
+- **Reemplaza** la cuadra de la sesión 1 (`src/components/home/` se borró: nunca se subió). `LiveRegister.astro` y `ChapterTabs.astro` quedan sin uso (borrar en P8).
+- **Capítulos fuera de foco:** se atenúan con color (`#565d7d` el título grande, 3,1:1; `#7c84a3` el texto, 5,4:1), no con opacidad, para cumplir AA.
+- **Movimiento reducido: reducir, no quitar (revisión en el PC de Daniel, 2026-12-07).** Su Windows tiene apagados los "efectos de animación", así que veía el inicio quieto. Con `prefers-reduced-motion` se quitan los desplazamientos y escalas (las palabras y la caja solo aparecen con un fundido, el brillo queda quieto), pero los cambios de contenido sí corren: la caja vende sola, la frase se escribe y el aviso "Sin conexión" pasa a "enviadas". Para cumplir WCAG 2.2.2, la demostración tiene botón "Pausar demostración" (también pausa la frase), la frase recorre las opciones una sola vez y el aviso cambia una vez cada vez que se ve la sección.
+- **Historia con el scroll:** `overflow: hidden` en las secciones rompía el sticky de la tablet; ahora es `overflow: clip`. En celular el segundo dispositivo (el celular con el recibo) no cabía y tapaba la caja: se oculta y la caja dice "Recibo enviado por WhatsApp".
+- **Medido (local, sin gzip):** inicio celular 98, escritorio 100, accesibilidad 100; JavaScript inicial 4,6 KB. Alto en celular ~9.900 px: la historia con el scroll es larga a propósito (cada capítulo ocupa media pantalla).
+
+### Rediseño premium: P2, XASKA POS (2026-12-07)
+
+- **Página nueva** con el lenguaje premium: entrada "XASKA POS" con el lema grande (Controla. resaltado) y la caja vendiendo (`PosDemo`), **índice fijo** bajo el encabezado (Así funciona, Pantallas, Funciones, Planes, Preguntas; marca la sección que se lee), la historia Vende/Fía/Cobra/Controla (los mismos capítulos del inicio), "Lo que resuelve" en filas grandes, las pantallas dibujadas en un **carrusel** con botones y flechas del teclado, funciones, para quién (los 5 negocios), Aska en una franja, cómo empezar, **planes** con el Negocio destacado por borde (sin etiquetas inventadas tipo "el más elegido") y la **tabla completa plegada** en "Compara los planes", preguntas y cierre.
+- Estilos premium compartidos movidos a `src/styles/premium.css` (`.pband`, `.pinner`, `.ptitle`, `.plead`, `.pbtn`, `.plink`, `.kicker`, `.grain`, `.ctas`).
+- `LiveCheckout.astro` (ventana de cobro) y `AskaBand.astro` quedan sin uso en esta página (AskaBand sigue en /productos); se revisan en P8.
+- Alto en celular: de 18.703 a unos 16.500 px. Lo largo son las funciones y la historia; en celular cada capítulo ocupa ahora 38 % de la pantalla.
+- Pendiente de la página: mencionar Addi y Sistecrédito y decidir "tablet" o "tableta".
+
+### Rediseño premium: P3, Páginas web y Trabajos (2026-12-07)
+
+- **Páginas web**: se queda la idea "Escribe el nombre de tu negocio" (sesión 3) con el lenguaje premium: entrada con brillo, título enorme y la página del visitante en vivo; pasos con número grande, "Lo que siempre incluye" en filas, "Puede ser…", la prueba (esta misma página, dentro de un computador, enlaza a /trabajos) y un cierre que repite el nombre que escribió el visitante. La ruta (Servicios · Páginas web) usa la píldora `.trail`, ahora compartida en `premium.css`.
+- **Trabajos**: arriba sigue el cielo de la cuadra (cada estrella lleva a su caso). Cada caso es ahora una pieza grande: el trabajo dentro de su aparato con **datos de demostración** (xaska.co en un computador, XASKA POS en una tablet con los productos de ejemplo del inicio, Aska en un celular con la conversación de ejemplo de `src/content/aska`, Puntos de venta en una tablet con la lista de instalación), el reto en letra grande, lo que hicimos, lo que se puede medir y con qué se conecta. Los casos alternan lado en escritorio.
+- **Movimiento**: la pantalla de cada caso se enciende una vez al llegar (aparecen sus partes en orden; en Aska, "escribiendo…" y luego la respuesta) y el aparato sube con el scroll. Con movimiento reducido las partes solo aparecen (sin desplazarse) y las estrellas se encienden con un fundido.
+- `WorkShot.astro` sigue en uso (inicio y la prueba de Páginas web).
+
+### Rediseño premium: P4, Para tu negocio (2026-12-07)
+
+- Las cinco páginas `/para/...` pasan al lenguaje premium: entrada centrada con el aura índigo y un brillo del color del negocio, título enorme, WhatsApp con el color del negocio (cada página conserva su mensaje propio) y "Probar gratis 14 días" como enlace.
+- **Las ilustraciones interactivas se quedan** (mesas, estantería, tablero, lotes, ruta), pero con los **colores del modo oscuro de XASKA POS** (tarjetas #121b1f con borde #222e34, panel de cobro índigo) y **dentro de un aparato**: tablet para restaurantes, tiendas y droguerías; computador para servicios y distribuidores. Se quitaron las formas de color de fondo. `Device` tiene ahora `fit` (la pantalla toma el alto de su contenido; en celular el computador se ve sin base). El campo `hero.layout` (side/wide) ya no cambia nada.
+- Los tres momentos del día son una **línea de tiempo** con la hora en grande (se dibuja con el scroll; en celular va vertical), "Así empiezas" con números grandes, el precio en grande con lo que incluye en una tarjeta con borde de color, preguntas, un cierre "Míralo con tu negocio." y los otros negocios en filas.
+- Espacio para el video de un cliente real ("En un mostrador de verdad.", `clienteUsando` en `src/config/videos.ts`): en la versión de prueba se ve el recuadro; en producción la franja aparece solo cuando el video exista (`src/lib/videos.ts`).
+
+### Rediseño premium: P5, Aska (2026-12-07)
+
+- `/aska` pasa al lenguaje premium con los textos aprobados el 2026-11-09: entrada con el título enorme ("Aska." con degradado índigo a rosado), un brillo rosado de Aska y la **conversación de ejemplo dentro de un celular** con los colores oscuros de XASKA POS (las preguntas para seguir responden; sin JavaScript no se muestran, ahora con `.is-live` porque el sitio ya siempre tiene `data-theme`).
+- **Lo que hace Aska se cuenta con el scroll** (`StoryScroll` con `size="md"` y `kicker`): una pantalla de ejemplo por función (pregunta, factura del proveedor con foto, cuaderno, pedido, resumen del día, lista de precios). Las pantallas van en `src/content/aska/index.yaml` (`features.items[].screen`), con datos de demostración.
+- Confianza en filas grandes, espacio para el video `askaResponde` (solo en prueba hasta que exista), precio en grande centrado, "Aska Te Atiende" como próximamente (sin maqueta, para no dar a entender que ya existe) y preguntas.
+
+### Títulos que suben palabra por palabra (2026-12-07)
+
+- Pedido de Daniel: los títulos de sección se animan como el titular del inicio. `TitleReveal.astro` (en BaseLayout) parte en palabras los `.ptitle` y los títulos de entrada con `data-words` (XASKA POS, Páginas web, Trabajos, Para tu negocio, Aska) y las hace subir una tras otra cuando el título llega a la pantalla, una sola vez. Un texto con degradado se anima entero. Sin JavaScript no cambia nada; con movimiento reducido las palabras solo aparecen. Estilos en `premium.css` (`.tw-ready`, `.tw`).
+
+### Rediseño premium: P6, Servicios (2026-12-07)
+
+- **Servicios** (`/servicios`): entrada "Lo que no viene en una caja, lo construimos contigo." (frase del texto aprobado) con los cinco servicios en píldoras. Cada servicio es una pieza grande como en Trabajos: su **pantalla de ejemplo dentro de un aparato** (`ServiceScreen.astro`: el plano del programa, el flujo automático cuya línea se llena, una página de panadería en un celular, la pregunta del diagnóstico con su resultado y el kit del punto de venta), que **se enciende al llegar** y sube con el scroll. Se conservan las anclas (`#desarrollo-a-medida`, …, `#como-trabajamos`). El detalle largo de cada servicio queda en su página.
+- **Páginas de cada servicio**: entrada centrada con brillo del color del servicio, título que sube por palabras, la ilustración interactiva que sube al cargar, "Lo que recibes." en filas grandes, "Para quién es." con los ejemplos numerados, cómo trabajamos con números grandes, cierre y otros servicios en filas. El constructor de desarrollo a medida y el flujo de automatización pasan a los colores oscuros (piezas oscuras con borde de color, mensaje como burbuja de WhatsApp, tablero "a mano" oscuro).
+- **Equipos y computadores** solo cambia de forma: el contenido sigue igual hasta las 9 decisiones y las fotos de producto.
+
+### Animación de muestra en los espacios de video (2026-12-07)
+
+- Daniel quiere publicar ya y subir los videos después. Mientras un video no exista, su espacio muestra una **animación de muestra** (`VideoSample.astro`) hecha con piezas del sitio y datos de demostración: la marca con Vende/Fía/Cobra/Controla (video de Daniel), una venta en la caja (cliente usando XASKA POS) y una respuesta de Aska. Corre una vez (menos de 5 segundos) al llegar, queda en su último cuadro y tiene "Ver de nuevo"; el pie dice lo que se ve, no el título del video que vendrá.
+- El texto de al lado cambia según exista o no el video (`videoExists` en `src/lib/videos.ts`): en Para tu negocio dice "Así se vende con XASKA POS." hasta que haya grabación de un cliente; antes decía "En un mostrador de verdad", que solo vale con el video real.
+- En la versión de prueba sale debajo "Video pendiente · …" con el archivo esperado; en producción no. La lista para grabar está en `docs/VIDEOS.md`.
+
+### Rediseño premium: P7, Nosotros, Contacto y páginas sencillas (2026-12-08)
+
+- **Nosotros**: entrada con la foto de Daniel en un anillo con el degradado índigo, "Quiénes somos." con el espacio del video "Por qué creé XASKA" (animación de muestra mientras no exista), misión y visión en letra grande, valores en filas, quién está detrás y cierre "¿Trabajamos juntos?".
+- **Contacto**: "Hablemos de tu negocio." con los tres canales en tarjetas (WhatsApp en grande con borde de color, correo, ciudad y horario) y el formulario con Turnstile al lado de una nota para quien prefiere WhatsApp.
+- **Productos**: entrada "Software propio, hecho en Colombia.", XASKA POS como pieza grande con su pantalla de inicio y Aska con su precio.
+- **PageHeader** pasó al lenguaje premium sin cambiar sus opciones, así que 404, mensaje enviado o no enviado y las líneas de equipos quedaron con el mismo estilo (la palabra gigante, como "404", va en contorno tenue). Las páginas legales también.
+
+### P8: cierre y limpieza (2026-12-08)
+
+- Se borraron los componentes que ya no usa ninguna página (`LiveRegister`, `LiveCheckout`, `ChapterTabs`, `ScreenCard`, `AskaBand`, `Section`, `Steps`, `Card`), sus estilos (`.on-feature`, `.on-deep`, `.giant-word`, `.bento-link`, `.icon-tile`, `.seg-blob`, `.seg-moment`, `.seg-panel`) y las capturas viejas de `src/assets/pos/` (1,3 MB). Quedan en el historial de git.
+- **Imágenes para redes nuevas** en el lenguaje premium (`pnpm og:image`): la general ("Tu negocio, al día.") y una propia de Aska ("Pregúntale a Aska."), que BaseLayout recibe con `og`.
+- Revisión de seguridad antes de pasar a `main`: todos los enlaces externos con `rel="noopener"`, sin secretos en el repositorio, JSON-LD escapado, `set:html` solo con íconos propios, cabeceras (`frame-ancestors`, HSTS, nosniff, permisos) y CSP con hashes intactas.
+- **Decisiones de Daniel (2026-12-08):** se queda el texto en primera persona del inicio ("Soy Daniel…"); se dice **"tablet"**; la dirección para notificaciones es **Carrera 10 # 122-39** (la app ya la usa desde la decisión 376 del POS); en Droguerías se quitó "La factura electrónica y el control especial llegan después" (la pregunta frecuente sigue diciendo que todavía no hay factura electrónica, sin prometer fecha); XASKA POS menciona Addi y Sistecrédito entre los medios de pago (decisión 366 del POS).
+
 ## Tabla de contrastes (WCAG 2.2 AA)
 
 Texto normal ≥ 4,5:1. Texto grande y componentes de interfaz ≥ 3:1.
@@ -487,18 +602,18 @@ Texto normal ≥ 4,5:1. Texto grande y componentes de interfaz ≥ 3:1.
 | Claro     | Texto de botón (hover)       | `#ffffff` sobre `#443ec3` | 7.71:1    | 4.5:1  | Cumple    |
 | Claro     | Borde de control             | `#6b7280` sobre `#ffffff` | 4.83:1    | 3:1    | Cumple    |
 | Claro     | Error de formulario          | `#b91c1c` sobre `#ffffff` | 6.47:1    | 4.5:1  | Cumple    |
-| Oscuro    | Texto                        | `#f3f4f6` sobre `#0b1215` | 17.17:1   | 4.5:1  | Cumple    |
-| Oscuro    | Texto en tarjeta             | `#f3f4f6` sobre `#121b1f` | 15.87:1   | 4.5:1  | Cumple    |
-| Oscuro    | Texto secundario             | `#9ea9b1` sobre `#0b1215` | 7.88:1    | 4.5:1  | Cumple    |
-| Oscuro    | Texto secundario en tarjeta  | `#9ea9b1` sobre `#121b1f` | 7.29:1    | 4.5:1  | Cumple    |
-| Oscuro    | Texto secundario en recuadro | `#9ea9b1` sobre `#0e1619` | 7.64:1    | 4.5:1  | Cumple    |
-| Oscuro    | Enlace / acento              | `#818cf8` sobre `#0b1215` | 6.33:1    | 4.5:1  | Cumple    |
-| Oscuro    | Enlace / acento en tarjeta   | `#818cf8` sobre `#121b1f` | 5.86:1    | 4.5:1  | Cumple    |
+| Oscuro    | Texto                        | `#f5f7ff` sobre `#07090f` | 18.61:1   | 4.5:1  | Cumple    |
+| Oscuro    | Texto en tarjeta             | `#f5f7ff` sobre `#0f1322` | 17.27:1   | 4.5:1  | Cumple    |
+| Oscuro    | Texto secundario             | `#a3abc7` sobre `#07090f` | 8.73:1    | 4.5:1  | Cumple    |
+| Oscuro    | Texto secundario en tarjeta  | `#a3abc7` sobre `#0f1322` | 8.10:1    | 4.5:1  | Cumple    |
+| Oscuro    | Texto secundario en recuadro | `#a3abc7` sobre `#0b0e1a` | 8.43:1    | 4.5:1  | Cumple    |
+| Oscuro    | Enlace / acento              | `#818cf8` sobre `#07090f` | 6.67:1    | 4.5:1  | Cumple    |
+| Oscuro    | Enlace / acento en tarjeta   | `#818cf8` sobre `#0f1322` | 6.19:1    | 4.5:1  | Cumple    |
 | Oscuro    | Etiqueta (chip) y número     | `#818cf8` sobre `#1e2550` | 4.90:1    | 4.5:1  | Cumple    |
 | Oscuro    | Texto de botón               | `#111827` sobre `#818cf8` | 5.95:1    | 4.5:1  | Cumple    |
 | Oscuro    | Texto de botón (hover)       | `#111827` sobre `#9aa3f9` | 7.59:1    | 4.5:1  | Cumple    |
-| Oscuro    | Borde de control             | `#6b7880` sobre `#121b1f` | 3.85:1    | 3:1    | Cumple    |
-| Oscuro    | Error de formulario          | `#fca5a5` sobre `#121b1f` | 9.20:1    | 4.5:1  | Cumple    |
+| Oscuro    | Borde de control             | `#6e7696` sobre `#0f1322` | 4.13:1    | 3:1    | Cumple    |
+| Oscuro    | Error de formulario          | `#fca5a5` sobre `#0f1322` | 9.74:1    | 4.5:1  | Cumple    |
 | Destacada | Texto (extremo más oscuro)   | `#1e1b4b` sobre `#7c83f7` | 4.91:1    | 4.5:1  | Cumple    |
 | Destacada | Texto (extremo más claro)    | `#1e1b4b` sobre `#a5b4fc` | 8.02:1    | 4.5:1  | Cumple    |
 | Destacada | Texto de botón               | `#ffffff` sobre `#1e1b4b` | 15.99:1   | 4.5:1  | Cumple    |

@@ -1,18 +1,25 @@
 ---
 /**
- * Aska, la IA de XASKA POS (boceto 1 "Pregúntale a Aska", elegido el 2026-11-09).
+ * Aska, la IA de XASKA POS (P5 del plan v2, lenguaje premium, 2026-12-07; textos del boceto 1
+ * "Pregúntale a Aska", elegido el 2026-11-09).
  * Va en /aska (dirección corta para la campaña) y no en /productos/aska, para que el menú
  * marque solo "Aska" como página actual.
+ *
+ * Entrada con la conversación de ejemplo dentro de un celular (las preguntas responden), lo que
+ * hace contado con el scroll (una pantalla por función, datos de demostración), confianza,
+ * espacio para el video, precio, lo que viene y preguntas.
  */
 import { getEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Section from '@/components/Section.astro';
-import Card from '@/components/Card.astro';
-import CTA from '@/components/CTA.astro';
 import Faq from '@/components/Faq.astro';
 import Icon from '@/components/Icon.astro';
-import { products, whatsappMessages, whatsappUrl } from '@/config/site';
+import Aura from '@/components/premium/Aura.astro';
+import Device from '@/components/premium/Device.astro';
+import StoryScroll from '@/components/premium/StoryScroll.astro';
+import VideoSlot from '@/components/premium/VideoSlot.astro';
+import { askaOgImage, products, whatsappMessages, whatsappUrl } from '@/config/site';
 import { faqPage } from '@/lib/structured-data';
+import { videoExists } from '@/lib/videos';
 
 const entry = await getEntry('aska', 'index');
 const faqEntry = await getEntry('faq', 'aska');
@@ -20,7 +27,14 @@ if (!entry || !faqEntry) throw new Error('Falta el contenido de Aska o sus pregu
 const aska = entry.data;
 const faq = faqEntry.data;
 const { aska: product, pos } = products;
-const [mainFeature, ...otherFeatures] = aska.features.items;
+
+// Cada función con su pantalla de ejemplo se cuenta con el scroll.
+const story = aska.features.items.flatMap((item) =>
+  item.screen
+    ? [{ kicker: item.kicker, title: item.title, text: item.text, screen: item.screen }]
+    : [],
+);
+const askaVideo = videoExists('askaResponde');
 ---
 
 <BaseLayout
@@ -28,263 +42,494 @@ const [mainFeature, ...otherFeatures] = aska.features.items;
   description={aska.seo.description}
   whatsappMessage={whatsappMessages.aska}
   jsonLd={[faqPage(faq.items)]}
+  og={askaOgImage}
 >
-  <section class="pt-4 pb-2 sm:pt-8">
-    <div class="mx-auto w-full max-w-(--container-page) px-4 sm:px-6 lg:px-8">
-      <div class="on-deep grid items-center gap-10 overflow-hidden rounded-panel p-6 sm:p-10 lg:grid-cols-12 lg:gap-12">
-        <div class="lg:col-span-7">
-          <nav aria-label="Ruta" class="text-sm text-muted">
-            <ol class="flex flex-wrap items-center gap-2">
-              <li class="flex items-center gap-2">
-                <a href="/productos" class="underline-offset-4 hover:underline">
-                  Productos
-                </a>
-                <span aria-hidden="true">/</span>
-              </li>
-              <li aria-current="page" class="font-semibold text-ink">
-                {product.name}
-              </li>
-            </ol>
-          </nav>
-
-          <div class="mt-8 flex items-center gap-4">
-            <img
-              src={product.logo}
-              alt=""
-              width="56"
-              height="56"
-              class="aska-halo size-14"
-              decoding="async"
-            />
-            <p class="text-sm font-bold tracking-wider text-muted uppercase">{aska.hero.eyebrow}</p>
-          </div>
-
-          <h1 class="mt-6 text-[2.5rem] leading-[1.04] sm:text-5xl lg:text-[3.6rem] lg:leading-[1.02]">
-            {aska.hero.title.before} <span class="aska-spark">{aska.hero.title.accent}</span>
-            <span class="block">{aska.hero.title.after}</span>
-          </h1>
-          <p class="mt-5 max-w-[52ch] text-lg font-medium text-muted">{aska.hero.lead}</p>
-          <div class="mt-8 flex flex-wrap items-center gap-3">
-            <CTA href={pos.trialUrl} external>
-              {`Probar Aska gratis ${product.trialDays} días`}
-            </CTA>
-            <CTA href="#funciones-aska" variant="secondary">
-              Ver lo que hace
-            </CTA>
-          </div>
+  <section class="pband hero" aria-labelledby="aska-titulo">
+    <Aura />
+    <i class="aska-glow" aria-hidden="true"></i>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="pinner hero-grid">
+      <div class="hero-copy">
+        <nav aria-label="Ruta" class="trail">
+          <a href="/productos">Productos</a>
+          <span class="sep" aria-hidden="true">
+            ·
+          </span>
+          <span aria-current="page">{product.name}</span>
+        </nav>
+        <div class="brand">
+          <img
+            src={product.logo}
+            alt=""
+            width="56"
+            height="56"
+            class="aska-halo size-14"
+            decoding="async"
+          />
+          <p class="brand-eyebrow">{aska.hero.eyebrow}</p>
         </div>
+        <h1 id="aska-titulo" class="title" data-words>
+          {aska.hero.title.before} <span class="spark">{aska.hero.title.accent}</span>
+          <span class="soft">{aska.hero.title.after}</span>
+        </h1>
+        <p class="plead left">{aska.hero.lead}</p>
+        <div class="ctas hero-ctas">
+          <a class="pbtn" href={pos.trialUrl} target="_blank" rel="noopener">
+            {`Probar Aska gratis ${product.trialDays} días`}
+          </a>
+          <a class="plink" href="#funciones-aska">
+            Ver lo que hace
+          </a>
+        </div>
+      </div>
 
-        {/* Conversación de ejemplo, como el panel de Aska en el POS. Sin cifras inventadas. */}
-        <figure class="rounded-block border border-line bg-surface lg:col-span-5">
-          <figcaption class="flex items-center gap-3 border-b border-line px-5 py-4">
-            <img src={product.logo} alt="" width="36" height="36" class="size-9" />
-            <span>
-              <span class="block font-bold">{product.name}</span>
-              <span class="block text-sm text-muted">{aska.chat.label}</span>
-            </span>
-          </figcaption>
-          <div class="flex flex-col gap-4 p-5" data-aska-chat>
-            <div class="flex flex-col gap-4" role="log" aria-live="polite" tabindex="-1" data-log>
-              <p class="max-w-[85%] self-end rounded-3xl rounded-br-md bg-accent-soft px-4 py-3">
-                <span class="sr-only">Pregunta: </span>
-                {aska.chat.question}
-              </p>
-              <div class="max-w-[92%] self-start rounded-3xl rounded-bl-md bg-inset px-4 py-3">
-                <p>
-                  <span class="sr-only">Respuesta de Aska: </span>
-                  {aska.chat.answer}
-                </p>
-                <p class="mt-3 flex items-center gap-2 text-sm text-muted">
-                  <span class="aska-spark" aria-hidden="true">
-                    ✦
-                  </span>
-                  {aska.chat.source}
-                </p>
-              </div>
-            </div>
-            <p
-              class="aska-typing hidden self-start rounded-3xl rounded-bl-md bg-inset px-4 py-3"
-              data-typing
-            >
-              <span class="sr-only">Aska está escribiendo</span>
-              <span class="aska-dot" aria-hidden="true"></span>
-              <span class="aska-dot" aria-hidden="true"></span>
-              <span class="aska-dot" aria-hidden="true"></span>
-            </p>
-            <ul class="aska-followups flex flex-wrap gap-2" aria-label="Preguntas para seguir">
-              {aska.chat.followUps.map((item, index) => (
-                <li>
-                  <button
-                    type="button"
-                    class="press min-h-11 cursor-pointer rounded-full border border-line-strong px-4 text-sm font-semibold hover:border-accent hover:bg-accent-soft"
-                    data-followup={index}
-                  >
-                    {item.question}
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {aska.chat.followUps.map((item, index) => (
-              <template data-answer={index}>
-                <p class="pop max-w-[85%] self-end rounded-3xl rounded-br-md bg-accent-soft px-4 py-3">
+      {/* Conversación de ejemplo, como el panel de Aska en el POS. Sin cifras inventadas. */}
+      <div class="hero-phone">
+        <Device kind="phone" fit class="phone">
+          <figure class="chat" data-aska-chat>
+            <figcaption class="chat-head">
+              <img src={product.logo} alt="" width="36" height="36" class="size-9" />
+              <span>
+                <span class="block font-bold">{product.name}</span>
+                <span class="chat-label">{aska.chat.label}</span>
+              </span>
+            </figcaption>
+            <div class="chat-body">
+              <div class="chat-log" role="log" aria-live="polite" tabindex="-1" data-log>
+                <p class="bubble me">
                   <span class="sr-only">Pregunta: </span>
-                  {item.question}
+                  {aska.chat.question}
                 </p>
-                <div class="pop max-w-[92%] self-start rounded-3xl rounded-bl-md bg-inset px-4 py-3">
+                <div class="bubble bot">
                   <p>
                     <span class="sr-only">Respuesta de Aska: </span>
-                    {item.answer}
+                    {aska.chat.answer}
                   </p>
-                  <p class="mt-3 flex items-center gap-2 text-sm text-muted">
-                    <span class="aska-spark" aria-hidden="true">
+                  <p class="source">
+                    <span class="spark" aria-hidden="true">
                       ✦
                     </span>
-                    {item.source}
+                    {aska.chat.source}
                   </p>
                 </div>
-              </template>
-            ))}
-            <p class="text-sm text-muted">Conversación de ejemplo. Toca una pregunta.</p>
-          </div>
-        </figure>
+              </div>
+              <p class="bubble bot typing" hidden data-typing>
+                <span class="sr-only">Aska está escribiendo</span>
+                <span class="dot" aria-hidden="true"></span>
+                <span class="dot" aria-hidden="true"></span>
+                <span class="dot" aria-hidden="true"></span>
+              </p>
+              <ul class="followups" aria-label="Preguntas para seguir">
+                {aska.chat.followUps.map((item, index) => (
+                  <li>
+                    <button type="button" class="followup press" data-followup={index}>
+                      {item.question}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              {aska.chat.followUps.map((item, index) => (
+                <template data-answer={index}>
+                  <p class="bubble me pop">
+                    <span class="sr-only">Pregunta: </span>
+                    {item.question}
+                  </p>
+                  <div class="bubble bot pop">
+                    <p>
+                      <span class="sr-only">Respuesta de Aska: </span>
+                      {item.answer}
+                    </p>
+                    <p class="source">
+                      <span class="spark" aria-hidden="true">
+                        ✦
+                      </span>
+                      {item.source}
+                    </p>
+                  </div>
+                </template>
+              ))}
+            </div>
+          </figure>
+        </Device>
+        <p class="phone-note">Conversación de ejemplo. Toca una pregunta.</p>
       </div>
     </div>
   </section>
 
-  <Section id="funciones-aska" labelledby="funciones" class="scroll-mt-20">
-    <h2 id="funciones" class="text-3xl sm:text-4xl">
-      {aska.features.title}
-    </h2>
-    <p class="mt-4 max-w-(--container-prose) text-lg text-muted">{aska.features.lead}</p>
-    <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {mainFeature && (
-        <Card as="li" tone="feature" size="panel" class="sm:col-span-2 lg:col-span-3">
-          <div class="flex flex-col gap-6 sm:flex-row sm:items-start">
-            <span class="icon-tile">
-              <Icon name={mainFeature.icon} />
-            </span>
-            <div>
-              <p class="text-sm font-bold tracking-wider uppercase">{mainFeature.kicker}</p>
-              <h3 class="mt-2 text-2xl sm:text-3xl">{mainFeature.title}</h3>
-              <p class="mt-3 max-w-(--container-prose) text-lg">{mainFeature.text}</p>
-            </div>
-          </div>
-        </Card>
-      )}
-      {otherFeatures.map((item) => (
-        <Card as="li" class="flex flex-col gap-4">
-          <span class="icon-tile">
-            <Icon name={item.icon} />
-          </span>
-          <p class="text-sm font-bold tracking-wider text-accent uppercase">{item.kicker}</p>
-          <h3 class="text-xl">{item.title}</h3>
-          <p class="text-muted">{item.text}</p>
-        </Card>
-      ))}
-    </ul>
-  </Section>
-
-  <Section labelledby="confianza">
-    <div class="grid gap-4 lg:grid-cols-2">
-      <Card size="panel">
-        <h2 id="confianza" class="text-3xl sm:text-4xl">
-          {aska.trust.title}
-        </h2>
-        <ul class="mt-8 space-y-4">
-          {aska.trust.items.map((item) => (
-            <li class="flex items-start gap-3 text-lg">
-              <Icon name="check" size={22} class="mt-1 shrink-0 text-accent" />
-              <span>
-                <strong>{item.title}</strong> {item.text}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Card>
-      <Card tone="deep" size="panel" class="flex flex-col justify-between gap-8">
-        <div>
-          <span class="chip">{product.addonName}</span>
-          <h2 class="mt-6 text-3xl sm:text-4xl">{aska.pricing.title}</h2>
-          <p class="mt-6">
-            <span class="text-5xl font-extrabold tracking-tight">{product.price}</span>
-            <span class="ml-1 text-lg font-semibold text-muted">al mes</span>
-          </p>
-          <p class="mt-4 text-lg text-muted">{aska.pricing.text}</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <CTA href={pos.trialUrl} external>
-            {aska.pricing.cta}
-          </CTA>
-          <CTA href={pos.pricingUrl} variant="secondary" external>
-            Ver todos los precios
-          </CTA>
-        </div>
-      </Card>
+  <section id="funciones-aska" class="pband" aria-labelledby="funciones">
+    <div class="pinner">
+      <h2 id="funciones" class="ptitle">
+        {aska.features.title}
+      </h2>
+      <p class="plead left">{aska.features.lead}</p>
+      <StoryScroll label="Lo que hace Aska" size="md" items={story} />
     </div>
-  </Section>
+  </section>
 
-  <Section labelledby="proximamente">
-    <div class="flex flex-col gap-6 rounded-panel border-2 border-dashed border-line-strong p-6 sm:flex-row sm:items-center sm:justify-between sm:p-10">
-      <div class="max-w-(--container-prose)">
-        <span class="chip">{aska.soon.badge}</span>
-        <h2 id="proximamente" class="mt-4 text-3xl">
-          {product.soonName}
+  <section class="pband" aria-labelledby="confianza">
+    <div class="pinner">
+      <h2 id="confianza" class="ptitle">
+        {aska.trust.title}
+      </h2>
+      <dl class="rows">
+        {aska.trust.items.map((item) => (
+          <div class="row reveal">
+            <dt>{item.title}</dt>
+            <dd>{item.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="pband" aria-labelledby="aska-video">
+    <div class="pinner split">
+      <div>
+        <h2 id="aska-video" class="ptitle">
+          Mírala responder.
         </h2>
-        <p class="mt-3 text-lg text-muted">{aska.soon.text}</p>
+        <p class="plead left">
+          {askaVideo
+            ? '"¿Cómo me fue hoy?" y una factura con foto, con datos de demostración.'
+            : 'Le preguntas y te responde con los números de tu negocio. Aquí, con datos de demostración.'}
+        </p>
       </div>
+      <VideoSlot name="askaResponde" title="Aska respondiendo con datos de demostración" />
+    </div>
+  </section>
+
+  <section class="pband center" aria-labelledby="precio-aska">
+    <Aura variant="soft" />
+    <i class="aska-glow aska-glow-low" aria-hidden="true"></i>
+    <div class="pinner">
+      <p class="kicker">
+        <span aria-hidden="true"></span>
+        {product.addonName}
+      </p>
+      <h2 id="precio-aska" class="price-title">
+        {aska.pricing.title}
+      </h2>
+      <p class="price">
+        {product.price}
+        <span>al mes</span>
+      </p>
+      <p class="plead">{aska.pricing.text}</p>
+      <p class="tax">{products.pos.taxNote}</p>
+      <div class="ctas">
+        <a class="pbtn" href={pos.trialUrl} target="_blank" rel="noopener">
+          {aska.pricing.cta}
+        </a>
+        <a class="plink" href={pos.pricingUrl} target="_blank" rel="noopener">
+          Ver todos los precios
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="pband" aria-labelledby="proximamente">
+    <div class="pinner soon">
+      <p class="kicker">
+        <span aria-hidden="true"></span>
+        {aska.soon.badge}
+      </p>
+      <h2 id="proximamente" class="ptitle">
+        {product.soonName}
+      </h2>
+      <p class="plead left">{aska.soon.text}</p>
       <a
-        class="link shrink-0 text-lg font-semibold"
+        class="plink soon-link"
         href={whatsappUrl(whatsappMessages.askaSoon)}
         target="_blank"
         rel="noopener"
       >
         {aska.soon.linkLabel}
+        <Icon name="arrow" size={18} />
         <span class="sr-only"> por WhatsApp (se abre en una pestaña nueva)</span>
       </a>
     </div>
-  </Section>
+  </section>
 
-  <Section labelledby="preguntas-aska">
-    <Faq title={faq.title} items={faq.items} headingId="preguntas-aska" />
-  </Section>
+  <section class="pband" aria-labelledby="preguntas-aska">
+    <div class="pinner">
+      <Faq title={faq.title} items={faq.items} headingId="preguntas-aska" />
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
-  .aska-typing:not(.hidden) {
+  /* Brillo rosado de Aska, debajo del aura índigo. */
+  .aska-glow {
+    position: absolute;
+    top: 0;
+    right: -10%;
+    z-index: 0;
+    width: min(50rem, 100vw);
+    height: 40rem;
+    border-radius: 50%;
+    background-image: radial-gradient(closest-side, #f472b6, transparent);
+    opacity: 0.14;
+    pointer-events: none;
+  }
+  .aska-glow-low {
+    top: 15%;
+    right: auto;
+    left: 50%;
+    translate: -50% 0;
+    opacity: 0.1;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
+    padding-top: clamp(1.75rem, 4.5vw, 4rem);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .brand-eyebrow {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--c-muted);
+  }
+  .title {
+    margin-top: 1.5rem;
+    font-size: clamp(2.6rem, 5vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .title .soft {
+    display: block;
+    color: var(--c-muted);
+  }
+  .spark {
+    background-image: linear-gradient(110deg, #a5b4fc, #f472b6);
+    background-clip: text;
+    color: transparent;
+  }
+  .hero-ctas {
+    justify-content: flex-start;
+  }
+
+  .hero-phone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .hero-phone :global(.phone) {
+    width: min(100%, 23rem);
+  }
+  .phone-note {
+    margin-top: 1rem;
+    font-size: 0.8125rem;
+    color: var(--c-muted);
+  }
+
+  /* El panel de Aska, con los colores del modo oscuro de XASKA POS. */
+  .chat {
+    display: flex;
+    min-height: 34rem;
+    flex-direction: column;
+    background-color: #0b1215;
+    color: #f3f4f6;
+  }
+  .chat-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-bottom: 1px solid #222e34;
+    padding: 1.25rem 1rem 0.875rem;
+  }
+  .chat-label {
+    display: block;
+    font-size: 0.8125rem;
+    color: #9ea9b1;
+  }
+  .chat-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+    font-size: 0.9375rem;
+  }
+  .chat-log {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .chat-log:focus {
+    outline: none;
+  }
+  .bubble {
+    max-width: 88%;
+    border-radius: 1.25rem;
+    padding: 0.75rem 1rem;
+    line-height: 1.4;
+  }
+  .bubble.me {
+    align-self: flex-end;
+    border-bottom-right-radius: 0.375rem;
+    background-image: linear-gradient(160deg, #7c83f7, #a5b4fc);
+    color: #1e1b4b;
+  }
+  .bubble.bot {
+    align-self: flex-start;
+    border: 1px solid #222e34;
+    border-bottom-left-radius: 0.375rem;
+    background-color: #121b1f;
+  }
+  .source {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+    font-size: 0.8125rem;
+    color: #9ea9b1;
+  }
+  .typing:not([hidden]) {
     display: inline-flex;
     gap: 0.3rem;
   }
-  .aska-dot {
+  .dot {
     width: 0.45rem;
     height: 0.45rem;
-    border-radius: 9999px;
-    background-color: var(--c-muted);
+    border-radius: 50%;
+    background-color: #9ea9b1;
   }
+  .followups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+  }
+  /* Sin JavaScript las preguntas no responden: no se muestran. */
+  .chat:not(.is-live) .followups {
+    display: none;
+  }
+  .followup {
+    min-height: 2.75rem;
+    border: 1px solid #3a4a52;
+    border-radius: 999px;
+    padding: 0 0.875rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #f3f4f6;
+    cursor: pointer;
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease;
+  }
+  .followup:hover {
+    border-color: #a5b4fc;
+    background-color: rgb(165 180 252 / 0.1);
+  }
+
+  .rows {
+    margin-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--c-line);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    border-bottom: 1px solid var(--c-line);
+    padding-block: clamp(1.25rem, 2.6vw, 2rem);
+  }
+  .row dt {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .row dd {
+    align-self: center;
+    font-size: 1.0625rem;
+    color: var(--c-muted);
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  .price-title {
+    max-width: 18ch;
+    margin: 1.25rem auto 0;
+    font-size: clamp(1.75rem, 3.4vw, 2.75rem);
+    letter-spacing: -0.03em;
+  }
+  .price {
+    margin-top: 1rem;
+    font-size: clamp(3.75rem, 10vw, 8rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+  .price span {
+    font-size: 0.22em;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--c-muted);
+  }
+  .tax {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--c-muted);
+  }
+
+  .soon .ptitle {
+    margin-top: 1.25rem;
+  }
+  .soon-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 1.75rem;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    .aska-dot {
-      animation: aska-blink 1s infinite ease-in-out;
+    .dot {
+      animation: blink 1s infinite ease-in-out;
     }
-    .aska-dot:nth-child(3) {
+    .dot:nth-of-type(2) {
       animation-delay: 0.15s;
     }
-    .aska-dot:nth-child(4) {
+    .dot:nth-of-type(3) {
       animation-delay: 0.3s;
     }
   }
-  @keyframes aska-blink {
+  @keyframes blink {
     0%,
     100% {
       opacity: 0.3;
-      transform: translateY(0);
+      translate: 0 0;
     }
     50% {
       opacity: 1;
-      transform: translateY(-3px);
+      translate: 0 -3px;
     }
   }
-  /* Sin JavaScript las preguntas no responden: no se muestran. */
-  :root:not([data-theme]) .aska-followups {
-    display: none;
+
+  @media (max-width: 900px) {
+    .hero-grid,
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 820px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.5rem;
+    }
   }
 </style>
 
@@ -294,6 +539,7 @@ const [mainFeature, ...otherFeatures] = aska.features.items;
     const typing = chat.querySelector<HTMLElement>('[data-typing]');
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let busy = false;
+    chat.classList.add('is-live');
     chat.querySelectorAll<HTMLButtonElement>('[data-followup]').forEach((button) => {
       button.addEventListener('click', () => {
         const template = chat.querySelector<HTMLTemplateElement>(
@@ -310,15 +556,15 @@ const [mainFeature, ...otherFeatures] = aska.features.items;
           item?.nextElementSibling?.querySelector('button') ??
           item?.previousElementSibling?.querySelector('button');
         item?.remove();
-        typing.classList.remove('hidden');
+        typing.hidden = false;
         window.setTimeout(
           () => {
-            typing.classList.add('hidden');
+            typing.hidden = true;
             if (answer) log.append(answer);
             busy = false;
             (next ?? log).focus?.();
           },
-          reduced ? 0 : 900,
+          reduced ? 300 : 900,
         );
       });
     });

@@ -1,0 +1,19 @@
+# Esta misma página. Lo medido es de la sesión 1 (2026-12-07); actualizar si cambia.
+title: xaska.co
+kind: web
+label: Página web
+order: 1
+estrella:
+  x: 24
+  y: 22
+  size: m
+  color: ambar
+reto: Explicar un software de caja a tenderos y dueños de restaurante, sin enredarlos.
+hicimos: Un sitio donde cada negocio prueba su propia caja, con movimiento que guía la mirada y que carga rápido en el celular. Diseño, código y textos hechos en Ibagué.
+medido:
+  - Accesibilidad 100 en Lighthouse (celular)
+  - Menos de 10 KB de JavaScript al abrir el inicio
+  - Más de 300 pruebas automáticas en cada cambio
+conecta: [xaska-pos, aska]
+href: /
+cta: Ver el inicio

@@ -118,7 +118,19 @@ test.describe('navegación', () => {
 });
 
 test.describe('tema', () => {
+  test('sin tema claro (LIGHT_THEME=false) todo va en oscuro y sin botón de tema', async ({
+    page,
+  }) => {
+    test.skip(flags.LIGHT_THEME, 'solo con el tema claro apagado');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('header [data-theme-toggle]')).toHaveCount(0);
+    await expect(page.locator('header .logo-dark')).toBeVisible();
+  });
+
   test('respeta el tema oscuro del sistema desde el primer pintado', async ({ browser }) => {
+    test.skip(!flags.LIGHT_THEME, 'el sitio va siempre en oscuro');
     const ctx = await browser.newContext({ colorScheme: 'dark' });
     const page = await ctx.newPage();
     // Se lee data-theme apenas existe el DOM, antes de cargar el resto: así se detecta parpadeo.
@@ -131,6 +143,7 @@ test.describe('tema', () => {
   });
 
   test('el selector cambia el tema y lo recuerda', async ({ page }) => {
+    test.skip(!flags.LIGHT_THEME, 'el sitio va siempre en oscuro');
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
     const html = page.locator('html');
@@ -199,7 +212,7 @@ test.describe('contenido de la fase 1', () => {
 
   test('XASKA POS muestra sus pantallas con descripción', async ({ page }) => {
     await page.goto('/productos/xaska-pos');
-    const screens = page.locator('#asi-se-ve ~ ul [role="img"]');
+    const screens = page.locator('[data-gallery] [role="img"]');
     await expect(screens).toHaveCount(7);
     for (const label of await screens.evaluateAll((els) =>
       els.map((e) => e.getAttribute('aria-label') ?? ''),
@@ -208,21 +221,16 @@ test.describe('contenido de la fase 1', () => {
     }
   });
 
-  test('la ventana de cobro muestra el cambio según el billete, sin JavaScript', async ({
-    browser,
-  }) => {
-    const context = await browser.newContext({ javaScriptEnabled: false });
-    const page = await context.newPage();
+  test('XASKA POS tiene índice fijo y la tabla de planes se despliega', async ({ page }) => {
     await page.goto('/productos/xaska-pos');
-    const checkout = page.locator('.checkout');
-    await expect(checkout.locator('.ck-amount:visible')).toHaveText('$0');
-    await checkout.locator('label', { hasText: '$50.000' }).click();
-    await expect(checkout.locator('.ck-amount:visible')).toHaveText('$22.400');
-    await checkout.locator('label', { hasText: 'Mixto' }).click();
-    await expect(
-      checkout.getByText('Parte en efectivo y parte por transferencia', { exact: false }),
-    ).toBeVisible();
-    await context.close();
+    const index = page.getByRole('navigation', { name: 'En esta página' });
+    await index.getByRole('link', { name: 'Planes' }).click();
+    await expect(page).toHaveURL(/#planes-seccion$/);
+    await expect(index).toBeInViewport();
+    const compare = page.locator('details.compare');
+    await expect(compare.locator('table')).toBeHidden();
+    await compare.locator('summary').click();
+    await expect(compare.locator('table')).toBeVisible();
   });
 
   test('servicios tiene los cinco servicios con ancla', async ({ page }) => {
@@ -288,10 +296,12 @@ test.describe('contenido de la fase 1', () => {
 });
 
 test.describe('portada viva', () => {
-  test('la caja de prueba suma productos, cobra y empieza otra venta', async ({ page }) => {
+  test('la caja del computador vende sola y el visitante puede tomarla', async ({ page }) => {
     await page.goto('/');
-    const register = page.locator('[data-register]');
-    await expect(register.getByText('Toca un producto para empezar la venta.')).toBeVisible();
+    const register = page.locator('[data-pos-demo]');
+    // La demostración agrega productos sola.
+    await expect(register.locator('.pos-line').first()).toBeVisible({ timeout: 8000 });
+    // Al tocar, la caja queda en manos del visitante (empieza una venta nueva).
     await register.getByRole('button', { name: /Arroz 1 kg/ }).click();
     await register.getByRole('button', { name: /Arroz 1 kg/ }).click();
     await register.getByRole('button', { name: /Leche 1 L/ }).click();
@@ -303,42 +313,84 @@ test.describe('portada viva', () => {
     await register.getByRole('button', { name: 'Cobrar' }).click();
     await expect(register.getByText('Venta registrada', { exact: true })).toBeVisible();
     await expect(register.locator('[data-paid]')).toHaveText('$13.000');
+    await expect(register.locator('[data-receipt-total]')).toHaveText('$13.000');
     const again = register.getByRole('button', { name: 'Nueva venta' });
     await expect(again).toBeFocused();
     await again.click();
     await expect(register.getByText('Toca un producto para empezar la venta.')).toBeVisible();
   });
 
-  test('las pestañas Vende, Fía, Cobra y Controla se manejan con teclado', async ({ page }) => {
+  test('la demostración de la caja se puede pausar y reanudar', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    const tablist = page.getByRole('tablist', { name: 'Lo que hace XASKA POS' });
-    const vende = tablist.getByRole('tab', { name: 'Vende' });
-    await expect(vende).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('tabpanel', { name: 'Vende' })).toBeVisible();
-    await vende.focus();
-    await page.keyboard.press('ArrowRight');
-    const fia = tablist.getByRole('tab', { name: 'Fía' });
-    await expect(fia).toBeFocused();
-    await expect(fia).toHaveAttribute('aria-selected', 'true');
-    await expect(page.getByRole('tabpanel', { name: 'Fía' })).toBeVisible();
-    await expect(page.getByRole('tabpanel', { name: 'Vende' })).toBeHidden();
-    await page.keyboard.press('End');
-    await expect(page.getByRole('tabpanel', { name: 'Controla' })).toBeVisible();
-    await page.keyboard.press('ArrowRight');
-    await expect(vende).toBeFocused();
+    const register = page.locator('[data-pos-demo]');
+    const pause = register.getByRole('button', { name: 'Pausar demostración' });
+    await pause.click();
+    await expect(register.getByRole('button', { name: 'Reanudar demostración' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.waitForTimeout(3000);
+    await expect(register.locator('.pos-line')).toHaveCount(0);
+    await register.getByRole('button', { name: 'Reanudar demostración' }).click();
+    await expect(register.locator('.pos-line').first()).toBeVisible({ timeout: 8000 });
+    await expect(page.locator('h1')).toHaveText('Tu negocio, al día.');
   });
 
-  test('sin JavaScript se ven los cuatro paneles y no las pestañas', async ({ browser }) => {
+  test('la historia mantiene la tablet a la vista mientras se baja', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-step="2"]').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(800);
+    await expect(page.locator('.story-tablet')).toBeInViewport();
+    await expect(page.locator('[data-panel="2"]')).toHaveClass(/is-on/);
+  });
+
+  test('hecho para tu negocio cambia la pantalla, también con teclado', async ({ page }) => {
+    await page.goto('/');
+    const tablist = page.locator('[data-negocios] [role="tablist"]');
+    const tiendas = tablist.getByRole('tab', { name: 'Tiendas' });
+    await expect(tiendas).toHaveAttribute('aria-selected', 'true');
+    await tablist.getByRole('tab', { name: 'Restaurantes' }).click();
+    await expect(page.locator('#ng-restaurantes')).toBeVisible();
+    await expect(page.locator('#ng-tiendas')).toBeHidden();
+    await expect(page.locator('[data-screen="restaurantes"]')).toBeVisible();
+    await expect(page).toHaveURL(/\/$/);
+    await page.keyboard.press('ArrowRight');
+    await expect(tablist.getByRole('tab', { name: 'Droguerías' })).toBeFocused();
+    await expect(page.getByRole('tabpanel', { name: 'Droguerías' })).toBeVisible();
+    await page.keyboard.press('End');
+    await expect(page.locator('#ng-servicios')).toBeVisible();
+    await page.keyboard.press('ArrowRight');
+    await expect(tiendas).toBeFocused();
+  });
+
+  test('sin JavaScript el inicio se lee completo', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     await page.goto('/');
-    await expect(page.locator('[role="tablist"]')).toBeHidden();
-    for (const name of ['Vende', 'Fía', 'Cobra', 'Controla']) {
-      await expect(
-        page.locator(`#panel-${name === 'Fía' ? 'fia' : name.toLowerCase()}`),
-      ).toBeVisible();
+    for (const id of ['tiendas', 'restaurantes', 'droguerias', 'distribuidores', 'servicios']) {
+      await expect(page.locator(`a#ng-tab-${id}`)).toHaveAttribute('href', `/para/${id}`);
     }
+    for (const word of ['Vende.', 'Fía.', 'Cobra.', 'Controla.']) {
+      await expect(page.getByRole('heading', { name: word, exact: true })).toBeVisible();
+    }
+    await expect(page.locator('[data-typed]')).toHaveText('vende, fía, cobra y controla');
     await context.close();
+  });
+
+  test('sin el video de Daniel sale la animación de muestra y, en prueba, qué video va', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const sample = page
+      .locator('#humano')
+      .locator('xpath=ancestor::section')
+      .locator('[data-sample]');
+    await expect(sample).toBeVisible();
+    await sample.scrollIntoViewIfNeeded();
+    await expect(sample).toHaveClass(/is-playing/);
+    await expect(sample.getByRole('button', { name: 'Ver de nuevo' })).toBeVisible();
+    await expect(sample).toContainText('Video pendiente');
   });
 
   test('la pregunta del internet dice que se puede vender sin conexión', async ({ page }) => {
@@ -357,6 +409,24 @@ test.describe('Aska viva', () => {
     ).toBeVisible();
     await expect(page.getByRole('button', { name: '¿Quién me debe?' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: '¿Cómo me fue hoy?' })).toBeFocused();
+  });
+
+  test('los títulos suben palabra por palabra al llegar y conservan su texto', async ({ page }) => {
+    await page.goto('/aska');
+    const title = page.locator('#confianza');
+    await expect(title).toHaveClass(/tw-ready/);
+    await title.scrollIntoViewIfNeeded();
+    await expect(title).toHaveClass(/tw-in/);
+    await expect(title).toHaveText('IA en la que puedes confiar');
+    await expect(page.locator('h1')).toHaveClass(/tw-in/);
+  });
+
+  test('lo que hace Aska se cuenta con el scroll, una pantalla por función', async ({ page }) => {
+    await page.goto('/aska');
+    const steps = page.getByRole('list', { name: 'Lo que hace Aska' }).locator('[data-step]');
+    await expect(steps).toHaveCount(6);
+    await steps.nth(2).scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-panel="2"]')).toHaveClass(/is-on/);
   });
 });
 
@@ -378,6 +448,14 @@ test.describe('secciones por tipo de negocio', () => {
       await expect(page.locator('#preguntas-landing ~ div details').first()).toBeAttached();
     });
   }
+
+  test('la ilustración va dentro del aparato y la línea de tiempo tiene tres momentos', async ({
+    page,
+  }) => {
+    await page.goto('/para/restaurantes');
+    await expect(page.locator('.stage-device [data-restaurant]')).toBeVisible();
+    await expect(page.locator('.moment')).toHaveCount(3);
+  });
 
   test('restaurante: la mesa cambia de estado y la cuenta se divide', async ({ page }) => {
     await page.goto('/para/restaurantes');
@@ -456,14 +534,48 @@ test.describe('páginas de servicios', () => {
     await expect(page.locator('[data-steps]')).toContainText('Revisa todo');
   });
 
-  test('páginas web: cambia el negocio y la pantalla', async ({ page }) => {
+  test('páginas web: el nombre que escribes se vuelve la página y el mensaje', async ({ page }) => {
     await page.goto('/servicios/paginas-web');
-    await page.getByRole('button', { name: 'Taller' }).click();
-    await expect(page.locator('[data-out="name"]')).toHaveText('Taller Motos Ya');
-    await page.getByRole('button', { name: 'Celular' }).click();
-    await expect(page.locator('[data-web]')).toHaveAttribute('data-device', 'celular');
+    await page.locator('#ys-name').fill('Taller El Rayo');
+    await page.getByRole('button', { name: 'Taller', exact: true }).click();
     await page.getByRole('button', { name: 'Color Verde' }).click();
-    await expect(page.locator('[data-web]')).toHaveAttribute('data-color', 'verde');
+    await expect(page.locator('[data-your-site]')).toHaveAttribute('data-color', 'verde');
+    await expect(page.locator('[data-site-domain]')).toHaveText('tallerelrayo.co');
+    await expect(page.locator('#cierre')).toHaveText('¿Le hacemos su página a Taller El Rayo?');
+    const href = await page.locator('main [data-site-wa]').first().getAttribute('href');
+    expect(decodeURIComponent(href ?? '')).toContain('página web para Taller El Rayo (taller)');
+    expect(decodeURIComponent(href ?? '')).toContain('color verde');
+  });
+
+  test('trabajos: cada estrella lleva a su caso y "Tu proyecto" a WhatsApp', async ({ page }) => {
+    await page.goto('/trabajos');
+    const stars = page.getByRole('list').filter({ has: page.locator('.star') });
+    await stars.getByRole('link', { name: /XASKA POS/ }).click();
+    await expect(page).toHaveURL(/#caso-xaska-pos$/);
+    await expect(page.locator('#caso-xaska-pos h3')).toHaveText('XASKA POS');
+    await expect(stars.getByRole('link', { name: /Tu proyecto/ })).toHaveAttribute(
+      'href',
+      /^https:\/\/wa\.me\/573245560729\?text=/,
+    );
+  });
+
+  test('trabajos: la pantalla de cada caso se enciende al llegar a él', async ({ page }) => {
+    await page.goto('/trabajos');
+    const aska = page.locator('#caso-aska');
+    await expect(aska).not.toHaveClass(/is-in/);
+    await aska.scrollIntoViewIfNeeded();
+    await expect(aska).toHaveClass(/is-in/);
+    await expect(aska.locator('.case-device')).toBeVisible();
+  });
+
+  test('trabajos: sin JavaScript las estrellas son una lista de enlaces', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto('/trabajos');
+    await expect(page.locator('.sky-map')).not.toHaveClass(/is-placed/);
+    await expect(page.locator('.sky-map a[href="#caso-xaska-co"]')).toBeVisible();
+    await expect(page.locator('#caso-aska')).toBeVisible();
+    await context.close();
   });
 
   test('consultoría: cuatro respuestas dan una orientación', async ({ page }) => {
@@ -490,10 +602,39 @@ test.describe('páginas de servicios', () => {
     await expect(page.locator('[data-grid]')).toContainText('Equipo de alto rendimiento');
   });
 
+  test('Servicios: la pantalla de cada servicio se enciende al llegar', async ({ page }) => {
+    await page.goto('/servicios');
+    const consultoria = page.locator('section#consultoria');
+    await expect(consultoria).not.toHaveClass(/is-in/);
+    await consultoria.scrollIntoViewIfNeeded();
+    await expect(consultoria).toHaveClass(/is-in/);
+    await expect(consultoria.locator('.svc-device')).toBeVisible();
+  });
+
   test('Servicios enlaza la página de cada servicio', async ({ page }) => {
     await page.goto('/servicios');
     const nav = page.getByRole('navigation', { name: 'Servicios' }).first();
     await expect(nav.locator('a[href^="/servicios/"]')).toHaveCount(5);
+  });
+});
+
+test.describe('sistema de movimiento', () => {
+  test('XASKA POS tiene la barra de avance y crece al bajar', async ({ page }) => {
+    await page.goto('/productos/xaska-pos');
+    const bar = page.locator('.scroll-progress');
+    await expect(bar).toHaveAttribute('aria-hidden', 'true');
+    const scale = () => bar.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).a);
+    expect(await scale()).toBeLessThan(0.05);
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2));
+    await expect.poll(scale).toBeGreaterThan(0.3);
+  });
+
+  test.describe('con movimiento reducido', () => {
+    test.use({ reducedMotion: 'reduce' });
+    test('no hay barra de avance', async ({ page }) => {
+      await page.goto('/productos/xaska-pos');
+      await expect(page.locator('.scroll-progress')).toBeHidden();
+    });
   });
 });
 

@@ -13,6 +13,8 @@ interface Props {
   label?: string | undefined;
   variant?: 'button' | 'solid' | 'segment' | 'icon' | undefined;
   class?: string | undefined;
+  /** El mensaje lo reescribe la página (por ejemplo YourSite, en Páginas web). */
+  live?: boolean | undefined;
 }
 
 const {
@@ -20,6 +22,7 @@ const {
   label = 'Escríbenos por WhatsApp',
   variant = 'button',
   class: className,
+  live = false,
 } = Astro.props;
 
 const href = whatsappUrl(message);
@@ -55,6 +58,7 @@ const href = whatsappUrl(message);
     href={href}
     target="_blank"
     rel="noopener"
+    data-site-wa={live ? '' : undefined}
     class:list={[
       'inline-flex min-h-12 items-center gap-2 rounded-control px-6 font-semibold press',
       variant === 'solid'

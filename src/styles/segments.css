@@ -196,28 +196,6 @@
 .seg-solid:hover {
   filter: brightness(1.06);
 }
-.seg-blob {
-  background-color: var(--seg-soft);
-  border-radius: 46% 54% 42% 58% / 52% 40% 60% 48%;
-}
-.seg-moment {
-  border-radius: 1.75rem 1.75rem 1.75rem 0.5rem;
-  background-color: var(--c-surface);
-}
-.seg-moment:nth-child(2) {
-  border-radius: 1.75rem 0.5rem 1.75rem 1.75rem;
-}
-.seg-moment:last-child {
-  border-radius: 0.5rem 1.75rem 1.75rem 1.75rem;
-  background-color: var(--seg-deep);
-  color: #ffffff;
-}
-.seg-moment:last-child .seg-moment-text {
-  color: rgb(255 255 255 / 0.82);
-}
-.seg-moment:last-child .seg-moment-time {
-  color: rgb(255 255 255 / 0.75);
-}
 .seg-page {
   background-color: var(--seg-page);
 }
@@ -226,13 +204,6 @@
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
-}
-.seg-panel {
-  background-color: var(--seg-deep);
-  color: #ffffff;
-}
-.seg-panel .seg-panel-muted {
-  color: rgb(255 255 255 / 0.78);
 }
 
 /* Sin JavaScript (sin data-theme) y con el sistema en oscuro: fondos neutros para no perder contraste. */

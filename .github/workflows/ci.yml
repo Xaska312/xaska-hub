@@ -48,6 +48,9 @@ jobs:
           PUBLIC_TURNSTILE_SITE_KEY: 0x4AAAAAAFubYiEgTgIqzsfG
           PUBLIC_CF_ANALYTICS_TOKEN: a67671177baf4c8cb39c818b75f6acb9
 
+      - name: Presupuesto de JavaScript por página
+        run: pnpm budget
+
       # Las pruebas corren sobre la versión de prueba (con la franja, la clave de prueba de
       # Turnstile y sin analítica), también en main.
       - name: Build para las pruebas

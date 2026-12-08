@@ -167,15 +167,15 @@ const firstMessage = message(chosen.map((part) => part.label));
     gap: 0.375rem;
     margin-top: 0.5rem;
     border-radius: 1.4rem 1.4rem 1.4rem 0.375rem;
-    background-color: #ffffff;
+    background-color: #005c4b;
     padding: 1rem;
-    color: #1a1033;
+    color: #e9fef6;
     font-size: 0.9375rem;
     line-height: 1.55;
-    box-shadow: 0 18px 36px -28px #2e1065;
+    box-shadow: 0 18px 36px -28px #000000;
   }
   .cb-bubble-label {
-    color: #047857;
+    color: #a7f3d0;
     font-size: 0.75rem;
     font-weight: 700;
   }
@@ -234,9 +234,12 @@ const firstMessage = message(chosen.map((part) => part.label));
     min-height: 6.875rem;
     flex-direction: column;
     gap: 0.375rem;
+    border: 1px solid #3b2a6b;
     border-radius: 1.4rem 0.5rem 1.4rem 1.4rem;
+    background-color: #1a0f3a;
     padding: 1rem;
-    color: #1a1033;
+    color: #f5f3ff;
+    box-shadow: inset 0 3px 0 var(--tone);
     animation: pop 380ms var(--ease-bounce) both;
   }
   .cb-piece:nth-child(even) {
@@ -246,33 +249,33 @@ const firstMessage = message(chosen.map((part) => part.label));
     font-weight: 800;
   }
   .cb-piece-text {
-    color: #4c3f6b;
+    color: #c4b5fd;
     font-size: 0.8125rem;
     line-height: 1.5;
   }
   .cb-violet {
-    background: #ede9fe;
+    --tone: #c4b5fd;
   }
   .cb-indigo {
-    background: #e0e7ff;
+    --tone: #a5b4fc;
   }
   .cb-pink {
-    background: #fce7f3;
+    --tone: #f9a8d4;
   }
   .cb-green {
-    background: #dcfce7;
+    --tone: #86efac;
   }
   .cb-amber {
-    background: #fef3c7;
+    --tone: #fcd34d;
   }
   .cb-sky {
-    background: #e0f2fe;
+    --tone: #7dd3fc;
   }
   .cb-rose {
-    background: #ffe4e6;
+    --tone: #fda4af;
   }
   .cb-slate {
-    background: #f1f5f9;
+    --tone: #cbd5e1;
   }
   .cb-note {
     margin-top: auto;

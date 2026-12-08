@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './segments.css';
+@import './premium.css';
 
 /*
  * Tokens de diseño de XASKA. Único lugar donde se definen colores, tipografía,
@@ -48,16 +49,16 @@
   --c-error: #b91c1c;
 }
 
-/* Tema oscuro: los colores de XASKA POS. */
+/* Tema oscuro (rediseño premium, 2026-12-07): noche casi negra con un toque índigo, como la entrada premium. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --c-bg: #0b1215;
-  --c-surface: #121b1f;
-  --c-inset: #0e1619;
-  --c-text: #f3f4f6;
-  --c-muted: #9ea9b1;
-  --c-line: #222e34;
-  --c-line-strong: #6b7880;
+  --c-bg: #07090f;
+  --c-surface: #0f1322;
+  --c-inset: #0b0e1a;
+  --c-text: #f5f7ff;
+  --c-muted: #a3abc7;
+  --c-line: #1d2338;
+  --c-line-strong: #6e7696;
   --c-accent: var(--brand-indigo-light);
   --c-accent-strong: color-mix(in srgb, var(--brand-indigo-light) 80%, var(--brand-white));
   --c-accent-soft: #1e2550;
@@ -70,13 +71,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --c-bg: #0b1215;
-    --c-surface: #121b1f;
-    --c-inset: #0e1619;
-    --c-text: #f3f4f6;
-    --c-muted: #9ea9b1;
-    --c-line: #222e34;
-    --c-line-strong: #6b7880;
+    --c-bg: #07090f;
+    --c-surface: #0f1322;
+    --c-inset: #0b0e1a;
+    --c-text: #f5f7ff;
+    --c-muted: #a3abc7;
+    --c-line: #1d2338;
+    --c-line-strong: #6e7696;
     --c-accent: var(--brand-indigo-light);
     --c-accent-strong: color-mix(in srgb, var(--brand-indigo-light) 80%, var(--brand-white));
     --c-accent-soft: #1e2550;
@@ -84,69 +85,6 @@
     --c-focus: var(--brand-indigo-light);
     --c-error: #fca5a5;
   }
-}
-
-/*
- * Tarjeta destacada: degradado índigo claro con texto en índigo profundo (≥ 4.9:1 en todo
- * el degradado). Redefine los tokens para que botones, enlaces y foco funcionen adentro.
- */
-.on-feature {
-  color-scheme: light;
-  background-image: linear-gradient(140deg, var(--feature-from) 0%, var(--feature-to) 100%);
-  --c-surface: rgb(255 255 255 / 0.22);
-  --c-inset: rgb(30 27 75 / 0.1);
-  --c-text: var(--feature-ink);
-  --c-muted: var(--feature-ink);
-  --c-line: rgb(30 27 75 / 0.18);
-  --c-line-strong: var(--feature-ink);
-  --c-accent: var(--feature-ink);
-  --c-accent-strong: #312e81;
-  --c-accent-soft: rgb(30 27 75 / 0.12);
-  --c-on-accent: var(--brand-white);
-  --c-focus: var(--feature-ink);
-  color: var(--c-text);
-}
-
-/* Panel profundo: índigo oscuro, como el panel de ingreso a XASKA POS. */
-.on-deep {
-  color-scheme: dark;
-  background-image: linear-gradient(
-    165deg,
-    var(--deep-from) 0%,
-    var(--deep-mid) 55%,
-    var(--deep-to) 100%
-  );
-  --c-surface: rgb(255 255 255 / 0.07);
-  --c-inset: rgb(255 255 255 / 0.05);
-  --c-text: var(--brand-white);
-  --c-muted: #c7d2fe;
-  --c-line: rgb(199 210 254 / 0.18);
-  --c-line-strong: #9aa3f0;
-  --c-accent: #a5b4fc;
-  --c-accent-strong: #c7d2fe;
-  --c-accent-soft: rgb(165 180 252 / 0.16);
-  --c-on-accent: var(--feature-ink);
-  --c-focus: #c7d2fe;
-  --c-error: #fca5a5;
-  color: var(--c-text);
-}
-
-/* Palabra gigante cortada (como "POS" en el ingreso al POS). Decorativa: siempre aria-hidden. */
-.giant-word {
-  background-image: linear-gradient(180deg, var(--brand-indigo-light) 0%, #a5b4fc 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 0.74;
-  white-space: nowrap;
-  user-select: none;
-}
-
-/* Sobre la tarjeta destacada, la palabra gigante va en índigo profundo translúcido. */
-.on-feature .giant-word {
-  background-image: linear-gradient(180deg, rgb(30 27 75 / 0.7) 0%, rgb(30 27 75 / 0.25) 100%);
 }
 
 @theme inline {
@@ -270,32 +208,9 @@
    * Las tarjetas se pueden encoger dentro de una cuadrícula o un flex (min-width: auto las dejaba
    * más anchas que un celular de 320 px), y las palabras largas parten en vez de salirse.
    */
-  .bento,
-  .on-deep,
-  .on-feature {
+  .bento {
     min-width: 0;
     overflow-wrap: break-word;
-  }
-
-  /* Tarjeta que es un enlace completo: el borde se ilumina, sube un poco y se hunde al tocarla. */
-  .bento-link {
-    transition:
-      border-color 150ms,
-      transform 220ms var(--ease-bounce),
-      box-shadow 200ms,
-      background-color 150ms;
-  }
-  .bento-link:hover {
-    border-color: var(--c-accent);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .bento-link:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 18px 36px -24px color-mix(in srgb, var(--c-accent) 70%, transparent);
-    }
-    .bento-link:active {
-      transform: scale(0.98);
-    }
   }
 
   /*
@@ -370,19 +285,6 @@
     }
   }
 
-  /* Ícono dentro de una casilla, como en las tarjetas del POS. */
-  .icon-tile {
-    display: inline-flex;
-    width: 3rem;
-    height: 3rem;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.875rem;
-    background-color: var(--c-accent-soft);
-    color: var(--c-accent);
-  }
-
   /* Etiqueta pequeña (chip), como "POS" junto al logo del POS. */
   .chip {
     display: inline-flex;
@@ -448,15 +350,6 @@
   }
 
   /*
-   * Chispa de Aska: el ámbar del monograma de Aska (#FCD34D, el mismo del POS).
-   * Solo sobre el índigo profundo (.on-deep): de 11,2:1 (#1E1B4B) a 6,9:1 (#3730A3) en el degradado.
-   * Sobre fondo claro no cumple contraste: no usarlo ahí.
-   */
-  .on-deep .aska-spark {
-    color: #fcd34d;
-  }
-
-  /*
    * Logo de Aska (burbuja de chat, decisión 358 del POS): solo una sombra suave que sigue su
    * forma, sin halo ni brillo, como el botón de Aska en XASKA POS.
    */
@@ -473,6 +366,82 @@
   to {
     transform: scale(1);
     opacity: 1;
+  }
+}
+
+/*
+ * Sistema de movimiento (sesión 0, 2026-12-07). Capas, de la más liviana a la más pesada:
+ * 1. CSS nativo: transición entre páginas (View Transitions) y animaciones ligadas al scroll
+ *    (`animation-timeline`, en Chrome, Safari y Firefox desde el 2026-10-27).
+ * 2. GSAP solo en la página que lo necesite, con `loadGsap()` de src/lib/motion.ts.
+ * Todo respeta prefers-reduced-motion y el contenido se ve completo sin animación.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Cambio de página suave en los navegadores que lo soportan; el encabezado queda quieto. */
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 220ms;
+  }
+  [data-site-header] {
+    view-transition-name: site-header;
+  }
+}
+
+/*
+ * .reveal: aparece al entrar en pantalla (sube 24 px y pasa a opaco). Sin soporte o con
+ * movimiento reducido, se ve normal desde el principio.
+ * .scroll-progress: barra fina que crece con el avance de la página (ScrollProgress.astro).
+ */
+.scroll-progress {
+  display: none;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Propiedades sueltas, sin el atajo `animation`: el minificador las juntaba en uno que
+       los navegadores rechazan (animation-timeline no va dentro del atajo). */
+    .reveal {
+      animation-name: reveal;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+    .scroll-progress {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 50;
+      display: block;
+      height: 3px;
+      transform-origin: left center;
+      background-color: var(--c-accent);
+      animation-name: scroll-progress;
+      animation-duration: 1ms;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+@keyframes reveal {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes scroll-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 

@@ -23,62 +23,65 @@ const home = defineCollection({
   loader: glob({ pattern: 'index.yaml', base: './src/content/home' }),
   schema: z.object({
     seo: z.object({ title: text, description: text }),
-    hero: z.object({ title: text, lead: text, badge: text }),
-    // Caja de prueba de la portada: productos de ejemplo (precio en pesos, sin decimales).
+    // Inicio premium (P1, 2026-12-07).
+    hero: z.object({
+      kicker: text,
+      words: z
+        .array(z.object({ text: text, soft: z.boolean().default(false) }))
+        .min(2)
+        .max(6),
+      lead: z.object({ before: text, after: text }),
+      phrases: z.array(text).min(1).max(6),
+    }),
+    // Caja de prueba: productos de ejemplo (precio en pesos, sin decimales).
     register: z.object({
       caption: text,
       products: z
         .array(z.object({ name: text, price: z.number().int().positive() }))
-        .min(3)
+        .min(4)
         .max(6),
     }),
-    // Pestañas Vende / Fía / Cobra / Controla, con renglones de ejemplo.
-    chapters: z.object({
-      title: text,
-      note: text,
+    capitulos: z.object({
+      label: text,
       items: z
         .array(
           z.object({
             id: z.string().regex(/^[a-z]+$/),
             title: text,
             text: text,
-            rows: z
-              .array(z.object({ label: text, value: text }))
-              .min(2)
-              .max(4),
+            screen: z.object({
+              tag: text,
+              heading: text,
+              rows: z
+                .array(z.object({ label: text, value: text }))
+                .min(2)
+                .max(4),
+              big: z.object({ label: text, value: text }),
+            }),
           }),
         )
-        .length(4),
-    }),
-    pillars: z.object({
-      title: text,
-      lead: text,
-      items: z
-        .array(
-          z.object({
-            title: text,
-            text: text,
-            link: z.object({ label: text, href: text }).optional(),
-          }),
-        )
-        .length(3),
-    }),
-    pos: z.object({ title: text, lead: text, highlights: z.array(text).min(3).max(8) }),
-    services: z.object({ title: text, lead: text }),
-    why: z.object({
-      title: text,
-      items: z
-        .array(z.object({ title: text, text: text }))
         .min(2)
-        .max(4),
-    }),
-    process: z.object({
-      title: text,
-      steps: z
-        .array(z.object({ title: text, text: text }))
-        .min(3)
         .max(5),
     }),
+    negocios: z.object({
+      title: text,
+      items: z
+        .array(z.object({ id: z.string().regex(/^[a-z]+$/), label: text }))
+        .min(2)
+        .max(6),
+    }),
+    offline: z.object({ title: text, text: text, off: text, on: text }),
+    aska: z.object({ title: text, lead: text }),
+    mas: z.object({
+      title: text,
+      items: z
+        .array(z.object({ title: text, text: text, href: z.string().startsWith('/') }))
+        .min(2)
+        .max(6),
+    }),
+    humano: z.object({ title: text, text: text }),
+    about: text,
+    posHighlights: z.array(text).min(3).max(8),
     closing: z.object({ title: text, text: text }),
   }),
 });
@@ -168,8 +171,8 @@ const pos = defineCollection({
     }),
     audience: z.object({ title: text, text: text }),
     /**
-     * Capturas reales de XASKA POS (negocio de prueba, sin datos de clientes).
-     * `image` = nombre del archivo en src/assets/pos/ sin extensión. La primera sale grande.
+     * Pantallas de XASKA POS dibujadas en código (PosScreen.astro), con datos de ejemplo.
+     * `screen` elige cuál se dibuja. La primera sale grande.
      */
     screens: z.object({
       title: text,
@@ -261,7 +264,7 @@ const aska = defineCollection({
     features: z.object({
       title: text,
       lead: text,
-      /** La primera sale a lo ancho, destacada. `icon`: un ícono de src/components/Icon.astro. */
+      /** Se cuentan con scroll en /aska. `icon`: un ícono de src/components/Icon.astro. */
       items: z
         .array(
           z.object({
@@ -269,6 +272,18 @@ const aska = defineCollection({
             kicker: text,
             title: text,
             text: text,
+            // Pantalla de ejemplo para la historia con scroll de /aska (datos de demostración).
+            screen: z
+              .object({
+                tag: text,
+                heading: text,
+                rows: z
+                  .array(z.object({ label: text, value: text }))
+                  .min(2)
+                  .max(4),
+                big: z.object({ label: text, value: text }),
+              })
+              .optional(),
           }),
         )
         .min(4)
@@ -359,6 +374,34 @@ const legal = defineCollection({
   }),
 });
 
+/**
+ * Trabajos (/trabajos, sesión 3): cada archivo es un caso real. Nada inventado: un caso de un
+ * cliente solo se publica con su permiso (`publicado: false` lo deja fuera del sitio).
+ * `estrella` ubica el caso en el cielo de la página (porcentajes del recuadro).
+ */
+const trabajos = defineCollection({
+  loader: glob({ pattern: '*.yaml', base: './src/content/trabajos' }),
+  schema: z.object({
+    title: text,
+    kind: z.enum(['web', 'pos', 'ia', 'equipos']),
+    label: text,
+    order: z.number().int(),
+    publicado: z.boolean().default(true),
+    estrella: z.object({
+      x: z.number().min(5).max(95),
+      y: z.number().min(5).max(80),
+      size: z.enum(['s', 'm', 'l']),
+      color: z.enum(['ambar', 'indigo', 'rosa', 'verde']),
+    }),
+    reto: text,
+    hicimos: text,
+    medido: z.array(text).max(4).default([]),
+    conecta: z.array(z.string()).default([]),
+    href: z.string().startsWith('/'),
+    cta: text,
+  }),
+});
+
 export const collections = {
   legal,
   home,
@@ -371,4 +414,5 @@ export const collections = {
   faq,
   landings,
   hardwareLine,
+  trabajos,
 };

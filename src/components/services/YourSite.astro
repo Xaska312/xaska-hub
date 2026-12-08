@@ -1,0 +1,403 @@
+---
+/**
+ * Páginas web, "Escribe tu nombre" (sesión 3, boceto N): el visitante escribe el nombre de su
+ * negocio, elige el tipo y un color, y ve su página en un celular. Todo lo que dice el nombre
+ * en esta página ([data-site-name]) y el mensaje de WhatsApp ([data-site-wa]) se actualizan.
+ *
+ * - No guarda ni envía nada: el texto solo se usa en esta pestaña y en el mensaje de WhatsApp
+ *   que el visitante decide mandar. Se escribe con textContent (nunca como HTML).
+ * - Sin JavaScript se ve el ejemplo de la panadería y el botón manda el mensaje general.
+ */
+import { contact } from '@/config/site';
+
+const types = [
+  {
+    key: 'panaderia',
+    label: 'Panadería',
+    kicker: 'Abierto desde las 5 a. m.',
+    cards: ['Pan de queso', 'Tortas por encargo', 'Desayunos'],
+  },
+  {
+    key: 'taller',
+    label: 'Taller',
+    kicker: 'Revisión el mismo día',
+    cards: ['Mantenimiento', 'Repuestos', 'Domicilio'],
+  },
+  {
+    key: 'tienda',
+    label: 'Tienda en línea',
+    kicker: 'Pedidos en línea',
+    cards: ['Lo más pedido', 'Ofertas', 'Envíos'],
+  },
+  {
+    key: 'consultorio',
+    label: 'Consultorio',
+    kicker: 'Citas por WhatsApp',
+    cards: ['Servicios', 'Horarios', 'Cómo llegar'],
+  },
+];
+const colors = [
+  { key: 'ambar', label: 'Ámbar', hex: '#b45309', soft: '#fff7ed' },
+  { key: 'verde', label: 'Verde', hex: '#047857', soft: '#ecfdf5' },
+  { key: 'rojo', label: 'Rojo', hex: '#be123c', soft: '#fff1f2' },
+  { key: 'indigo', label: 'Índigo', hex: '#4338ca', soft: '#eef2ff' },
+  { key: 'azul', label: 'Azul', hex: '#0369a1', soft: '#f0f9ff' },
+];
+const defaultName = 'Panadería Doña Rosa';
+const first = types[0];
+if (!first) throw new Error('YourSite necesita al menos un tipo de negocio');
+---
+
+<div
+  class="ys"
+  data-your-site
+  data-types={JSON.stringify(types)}
+  data-colors={JSON.stringify(colors)}
+  data-wa={contact.whatsapp.number}
+  data-color="ambar"
+>
+  <div class="ys-controls">
+    <label class="ys-label" for="ys-name">
+      Nombre de tu negocio
+    </label>
+    <input
+      id="ys-name"
+      class="ys-input"
+      type="text"
+      value={defaultName}
+      maxlength="40"
+      autocomplete="organization"
+      spellcheck="false"
+      data-name-input
+    />
+    <div class="ys-group" role="group" aria-label="Tipo de negocio">
+      {types.map((type, i) => (
+        <button
+          type="button"
+          class="ys-pill press"
+          data-type={type.key}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+        >
+          {type.label}
+        </button>
+      ))}
+    </div>
+    <div class="ys-group" role="group" aria-label="Color de tu marca">
+      {colors.map((color, i) => (
+        <button
+          type="button"
+          class:list={['ys-swatch press', `ys-swatch-${color.key}`]}
+          data-set-color={color.key}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+          aria-label={`Color ${color.label}`}
+        />
+      ))}
+    </div>
+    <p class="ys-note">
+      Vista previa al instante. No guardamos lo que escribes: solo va en el mensaje si decides
+      enviarlo.
+    </p>
+  </div>
+
+  <div class="ys-stage">
+    <div class="ys-phone">
+      <div class="ys-top">
+        <span class="ys-brand" data-site-name>
+          {defaultName}
+        </span>
+        <span class="ys-domain" data-site-domain>
+          panaderiadonarosa.co
+        </span>
+      </div>
+      <div class="ys-hero">
+        <span class="ys-kicker" data-site-kicker>
+          {first.kicker}
+        </span>
+        <span class="ys-title">
+          <span data-site-name>{defaultName}</span>, a un mensaje de distancia.
+        </span>
+        <span class="ys-text">Mira lo que ofrecemos y escríbenos por WhatsApp.</span>
+        <span class="ys-btn">
+          Escribir a <span data-site-name>{defaultName}</span>
+        </span>
+      </div>
+      <div class="ys-cards">
+        {first.cards.map((card, i) => (
+          <span class="ys-card">
+            <span class="ys-img" />
+            <span data-site-card={i}>{card}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ys {
+    --site: #b45309;
+    --site-soft: #fff7ed;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+  @media (min-width: 1024px) {
+    .ys {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 3rem;
+    }
+  }
+  .ys-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+  }
+  .ys-label {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--c-muted);
+  }
+  .ys-input {
+    width: 100%;
+    min-height: 3.5rem;
+    border: 0;
+    border-radius: 1rem;
+    background-color: #ffffff;
+    padding: 0.75rem 1rem;
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #111827;
+    outline: 3px solid var(--site);
+    outline-offset: 0;
+    transition: outline-color 200ms ease;
+  }
+  .ys-input:focus-visible {
+    outline-width: 4px;
+    outline-offset: 2px;
+  }
+  .ys-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .ys-pill {
+    min-height: 2.75rem;
+    border: 1px solid var(--c-line);
+    border-radius: 999px;
+    padding: 0 1.1rem;
+    font-weight: 600;
+    color: var(--c-muted);
+    transition:
+      color 200ms ease,
+      background-color 200ms ease,
+      border-color 200ms ease;
+  }
+  .ys-pill:hover {
+    border-color: var(--c-line-strong);
+    color: var(--c-text);
+  }
+  .ys-pill[aria-pressed='true'] {
+    border-color: transparent;
+    background-color: var(--c-text);
+    color: #0b0e1a;
+  }
+  .ys-swatch {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 3px solid transparent;
+    border-radius: 999px;
+  }
+  .ys-swatch[aria-pressed='true'] {
+    border-color: #ffffff;
+    box-shadow: 0 0 0 2px var(--c-accent);
+  }
+  .ys-swatch-ambar {
+    background-color: #b45309;
+  }
+  .ys-swatch-verde {
+    background-color: #047857;
+  }
+  .ys-swatch-rojo {
+    background-color: #be123c;
+  }
+  .ys-swatch-indigo {
+    background-color: #4338ca;
+  }
+  .ys-swatch-azul {
+    background-color: #0369a1;
+  }
+  .ys-note {
+    font-size: 0.875rem;
+    color: var(--c-muted);
+  }
+
+  .ys-stage {
+    display: flex;
+    justify-content: center;
+  }
+  .ys-phone {
+    width: min(100%, 22rem);
+    overflow: hidden;
+    border: 0.55rem solid #1b1f2b;
+    border-radius: 2rem;
+    outline: 1px solid rgb(255 255 255 / 0.08);
+    background-color: #ffffff;
+    color: #111827;
+    box-shadow:
+      0 60px 120px -40px var(--site),
+      0 30px 60px -30px rgb(0 0 0 / 0.9);
+    transition: box-shadow 300ms ease;
+  }
+  .ys-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-bottom: 1px solid #f3f4f6;
+    padding: 0.75rem 1rem;
+  }
+  .ys-brand {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-weight: 800;
+    color: var(--site);
+  }
+  .ys-domain {
+    flex-shrink: 0;
+    font-size: 0.6875rem;
+    color: #4b5563;
+  }
+  .ys-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    background-color: var(--site-soft);
+    padding: 1.5rem 1rem;
+  }
+  .ys-kicker {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--site);
+  }
+  .ys-title {
+    overflow-wrap: anywhere;
+    font-size: 1.625rem;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+  .ys-text {
+    font-size: 0.8125rem;
+    color: #4b5563;
+  }
+  .ys-btn {
+    align-self: flex-start;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    border-radius: 0.75rem;
+    background-color: var(--site);
+    padding: 0.625rem 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 800;
+    color: #ffffff;
+  }
+  .ys-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+  .ys-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    font-size: 0.6875rem;
+    font-weight: 700;
+  }
+  .ys-img {
+    height: 3.5rem;
+    border-radius: 0.6rem;
+    background-color: var(--site-soft);
+  }
+</style>
+
+<script>
+  type SiteType = { key: string; label: string; kicker: string; cards: string[] };
+  type SiteColor = { key: string; label: string; hex: string; soft: string };
+
+  /** Dominio de ejemplo a partir del nombre: sin tildes, espacios ni símbolos. */
+  function slug(name: string): string {
+    const clean = name
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, '')
+      .slice(0, 24);
+    return `${clean || 'tunegocio'}.co`;
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-your-site]')) {
+    const types = JSON.parse(root.dataset.types ?? '[]') as SiteType[];
+    const colors = JSON.parse(root.dataset.colors ?? '[]') as SiteColor[];
+    const input = root.querySelector<HTMLInputElement>('[data-name-input]');
+    let type = types[0];
+    let color = colors[0];
+
+    const update = () => {
+      const name = input?.value.trim() || 'Tu negocio';
+      for (const el of document.querySelectorAll<HTMLElement>('[data-site-name]')) {
+        el.textContent = name;
+      }
+      for (const el of root.querySelectorAll<HTMLElement>('[data-site-domain]')) {
+        el.textContent = slug(name);
+      }
+      const kicker = root.querySelector<HTMLElement>('[data-site-kicker]');
+      if (kicker && type) kicker.textContent = type.kicker;
+      for (const el of root.querySelectorAll<HTMLElement>('[data-site-card]')) {
+        const card = type?.cards[Number(el.dataset.siteCard)];
+        if (card) el.textContent = card;
+      }
+      if (color) {
+        root.style.setProperty('--site', color.hex);
+        root.style.setProperty('--site-soft', color.soft);
+        root.dataset.color = color.key;
+      }
+      const text = `Hola, quiero una página web para ${name}${
+        type ? ` (${type.label.toLowerCase()})` : ''
+      }. Me gustó el color ${color?.label.toLowerCase() ?? ''}.`;
+      const href = `https://wa.me/${root.dataset.wa ?? ''}?text=${encodeURIComponent(text)}`;
+      for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-site-wa]')) {
+        link.href = href;
+      }
+    };
+
+    input?.addEventListener('input', update);
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-type]')) {
+      button.addEventListener('click', () => {
+        type = types.find((item) => item.key === button.dataset.type) ?? type;
+        for (const other of root.querySelectorAll('[data-type]')) {
+          other.setAttribute('aria-pressed', String(other === button));
+        }
+        update();
+      });
+    }
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-set-color]')) {
+      button.addEventListener('click', () => {
+        color = colors.find((item) => item.key === button.dataset.setColor) ?? color;
+        for (const other of root.querySelectorAll('[data-set-color]')) {
+          other.setAttribute('aria-pressed', String(other === button));
+        }
+        update();
+      });
+    }
+    update();
+  }
+</script>

@@ -1,0 +1,488 @@
+---
+/**
+ * "Hecho para tu negocio" (lenguaje premium, reemplaza la cuadra de la sesión 1): cinco tipos
+ * de negocio y un celular que muestra la pantalla de XASKA POS de cada uno. Datos de ejemplo.
+ *
+ * - Sin JavaScript cada negocio es un enlace a su página /para/... y se ve el primero.
+ * - Con JavaScript son pestañas (flechas, Inicio y Fin) y cambian la pantalla y el texto.
+ */
+import { getCollection } from 'astro:content';
+import Device from './Device.astro';
+import SegmentGlyph from '@/components/SegmentGlyph.astro';
+
+interface Props {
+  items: readonly { id: string; label: string }[];
+}
+const { items } = Astro.props;
+const landings = new Map((await getCollection('landings')).map((entry) => [entry.id, entry.data]));
+for (const item of items) {
+  if (!landings.has(item.id)) throw new Error(`Falta src/content/landings/${item.id}.yaml`);
+}
+const first = items[0]?.id;
+---
+
+<div class="ng" data-negocios>
+  <div class="ng-tabs" data-tabs aria-label="Tipos de negocio">
+    {items.map((item) => (
+      <a
+        href={`/para/${item.id}`}
+        id={`ng-tab-${item.id}`}
+        class="ng-tab press"
+        data-tab={item.id}
+        aria-current={item.id === first ? 'true' : undefined}
+      >
+        <SegmentGlyph segment={item.id} size={18} />
+        {item.label}
+      </a>
+    ))}
+  </div>
+
+  <div class="ng-body">
+    <div class="ng-copy">
+      {items.map((item) => {
+        const page = landings.get(item.id);
+        return (
+          page && (
+            <div
+              id={`ng-${item.id}`}
+              class="ng-pane"
+              data-pane={item.id}
+              hidden={item.id !== first}
+            >
+              <p class="ng-kicker">{page.name}</p>
+              <h3 class="ng-title">{page.hero.title}</h3>
+              <p class="ng-lead">{page.hero.lead}</p>
+              <a class="ng-link" href={`/para/${item.id}`}>
+                Ver XASKA POS para {item.label.toLowerCase()}
+              </a>
+            </div>
+          )
+        );
+      })}
+    </div>
+
+    <div class="ng-stage" aria-hidden="true">
+      <Device kind="phone" class="ng-phone">
+        <div class="scr" data-screen="tiendas">
+          <p class="scr-top">Vender</p>
+          <p class="scr-scan">
+            <span></span>Leyendo código…
+          </p>
+          <p class="scr-row">
+            <span>Arroz 1 kg</span>
+            <b>$4.200</b>
+          </p>
+          <p class="scr-row">
+            <span>Leche 1 L</span>
+            <b>$4.600</b>
+          </p>
+          <p class="scr-row">
+            <span>Panela</span>
+            <b>$2.600</b>
+          </p>
+          <p class="scr-chip">Fiar a Doña Rosa · cupo $150.000</p>
+          <p class="scr-big">
+            <span>Total</span>
+            <b>$11.400</b>
+          </p>
+        </div>
+        <div class="scr" data-screen="restaurantes" hidden>
+          <p class="scr-top">Mesas</p>
+          <div class="scr-grid">
+            <span class="t-free">
+              1<small>Libre</small>
+            </span>
+            <span class="t-busy">
+              2<small>Comiendo</small>
+            </span>
+            <span class="t-bill">
+              3<small>Cuenta</small>
+            </span>
+            <span class="t-busy">
+              4<small>En cocina</small>
+            </span>
+            <span class="t-free">
+              5<small>Libre</small>
+            </span>
+            <span class="t-busy">
+              6<small>Comiendo</small>
+            </span>
+          </div>
+          <p class="scr-chip">Mesa 3 · dividir en 3 cuentas</p>
+          <p class="scr-big">
+            <span>Propina sugerida</span>
+            <b>10 %</b>
+          </p>
+        </div>
+        <div class="scr" data-screen="droguerias" hidden>
+          <p class="scr-top">Lotes</p>
+          <p class="scr-row">
+            <span>Acetaminofén 500 mg</span>
+            <b>Caja</b>
+          </p>
+          <p class="scr-row scr-on">
+            <span>Lote A · vence mar 2027</span>
+            <b>Sale</b>
+          </p>
+          <p class="scr-row">
+            <span>Lote B · vence ago 2027</span>
+            <b>12</b>
+          </p>
+          <p class="scr-chip">Temperatura del local: 22 °C</p>
+          <p class="scr-big">
+            <span>Sale primero</span>
+            <b>Lote A</b>
+          </p>
+        </div>
+        <div class="scr" data-screen="distribuidores" hidden>
+          <p class="scr-top">Ruta de hoy</p>
+          <p class="scr-row scr-on">
+            <span>Tienda El Sol</span>
+            <b>Debe $320.000</b>
+          </p>
+          <p class="scr-row">
+            <span>Minimercado La 15</span>
+            <b>Al día</b>
+          </p>
+          <p class="scr-row">
+            <span>Tienda Doña Luz</span>
+            <b>Debe $85.000</b>
+          </p>
+          <p class="scr-chip">Sin señal: se guarda en el celular</p>
+          <p class="scr-big">
+            <span>Abono recibido</span>
+            <b>$100.000</b>
+          </p>
+        </div>
+        <div class="scr" data-screen="servicios" hidden>
+          <p class="scr-top">Pedidos</p>
+          <p class="scr-col">Cotizado</p>
+          <p class="scr-row">
+            <span>Pendón 2 × 1 m</span>
+            <b>PDF</b>
+          </p>
+          <p class="scr-col">En proceso</p>
+          <p class="scr-row scr-on">
+            <span>Instalación de cámaras</span>
+            <b>Anticipo</b>
+          </p>
+          <p class="scr-col">Listo para entregar</p>
+          <p class="scr-row">
+            <span>Mantenimiento de equipo</span>
+            <b>Avisar</b>
+          </p>
+        </div>
+      </Device>
+      <p class="ng-note">Datos de ejemplo</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ng-tabs {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+  }
+  .ng-tab {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    border: 1px solid var(--c-line);
+    border-radius: 999px;
+    padding: 0 1.1rem;
+    font-weight: 600;
+    color: var(--c-muted);
+    text-decoration: none;
+    transition:
+      color 200ms ease,
+      background-color 200ms ease,
+      border-color 200ms ease;
+  }
+  .ng-tab:hover {
+    color: var(--c-text);
+    border-color: var(--c-line-strong);
+  }
+  .ng-tab[aria-current='true'],
+  .ng-tab[aria-selected='true'] {
+    border-color: transparent;
+    background-color: var(--c-text);
+    color: #0b0e1a;
+  }
+  .ng-tab:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+
+  .ng-body {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: clamp(1.5rem, 5vw, 4rem);
+    margin-top: clamp(1.75rem, 4vw, 3rem);
+  }
+  .ng-kicker {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--c-accent);
+  }
+  .ng-title {
+    margin-top: 0.75rem;
+    max-width: 16ch;
+    font-size: clamp(2.25rem, 5vw, 4.25rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .ng-lead {
+    margin-top: 1.25rem;
+    max-width: 44ch;
+    font-size: 1.125rem;
+    color: var(--c-muted);
+  }
+  .ng-link {
+    display: inline-block;
+    margin-top: 1.5rem;
+    border-bottom: 1px solid var(--c-line-strong);
+    padding-bottom: 2px;
+    font-weight: 600;
+    color: var(--c-text);
+    text-decoration: none;
+  }
+  .ng-link:hover {
+    border-color: var(--c-accent);
+  }
+  .ng-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .ng-stage :global(.ng-phone) {
+    width: min(100%, 17rem);
+    rotate: -3deg;
+  }
+  .ng-note {
+    font-size: 0.8125rem;
+    color: var(--c-muted);
+  }
+
+  /* Pantallas del celular (colores de XASKA POS). */
+  .scr {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3cqw;
+    padding: 14cqw 6cqw 7cqw;
+    font-size: 5.2cqw;
+  }
+  .scr[hidden] {
+    display: none;
+  }
+  .scr-top {
+    font-size: 1.6em;
+    font-weight: 800;
+  }
+  .scr-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2cqw;
+    border: 1px solid #222e34;
+    border-radius: 4cqw;
+    background-color: #121b1f;
+    padding: 3.4cqw 4cqw;
+  }
+  .scr-row span {
+    color: #c9d1d9;
+  }
+  .scr-on {
+    border-color: #818cf8;
+  }
+  .scr-col {
+    margin-top: 1cqw;
+    font-size: 0.85em;
+    font-weight: 700;
+    color: #9ea9b1;
+  }
+  .scr-chip {
+    border-radius: 99px;
+    background-color: #312e81;
+    padding: 2.4cqw 4cqw;
+    font-size: 0.9em;
+    font-weight: 700;
+    color: #c7d2fe;
+  }
+  .scr-big {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: auto;
+    border-radius: 5cqw;
+    background-image: linear-gradient(160deg, #7c83f7, #a5b4fc);
+    padding: 4cqw 5cqw;
+    color: #1e1b4b;
+  }
+  .scr-big b {
+    font-size: 1.6em;
+    letter-spacing: -0.02em;
+  }
+  .scr-scan {
+    display: flex;
+    align-items: center;
+    gap: 3cqw;
+    color: #9ea9b1;
+  }
+  .scr-scan span {
+    width: 14cqw;
+    height: 1.2cqw;
+    border-radius: 99px;
+    background-color: #f43f5e;
+  }
+  .scr-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3cqw;
+  }
+  .scr-grid span {
+    display: flex;
+    flex-direction: column;
+    border: 2px solid #222e34;
+    border-radius: 4cqw;
+    background-color: #121b1f;
+    padding: 3cqw 4cqw;
+    font-size: 1.3em;
+    font-weight: 800;
+  }
+  .scr-grid small {
+    font-size: 0.6em;
+    font-weight: 600;
+  }
+  .t-free {
+    border-color: #34d399 !important;
+  }
+  .t-free small {
+    color: #6ee7b7;
+  }
+  .t-busy {
+    border-color: #818cf8 !important;
+  }
+  .t-busy small {
+    color: #c7d2fe;
+  }
+  .t-bill {
+    border-color: #fbbf24 !important;
+  }
+  .t-bill small {
+    color: #fcd34d;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .scr:not([hidden]),
+    .ng-pane:not([hidden]) {
+      animation: ng-in 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    .scr-scan span {
+      animation: ng-scan 1.4s ease-in-out infinite;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scr:not([hidden]),
+    .ng-pane:not([hidden]) {
+      animation: ng-fade 400ms ease;
+    }
+  }
+  @keyframes ng-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes ng-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes ng-scan {
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  @media (max-width: 820px) {
+    .ng-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ng-stage {
+      order: -1;
+    }
+    .ng-stage :global(.ng-phone) {
+      width: min(62%, 15rem);
+    }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-negocios]')) {
+    const list = root.querySelector<HTMLElement>('[data-tabs]');
+    const tabs = [...root.querySelectorAll<HTMLAnchorElement>('[data-tab]')];
+    const panes = [...root.querySelectorAll<HTMLElement>('[data-pane]')];
+    const screens = [...root.querySelectorAll<HTMLElement>('[data-screen]')];
+    if (!list || tabs.length === 0) continue;
+    list.setAttribute('role', 'tablist');
+
+    const select = (tab: HTMLAnchorElement, focus: boolean) => {
+      const id = tab.dataset.tab;
+      for (const other of tabs) {
+        const on = other === tab;
+        other.setAttribute('aria-selected', String(on));
+        other.tabIndex = on ? 0 : -1;
+      }
+      panes.forEach((pane) => (pane.hidden = pane.dataset.pane !== id));
+      screens.forEach((screen) => (screen.hidden = screen.dataset.screen !== id));
+      if (focus) tab.focus();
+    };
+
+    tabs.forEach((tab, index) => {
+      const pane = panes.find((item) => item.dataset.pane === tab.dataset.tab);
+      tab.removeAttribute('aria-current');
+      tab.setAttribute('role', 'tab');
+      if (pane) {
+        tab.setAttribute('aria-controls', pane.id);
+        pane.setAttribute('role', 'tabpanel');
+        pane.setAttribute('aria-labelledby', tab.id);
+      }
+      tab.addEventListener('click', (event) => {
+        event.preventDefault();
+        select(tab, false);
+      });
+      tab.addEventListener('keydown', (event) => {
+        const last = tabs.length - 1;
+        const next =
+          event.key === 'ArrowRight'
+            ? index === last
+              ? 0
+              : index + 1
+            : event.key === 'ArrowLeft'
+              ? index === 0
+                ? last
+                : index - 1
+              : event.key === 'Home'
+                ? 0
+                : event.key === 'End'
+                  ? last
+                  : -1;
+        const target = tabs[next];
+        if (!target) return;
+        event.preventDefault();
+        select(target, true);
+      });
+    });
+    const start = tabs[0];
+    if (start) select(start, false);
+  }
+</script>

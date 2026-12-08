@@ -3,6 +3,7 @@
  * Ilustración interactiva de un negocio de servicios: el tablero de pedidos de XASKA POS
  * (cotizado → en proceso → listo → entregado). Cada toque mueve el trabajo a la siguiente
  * columna y actualiza el saldo. Trabajos, clientes y valores de ejemplo.
+ * Colores del modo oscuro de XASKA POS (lenguaje premium, P4): va dentro de un marco de computador.
  */
 import { formatPesos } from '@/lib/money';
 
@@ -120,9 +121,8 @@ function dueText(job: (typeof jobs)[number], stage: number) {
 <style>
   .sv {
     position: relative;
-    border-radius: 2.5rem;
-    background-color: var(--seg-soft);
     padding: 1.25rem;
+    color: #f3f4f6;
   }
   .sv-tools {
     position: absolute;
@@ -136,14 +136,14 @@ function dueText(job: (typeof jobs)[number], stage: number) {
     width: 2.5rem;
     height: 2.5rem;
     fill: none;
-    stroke: var(--seg);
+    stroke: #fcd34d;
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
   .sv-title {
     margin-bottom: 1.125rem;
-    color: var(--seg-strong);
+    color: #f3f4f6;
     font-size: 1.125rem;
     font-weight: 800;
   }
@@ -157,17 +157,15 @@ function dueText(job: (typeof jobs)[number], stage: number) {
     flex-direction: column;
     gap: 0.625rem;
     min-height: 8rem;
-    border-radius: 1.4rem;
-    background-color: rgb(255 255 255 / 0.55);
+    border: 1px solid #222e34;
+    border-radius: 1.25rem;
+    background-color: #0f171b;
     padding: 0.75rem;
-  }
-  :global(:root[data-theme='dark']) .sv-col {
-    background-color: rgb(0 0 0 / 0.25);
   }
   .sv-col-head {
     display: flex;
     justify-content: space-between;
-    color: var(--seg-strong);
+    color: #9ea9b1;
     font-size: 0.875rem;
     font-weight: 800;
   }
@@ -181,23 +179,25 @@ function dueText(job: (typeof jobs)[number], stage: number) {
     display: flex;
     flex-direction: column;
     gap: 0.375rem;
+    border: 1px solid #222e34;
     border-radius: 1rem;
-    background-color: #ffffff;
+    background-color: #121b1f;
     padding: 0.75rem;
-    color: #1c1206;
+    color: #f3f4f6;
     text-align: left;
     cursor: pointer;
-    box-shadow: 0 10px 20px -16px #78350f;
+    box-shadow: inset 3px 0 0 #fcd34d;
   }
   .sv-card[data-stage='3'] {
-    background-color: #ecfdf5;
+    background-color: #0f2f26;
+    box-shadow: inset 3px 0 0 #6ee7b7;
   }
   .sv-card-name {
     font-size: 0.9375rem;
     font-weight: 700;
   }
   .sv-card-who {
-    color: #4a3820;
+    color: #9ea9b1;
     font-size: 0.8125rem;
   }
   .sv-card-foot {
@@ -208,14 +208,14 @@ function dueText(job: (typeof jobs)[number], stage: number) {
     font-weight: 700;
   }
   .sv-due {
-    color: #78350f;
+    color: #fcd34d;
   }
   .sv-card[data-late]:not([data-stage='3']) .sv-due {
-    color: #9f1239;
+    color: #fda4af;
   }
   .sv-foot {
     margin-top: 0.875rem;
-    color: var(--seg-strong);
+    color: #9ea9b1;
     font-size: 0.8125rem;
   }
   @media (min-width: 768px) {

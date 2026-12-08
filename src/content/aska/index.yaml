@@ -36,26 +36,104 @@ features:
       kicker: Pregúntale a tu negocio
       title: Pregúntale como le preguntarías a tu socio
       text: Ventas por hora, por día de la semana, por vendedor o por medio de pago. Lo que más se vende, lo que menos margen deja y lo que no rota. Fiados, cuentas por pagar y cuánto efectivo debería haber en la caja. Y si no sabes cómo hacer algo en XASKA, te lo explica con el manual.
+      screen:
+        tag: Aska
+        heading: ¿Qué se vende más los sábados?
+        rows:
+          - label: Huevos x 12
+            value: 1.º
+          - label: Gaseosa 1,5 L
+            value: 2.º
+          - label: Pan tajado
+            value: 3.º
+        big:
+          label: Consultó
+          value: Tus ventas
     - icon: camera
       kicker: La factura del proveedor
       title: Recibe la mercancía con una foto
       text: Aska lee productos, cantidades, costos y hasta las tallas. Lo que no tengas en el catálogo lo creas de una vez.
+      screen:
+        tag: Recibir mercancía
+        heading: Factura leída con una foto
+        rows:
+          - label: Arroz 1 kg × 24
+            value: $3.150
+          - label: Aceite 1 L × 12
+            value: $8.900
+          - label: Panela × 30
+            value: Nuevo
+        big:
+          label: Tú confirmas
+          value: Guardar
     - icon: book
       kicker: El cuaderno
       title: Tómale foto al cuaderno y listo
       text: ¿Tu inventario está en una libreta o un bloc? Aska lo pasa a XASKA con cantidades, precios y costos.
+      screen:
+        tag: Inventario
+        heading: Del cuaderno a XASKA
+        rows:
+          - label: Cuaderno 100 hojas
+            value: 18 und
+          - label: Lapicero negro
+            value: 40 und
+          - label: Borrador
+            value: 25 und
+        big:
+          label: Pasados
+          value: 3 de 3
     - icon: cart
       kicker: Qué comprar
       title: El pedido al proveedor, ya hecho
       text: XASKA calcula qué pedir según lo que vendes, Aska lo revisa y te lo deja listo para mandar por WhatsApp o en PDF.
+      screen:
+        tag: Pedido
+        heading: Proveedor de granos
+        rows:
+          - label: Arroz 1 kg
+            value: 2 bultos
+          - label: Aceite 1 L
+            value: 1 caja
+          - label: Panela
+            value: 20 und
+        big:
+          label: Listo para
+          value: WhatsApp
     - icon: mail
       kicker: Resumen del día
       title: Cómo te fue, en tu correo
       text: A la hora que elijas, Aska te cuenta ventas, caja, inventario y plata por cobrar. Primero lo que pide atención.
+      screen:
+        tag: Correo · 8:00 p. m.
+        heading: Así te fue hoy
+        rows:
+          - label: Pide atención
+            value: 2 fiados vencidos
+          - label: Caja
+            value: Cuadrada
+          - label: Por pedir
+            value: 3 productos
+        big:
+          label: Lo que más salió
+          value: Huevos
     - icon: box
       kicker: La lista de precios
       title: Carga el catálogo sin digitar
       text: Sube la lista del proveedor en Excel, PDF o foto. Aska crea los productos nuevos y actualiza los costos sin dañar tu margen.
+      screen:
+        tag: Catálogo
+        heading: Lista del proveedor en PDF
+        rows:
+          - label: Productos nuevos
+            value: '12'
+          - label: Costos al día
+            value: '38'
+          - label: Tu margen
+            value: Se respeta
+        big:
+          label: Tú revisas
+          value: Confirmar
 
 trust:
   title: IA en la que puedes confiar

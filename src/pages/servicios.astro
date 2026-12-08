@@ -1,13 +1,16 @@
 ---
-import { getCollection, getEntry, render } from 'astro:content';
+/**
+ * Servicios (P6 del plan v2, lenguaje premium, 2026-12-07). Cada servicio es una pieza grande con
+ * su pantalla de ejemplo dentro de un aparato, que se enciende al llegar (como en Trabajos), y
+ * lleva a su página propia. Textos en src/content/services/ y src/content/services-page/.
+ */
+import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Section from '@/components/Section.astro';
-import PageHeader from '@/components/PageHeader.astro';
-import Card from '@/components/Card.astro';
 import Icon from '@/components/Icon.astro';
-import Steps from '@/components/Steps.astro';
-import RomboList from '@/components/RomboList.astro';
 import WhatsAppButton from '@/components/WhatsAppButton.astro';
+import Aura from '@/components/premium/Aura.astro';
+import Device from '@/components/premium/Device.astro';
+import ServiceScreen from '@/components/services/ServiceScreen.astro';
 import { serviceIcon } from '@/lib/service-icons';
 import { contact, whatsappMessages } from '@/config/site';
 
@@ -15,11 +18,15 @@ const pageEntry = await getEntry('servicesPage', 'index');
 if (!pageEntry) throw new Error('Falta src/content/services-page/index.yaml');
 const page = pageEntry.data;
 
-const services = await Promise.all(
-  (await getCollection('services'))
-    .sort((a, b) => a.data.order - b.data.order)
-    .map(async (entry) => ({ entry, Content: (await render(entry)).Content })),
-);
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+// Qué aparato muestra cada servicio.
+const deviceFor: Record<string, 'laptop' | 'tablet' | 'phone'> = {
+  'desarrollo-a-medida': 'laptop',
+  automatizacion: 'laptop',
+  'paginas-web': 'phone',
+  consultoria: 'tablet',
+  'equipos-y-computadores': 'tablet',
+};
 ---
 
 <BaseLayout
@@ -27,101 +34,376 @@ const services = await Promise.all(
   description={page.seo.description}
   whatsappMessage={whatsappMessages.services}
 >
-  <PageHeader title={page.title} lead={page.lead} badge="A la medida">
-    <WhatsAppButton
-      message={whatsappMessages.services}
-      label="Cuéntanos tu proyecto"
-      variant="solid"
-    />
-
-    {/* Atajos a cada servicio, como las tarjetas del inicio del POS. */}
-    <nav slot="visual" aria-label="Servicios" class="flex-1">
-      <ul class="grid h-full gap-4 sm:grid-cols-2">
-        {services.map(({ entry }, index) => (
-          <li class:list={['flex', `seg-${entry.id}`, index === 0 && 'sm:col-span-2']}>
-            <a
-              href={`/servicios/${entry.id}`}
-              class="bento bento-link flex w-full min-w-0 flex-col justify-between gap-6 rounded-block p-5"
-            >
-              <span class="flex items-start justify-between gap-4">
-                <span class="seg-tile">
-                  <Icon name={serviceIcon(entry.id)} />
-                </span>
-                <Icon name="arrow" class="shrink-0 text-muted" />
-              </span>
-              <span class="font-bold">{entry.data.title}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  </PageHeader>
-
-  {services.map(({ entry, Content }, index) => (
-    <Section id={entry.id} labelledby={`${entry.id}-titulo`} class={`scroll-mt-20 seg-${entry.id}`}>
-      <div class="grid gap-4 lg:grid-cols-12">
-        <Card size="panel" class="lg:col-span-7">
-          <span class="seg-tile">
-            <Icon name={serviceIcon(entry.id)} />
-          </span>
-          <h2 id={`${entry.id}-titulo`} class="mt-8 text-3xl sm:text-4xl">
-            {entry.data.title}
-          </h2>
-          <p class="mt-4 text-xl font-semibold">{entry.data.summary}</p>
-          <div class="prose-xaska mt-4 max-w-(--container-prose) text-lg text-muted">
-            <Content />
-          </div>
-          <div class="mt-8 rounded-block bg-inset p-5">
-            <h3 class="text-sm font-bold text-muted">Para quién</h3>
-            <p class="mt-2">{entry.data.forWho}</p>
-          </div>
-          <a
-            href={`/servicios/${entry.id}`}
-            class="press-solid seg-solid mt-6 inline-flex min-h-12 items-center gap-2 rounded-control px-6 font-semibold"
-          >
-            Ver {entry.data.title.toLowerCase()}
-            <Icon name="arrow" size={18} />
-          </a>
-        </Card>
-        <div class:list={['grid gap-4 lg:col-span-5', index % 2 === 1 && 'lg:order-first']}>
-          <Card>
-            <h3 class="text-sm font-bold text-muted">Por ejemplo</h3>
-            <RomboList items={entry.data.examples} class="mt-4" />
-          </Card>
-          <Card tone="deep">
-            <h3 class="text-sm font-bold text-muted">Qué recibes</h3>
-            <RomboList items={entry.data.deliverables} class="mt-4" />
-          </Card>
-        </div>
-      </div>
-    </Section>
-  ))}
-
-  <Section id="como-trabajamos" labelledby="como-trabajamos-titulo" class="scroll-mt-20">
-    <h2 id="como-trabajamos-titulo" class="text-3xl sm:text-4xl">
-      {page.process.title}
-    </h2>
-    <div class="mt-8">
-      <Steps steps={page.process.steps} />
-    </div>
-    <Card
-      tone="feature"
-      size="panel"
-      class="mt-4 flex flex-wrap items-center justify-between gap-6"
-    >
-      <p class="text-2xl font-extrabold tracking-tight sm:text-3xl">
-        ¿Tienes un proyecto en mente?
+  <section class="pband hero" aria-labelledby="servicios-titulo">
+    <Aura />
+    <div class="grain" aria-hidden="true"></div>
+    <div class="pinner head">
+      <p class="kicker">
+        <span aria-hidden="true"></span>
+        {page.title}
       </p>
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
+      <h1 id="servicios-titulo" class="title" data-words>
+        Lo que no viene en una caja, <span class="soft">lo construimos contigo.</span>
+      </h1>
+      <p class="plead">Cada proyecto empieza por entender cómo trabaja tu negocio.</p>
+      <div class="ctas">
         <WhatsAppButton
           message={whatsappMessages.services}
           label="Cuéntanos tu proyecto"
           variant="solid"
         />
-        <a class="link font-semibold" href={`mailto:${contact.email}`}>
+      </div>
+      <nav aria-label="Servicios" class="jump">
+        <ul>
+          {services.map((entry) => (
+            <li class={`seg-${entry.id}`}>
+              <a href={`/servicios/${entry.id}`}>
+                <Icon name={serviceIcon(entry.id)} size={18} />
+                {entry.data.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  <div data-svcs>
+    {services.map((entry, index) => (
+      <section
+        id={entry.id}
+        class:list={['svc', `seg-${entry.id}`, index % 2 === 1 && 'svc-flip']}
+        aria-labelledby={`${entry.id}-titulo`}
+      >
+        <div class="pinner svc-grid">
+          <div class="svc-visual" aria-hidden="true">
+            <i class="svc-glow" />
+            <Device kind={deviceFor[entry.id] ?? 'tablet'} class="svc-device">
+              <ServiceScreen service={entry.id} />
+            </Device>
+            <p class="svc-note">Ejemplo</p>
+          </div>
+          <div class="svc-copy">
+            <p class="svc-kicker">
+              <span class="svc-num">{String(index + 1).padStart(2, '0')}</span>
+              <Icon name={serviceIcon(entry.id)} size={18} />
+            </p>
+            <h2 id={`${entry.id}-titulo`} class="svc-title">
+              {entry.data.title}
+            </h2>
+            <p class="svc-summary">{entry.data.summary}</p>
+            <ul class="svc-examples">
+              {entry.data.examples.slice(0, 3).map((example) => (
+                <li>{example}</li>
+              ))}
+            </ul>
+            <a class="plink svc-cta" href={`/servicios/${entry.id}`}>
+              Ver {entry.data.title.toLowerCase()}
+              <Icon name="arrow" size={18} />
+            </a>
+          </div>
+        </div>
+      </section>
+    ))}
+  </div>
+
+  <section id="como-trabajamos" class="pband" aria-labelledby="como-trabajamos-titulo">
+    <div class="pinner">
+      <h2 id="como-trabajamos-titulo" class="ptitle">
+        {page.process.title}.
+      </h2>
+      <ol class="steps">
+        {page.process.steps.map((step, index) => (
+          <li class="step reveal">
+            <span class="num" aria-hidden="true">
+              {index + 1}
+            </span>
+            <h3>{step.title}</h3>
+            <p class="text-muted">{step.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="pband center" aria-labelledby="cierre-servicios">
+    <Aura variant="soft" />
+    <div class="pinner">
+      <h2 id="cierre-servicios" class="ptitle narrow">
+        ¿Tienes un proyecto en mente?
+      </h2>
+      <p class="plead">Cuéntanos qué quieres resolver. Te respondemos al instante.</p>
+      <div class="ctas">
+        <WhatsAppButton
+          message={whatsappMessages.services}
+          label="Cuéntanos tu proyecto"
+          variant="solid"
+        />
+        <a class="plink" href={`mailto:${contact.email}`}>
           {contact.email}
         </a>
       </div>
-    </Card>
-  </Section>
+    </div>
+  </section>
 </BaseLayout>
+
+<script>
+  // Cada pantalla se enciende una vez al llegar a su servicio. Sin JavaScript se ve completa.
+  for (const root of document.querySelectorAll<HTMLElement>('[data-svcs]')) {
+    root.classList.add('is-live');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('is-in');
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.3 },
+    );
+    root.querySelectorAll('.svc').forEach((item) => observer.observe(item));
+  }
+</script>
+
+<style>
+  .head {
+    padding-top: clamp(1.75rem, 4.5vw, 4rem);
+    text-align: center;
+  }
+  .title {
+    max-width: 17ch;
+    margin: 1.25rem auto 0;
+    font-size: clamp(2.6rem, 6.4vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .title .soft {
+    color: var(--c-muted);
+  }
+  .jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.625rem;
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  }
+  .jump a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--c-line-strong);
+    border-radius: 999px;
+    background-color: rgb(15 19 34 / 0.6);
+    padding: 0 1.125rem;
+    font-weight: 600;
+    color: var(--c-text);
+    text-decoration: none;
+    transition: border-color 200ms ease;
+  }
+  .jump a :global(svg) {
+    color: var(--seg);
+  }
+  .jump a:hover {
+    border-color: var(--seg);
+  }
+  .jump a:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+
+  /* Cada servicio: su pantalla en un aparato y el texto al lado. */
+  .svc {
+    position: relative;
+    overflow: clip;
+    scroll-margin-top: 4.5rem;
+    border-top: 1px solid var(--c-line);
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+  .svc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+  .svc-flip .svc-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .svc-flip .svc-visual {
+    order: 2;
+  }
+  .svc-visual {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .svc-visual :global(.svc-device) {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+  }
+  .svc-visual :global(.device-tablet) {
+    width: min(100%, 34rem);
+  }
+  .svc-visual :global(.device-phone) {
+    width: min(15.5rem, 62%);
+  }
+  .svc-glow {
+    position: absolute;
+    inset: 5% 0;
+    z-index: 0;
+    border-radius: 50%;
+    background-image: radial-gradient(closest-side, var(--seg), transparent);
+    opacity: 0.22;
+  }
+  .svc-note {
+    position: relative;
+    z-index: 1;
+    margin-top: 1rem;
+    font-size: 0.8125rem;
+    color: var(--c-muted);
+  }
+  .svc-kicker {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 700;
+    color: var(--seg-strong);
+  }
+  .svc-num {
+    font-variant-numeric: tabular-nums;
+  }
+  .svc-title {
+    margin-top: 0.75rem;
+    font-size: clamp(2.25rem, 4vw, 3.5rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .svc-summary {
+    margin-top: 1.25rem;
+    font-size: clamp(1.125rem, 1.8vw, 1.375rem);
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .svc-examples {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--c-line);
+  }
+  .svc-examples li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--c-line);
+    padding-block: 0.75rem;
+    color: var(--c-muted);
+  }
+  .svc-examples li::before {
+    content: '';
+    flex: none;
+    width: 6px;
+    height: 6px;
+    translate: 0 -2px;
+    rotate: 45deg;
+    border-radius: 2px;
+    background-color: var(--seg);
+  }
+  .svc-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 1.75rem;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1.5rem 2rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .step h3 {
+    margin-top: 1rem;
+    font-size: 1.375rem;
+  }
+  .step p {
+    margin-top: 0.5rem;
+  }
+  .num {
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--c-accent);
+  }
+
+  /* Encendido de cada pantalla al llegar a su servicio (solo con JavaScript). */
+  .is-live .svc:not(.is-in) :global(:is(.a1, .a2, .a3, .a4, .a5)) {
+    opacity: 0;
+  }
+  .is-live .svc :global(:is(.a1, .a2, .a3, .a4, .a5)) {
+    transition: opacity 600ms ease;
+  }
+  .is-live .svc :global(.a2) {
+    transition-delay: 350ms;
+  }
+  .is-live .svc :global(.a3) {
+    transition-delay: 700ms;
+  }
+  .is-live .svc :global(.a4) {
+    transition-delay: 1050ms;
+  }
+  .is-live .svc :global(.a5) {
+    transition-delay: 1400ms;
+  }
+  /* La línea del flujo automático se llena de izquierda a derecha. */
+  .is-live .svc:not(.is-in) :global(.auto-line) {
+    transform: scaleX(0);
+  }
+  .is-live .svc :global(.auto-line) {
+    transition: transform 1.6s ease 200ms;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .is-live .svc:not(.is-in) :global(:is(.a1, .a2, .a3, .a4, .a5)) {
+      transform: translateY(1.5cqw);
+    }
+    .is-live .svc :global(:is(.a1, .a2, .a3, .a4, .a5)) {
+      transition-property: opacity, transform;
+      transition-duration: 600ms, 800ms;
+      transition-timing-function: ease, cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+    @supports (animation-timeline: view()) {
+      .svc-visual :global(.svc-device) {
+        animation-name: rise;
+        animation-duration: 1ms;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 35%;
+      }
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(48px) scale(0.95);
+      opacity: 0.35;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .svc-grid,
+    .svc-flip .svc-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .svc-flip .svc-visual {
+      order: 0;
+    }
+    .svc-visual :global(.device-phone) {
+      width: min(13rem, 60%);
+    }
+  }
+</style>

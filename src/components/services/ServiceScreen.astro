@@ -1,0 +1,459 @@
+---
+/**
+ * Pantalla de ejemplo de cada servicio para la página Servicios (P6 del plan v2, 2026-12-07).
+ * Va dentro de un Device; todo se dimensiona en cqw. Decorativa (el texto del servicio va al
+ * lado) y con datos de demostración. Las partes con clase a1…a5 se encienden en orden cuando la
+ * página agrega .is-in a la sección (ver servicios.astro).
+ */
+interface Props {
+  service: string;
+}
+const { service } = Astro.props;
+const kit = [
+  'Computador',
+  'Lector de código',
+  'Impresora térmica',
+  'Cajón monedero',
+  'UPS',
+  'Instalación',
+];
+const flow = [
+  'Descargar las ventas',
+  'Pegarlas en Excel',
+  'Armar el reporte',
+  'Enviarlo por correo',
+];
+---
+
+{service === 'desarrollo-a-medida' && (
+  <div class="sc sc-dev">
+    <p class="dev-top">
+      <b>Plano de tu programa</b>
+      <span>3 piezas</span>
+    </p>
+    <p class="dev-chips a1">
+      <i class="on">Pedidos</i>
+      <i class="on">Inventario</i>
+      <i>Producción</i>
+      <i class="on">Portal para clientes</i>
+      <i>Agenda</i>
+    </p>
+    <div class="dev-cards">
+      <p class="a2">
+        <b>Pedidos</b>
+        <span>Del pedido a la entrega, con su estado.</span>
+      </p>
+      <p class="a3">
+        <b>Inventario</b>
+        <span>Lo que entra, sale y queda.</span>
+      </p>
+      <p class="a4">
+        <b>Portal para clientes</b>
+        <span>Consultan o hacen pedidos.</span>
+      </p>
+    </div>
+    <p class="dev-msg a5">
+      <small>Tu mensaje de WhatsApp</small>
+      Hola, quiero un programa a la medida con pedidos, inventario y portal para clientes.
+    </p>
+  </div>
+)}
+
+{service === 'automatizacion' && (
+  <div class="sc sc-auto">
+    <p class="auto-top">
+      <span class="auto-tabs">
+        <i class="on">Reporte semanal</i>
+        <i>Datos entre sistemas</i>
+        <i>Avisos</i>
+      </span>
+      <span class="auto-switch">
+        <i>A mano</i>
+        <i class="on">Automático</i>
+      </span>
+    </p>
+    <div class="auto-flow">
+      <span class="auto-line" />
+      {flow.map((step, index) => (
+        <p class:list={['auto-step', `a${index + 2}`]}>
+          <small>Automático</small>
+          <b>{step}</b>
+          <span class="auto-check">✓</span>
+        </p>
+      ))}
+    </div>
+    <p class="auto-note">El flujo arranca solo cada lunes. Nadie copia ni pega.</p>
+  </div>
+)}
+
+{service === 'paginas-web' && (
+  <div class="sc sc-web">
+    <p class="web-nav">
+      <b>Panadería Doña Rosa</b>
+      <i />
+    </p>
+    <div class="web-hero a1">
+      <span class="web-title">Pan caliente, cerca de ti.</span>
+      <span class="web-btn a2">Pedir por WhatsApp</span>
+    </div>
+    <p class="web-label a3">Lo más pedido</p>
+    <div class="web-grid">
+      <i class="a3" />
+      <i class="a4" />
+      <i class="a4" />
+      <i class="a5" />
+    </div>
+    <p class="web-domain a5">panaderiadonarosa.co</p>
+  </div>
+)}
+
+{service === 'consultoria' && (
+  <div class="sc sc-cons">
+    <p class="cons-step">Pregunta 1 de 4</p>
+    <p class="cons-q">¿Qué es lo que más tiempo te quita?</p>
+    <div class="cons-options">
+      <span>Vender, cobrar y cuadrar la caja</span>
+      <span class="cons-pick a1">Copiar datos y armar reportes</span>
+      <span>Un proceso propio que ningún programa resuelve</span>
+      <span>No sé por dónde empezar</span>
+    </div>
+    <p class="cons-result a3">
+      <small>Por dónde empezar</small>
+      <b>Automatizar lo repetitivo</b>
+    </p>
+  </div>
+)}
+
+{service === 'equipos-y-computadores' && (
+  <div class="sc sc-kit">
+    <p class="kit-tag">Punto de venta completo</p>
+    <div class="kit-grid">
+      {kit.map((item, index) => (
+        <p class:list={['kit-item', `a${Math.min(index + 1, 5)}`]}>
+          <span>{item}</span>
+          <b>✓</b>
+        </p>
+      ))}
+    </div>
+    <p class="kit-foot a5">Instalado y listo para trabajar</p>
+  </div>
+)}
+
+<style>
+  .sc {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    color: #f3f4f6;
+  }
+  .sc i {
+    font-style: normal;
+  }
+
+  /* Desarrollo a medida */
+  .sc-dev {
+    gap: 2.2cqw;
+    padding: 3.5cqw 4cqw;
+    font-size: 1.8cqw;
+  }
+  .dev-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 2.2cqw;
+  }
+  .dev-top span {
+    color: #9ea9b1;
+  }
+  .dev-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2cqw;
+  }
+  .dev-chips i {
+    border: 1px solid #222e34;
+    border-radius: 99px;
+    padding: 0.7cqw 1.8cqw;
+    color: #c9d1d6;
+  }
+  .dev-chips i.on {
+    border-color: #c4b5fd;
+    background-color: #2e1065;
+    color: #ede9fe;
+  }
+  .dev-cards {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2cqw;
+  }
+  .dev-cards p {
+    display: flex;
+    flex-direction: column;
+    gap: 1cqw;
+    border: 1px solid #222e34;
+    border-radius: 1.8cqw;
+    background-color: #121b1f;
+    padding: 2.2cqw;
+    box-shadow: inset 0 0.5cqw 0 #a78bfa;
+  }
+  .dev-cards b {
+    font-size: 2.3cqw;
+  }
+  .dev-cards span {
+    color: #9ea9b1;
+  }
+  .dev-msg {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6cqw;
+    align-self: flex-start;
+    max-width: 70%;
+    border-radius: 1.8cqw 1.8cqw 1.8cqw 0.5cqw;
+    background-color: #005c4b;
+    padding: 1.6cqw 2.2cqw;
+  }
+  .dev-msg small {
+    font-size: 1.5cqw;
+    color: #a7f3d0;
+  }
+
+  /* Automatización */
+  .sc-auto {
+    gap: 3cqw;
+    padding: 4cqw;
+    font-size: 1.8cqw;
+  }
+  .auto-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1.5cqw;
+  }
+  .auto-tabs,
+  .auto-switch {
+    display: flex;
+    gap: 1cqw;
+  }
+  .auto-tabs i,
+  .auto-switch i {
+    border-radius: 99px;
+    padding: 0.8cqw 1.8cqw;
+    color: #9ea9b1;
+  }
+  .auto-tabs i.on {
+    background-color: #1a262b;
+    color: #f3f4f6;
+  }
+  .auto-switch {
+    border: 1px solid #222e34;
+    border-radius: 99px;
+    padding: 0.5cqw;
+  }
+  .auto-switch i.on {
+    background-color: #2dd4bf;
+    color: #042f2e;
+    font-weight: 700;
+  }
+  .auto-flow {
+    position: relative;
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    gap: 2cqw;
+  }
+  .auto-line {
+    position: absolute;
+    top: 50%;
+    right: 4%;
+    left: 4%;
+    height: 0.5cqw;
+    border-radius: 99px;
+    background-image: linear-gradient(90deg, #2dd4bf, #a5b4fc);
+    transform-origin: left center;
+  }
+  .auto-step {
+    position: relative;
+    display: flex;
+    min-height: 16cqw;
+    flex-direction: column;
+    gap: 1cqw;
+    border: 1px solid #222e34;
+    border-radius: 1.8cqw;
+    background-color: #121b1f;
+    padding: 2cqw;
+  }
+  .auto-step small {
+    align-self: flex-start;
+    border-radius: 99px;
+    background-color: #0b3532;
+    padding: 0.3cqw 1.2cqw;
+    font-size: 1.4cqw;
+    color: #99f6e4;
+  }
+  .auto-step b {
+    font-size: 2.1cqw;
+    line-height: 1.2;
+  }
+  .auto-check {
+    margin-top: auto;
+    font-weight: 700;
+    color: #2dd4bf;
+  }
+  .auto-note {
+    color: #9ea9b1;
+  }
+
+  /* Páginas web (celular) */
+  .sc-web {
+    gap: 4cqw;
+    background-color: #fffaf3;
+    padding: 9cqw 6cqw 6cqw;
+    color: #2a1a0e;
+    font-size: 4cqw;
+  }
+  .web-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .web-nav i {
+    width: 7cqw;
+    height: 1.2cqw;
+    border-radius: 99px;
+    background-color: #2a1a0e;
+    box-shadow: 0 2.2cqw 0 #2a1a0e;
+    translate: 0 -1.1cqw;
+  }
+  .web-hero {
+    display: flex;
+    min-height: 52cqw;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 4cqw;
+    border-radius: 5cqw;
+    background-image: linear-gradient(160deg, #f59e0b, #b45309);
+    padding: 6cqw;
+    color: #ffffff;
+  }
+  .web-title {
+    font-size: 8cqw;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+  .web-btn {
+    align-self: flex-start;
+    border-radius: 99px;
+    background-color: #ffffff;
+    padding: 2.4cqw 4.5cqw;
+    font-weight: 700;
+    color: #166534;
+  }
+  .web-label {
+    font-weight: 700;
+  }
+  .web-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3cqw;
+  }
+  .web-grid i {
+    height: 24cqw;
+    border-radius: 4cqw;
+    background-color: #f3e3cc;
+  }
+  .web-domain {
+    margin-top: auto;
+    text-align: center;
+    font-size: 3.4cqw;
+    color: #8a6a4a;
+  }
+
+  /* Consultoría */
+  .sc-cons {
+    gap: 2.4cqw;
+    padding: 5cqw;
+    font-size: 2.3cqw;
+  }
+  .cons-step {
+    font-weight: 700;
+    color: #93c5fd;
+  }
+  .cons-q {
+    font-size: 4.2cqw;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .cons-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.8cqw;
+  }
+  .cons-options span {
+    border: 1px solid #222e34;
+    border-radius: 1.8cqw;
+    background-color: #121b1f;
+    padding: 2cqw;
+  }
+  .cons-options .cons-pick {
+    border-color: #93c5fd;
+    background-color: #0b1736;
+  }
+  .cons-result {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6cqw;
+    margin-top: auto;
+    border-radius: 2cqw;
+    background-image: linear-gradient(160deg, #7c83f7, #a5b4fc);
+    padding: 2.4cqw 3cqw;
+    color: #1e1b4b;
+  }
+  .cons-result b {
+    font-size: 3.6cqw;
+    letter-spacing: -0.02em;
+  }
+
+  /* Equipos */
+  .sc-kit {
+    gap: 2.4cqw;
+    padding: 5cqw;
+    font-size: 2.4cqw;
+  }
+  .kit-tag {
+    align-self: flex-start;
+    border-radius: 99px;
+    background-color: #d9f99d;
+    padding: 0.6cqw 2cqw;
+    font-weight: 700;
+    color: #1a2e05;
+  }
+  .kit-grid {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2cqw;
+  }
+  .kit-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid #222e34;
+    border-radius: 1.8cqw;
+    background-color: #121b1f;
+    padding: 2.4cqw;
+  }
+  .kit-item b {
+    align-self: flex-end;
+    color: #a3e635;
+  }
+  .kit-foot {
+    border-radius: 1.8cqw;
+    background-color: #1a262b;
+    padding: 2cqw 2.6cqw;
+    color: #d9f99d;
+  }
+</style>

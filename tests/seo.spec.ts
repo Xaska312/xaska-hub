@@ -4,6 +4,8 @@ import { publishedPages, unlistedPages } from './pages';
 
 const SITE = 'https://xaska.co';
 const OG_IMAGE = `${SITE}/og/xaska-og.png`;
+// Páginas con imagen para redes propia.
+const OG_BY_PAGE: Record<string, string> = { '/aska': `${SITE}/og/aska-og.png` };
 
 test.beforeEach(async ({ page }) => {
   await stubTurnstile(page);
@@ -32,12 +34,13 @@ test.describe('metadatos por página', () => {
         await meta(page, 'meta[name="description"]'),
       );
       expect(await meta(page, 'meta[property="og:url"]')).toBe(canonical);
-      expect(await meta(page, 'meta[property="og:image"]')).toBe(OG_IMAGE);
+      const ogImage = OG_BY_PAGE[path] ?? OG_IMAGE;
+      expect(await meta(page, 'meta[property="og:image"]')).toBe(ogImage);
       expect(await meta(page, 'meta[property="og:image:width"]')).toBe('1200');
       expect(await meta(page, 'meta[property="og:image:height"]')).toBe('630');
       expect(await meta(page, 'meta[property="og:locale"]')).toBe('es_CO');
       expect(await meta(page, 'meta[name="twitter:card"]')).toBe('summary_large_image');
-      expect(await meta(page, 'meta[name="twitter:image"]')).toBe(OG_IMAGE);
+      expect(await meta(page, 'meta[name="twitter:image"]')).toBe(ogImage);
 
       const data = await jsonLd(page);
       const org = data.find((d) => d['@type'] === 'Organization');
@@ -75,10 +78,12 @@ test.describe('metadatos por página', () => {
     expect(JSON.stringify(app).toLowerCase()).not.toContain('facturación');
   });
 
-  test('la imagen Open Graph existe y es PNG', async ({ request }) => {
-    const res = await request.get('/og/xaska-og.png');
-    expect(res.status()).toBe(200);
-    expect(res.headers()['content-type']).toContain('image/png');
+  test('las imágenes Open Graph existen y son PNG', async ({ request }) => {
+    for (const file of ['/og/xaska-og.png', '/og/aska-og.png']) {
+      const res = await request.get(file);
+      expect(res.status()).toBe(200);
+      expect(res.headers()['content-type']).toContain('image/png');
+    }
   });
 });
 

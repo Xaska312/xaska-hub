@@ -25,7 +25,7 @@ moments:
       text: Con la factura del proveedor, lote por lote, y la ficha del medicamento desde el catálogo del INVIMA.
 pricing:
   plan: Negocio
-  note: El módulo de droguería viene desde el plan Negocio. La factura electrónica y el control especial llegan después.
+  note: El módulo de droguería viene desde el plan Negocio.
 faq:
   - question: ¿Tengo que crear cada medicamento a mano?
     answer: No. La ficha del medicamento se trae del catálogo del INVIMA, con el registro, el CUM y el principio activo.
@@ -34,4 +34,4 @@ faq:
   - question: ¿Sirve para la visita de la secretaría de salud?
     answer: Ayuda a tenerla lista. Registras temperatura y humedad dos veces al día, los eventos adversos, y sacas el informe con todo.
   - question: ¿Hace factura electrónica?
-    answer: Todavía no. Mientras tanto, el tiquete es un comprobante interno. La factura electrónica y el control especial llegan después.
+    answer: Todavía no. Por ahora, el tiquete es un comprobante interno.
