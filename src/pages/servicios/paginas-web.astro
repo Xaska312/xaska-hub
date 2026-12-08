@@ -1,18 +1,17 @@
 ---
 /**
- * Páginas web (sesión 3 del plan, boceto N "Escribe tu nombre", 2026-12-07).
- * Página propia (ya no sale de [servicio].astro): el visitante escribe el nombre de su negocio
- * y la página entera se vuelve suya, hasta el mensaje de WhatsApp para cotizar.
- * Textos base en src/content/services/paginas-web.md.
+ * Páginas web (P3 del plan v2, lenguaje premium, 2026-12-07; la idea "Escribe tu nombre" viene
+ * de la sesión 3). El visitante escribe el nombre de su negocio y la página entera se vuelve
+ * suya, hasta el mensaje de WhatsApp para cotizar. Textos base en src/content/services/paginas-web.md.
  */
 import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Section from '@/components/Section.astro';
-import Card from '@/components/Card.astro';
 import Icon from '@/components/Icon.astro';
 import WorkShot from '@/components/WorkShot.astro';
 import WhatsAppButton from '@/components/WhatsAppButton.astro';
 import YourSite from '@/components/services/YourSite.astro';
+import Aura from '@/components/premium/Aura.astro';
+import Device from '@/components/premium/Device.astro';
 import { serviceIcon } from '@/lib/service-icons';
 
 const entry = await getEntry('services', 'paginas-web');
@@ -48,59 +47,53 @@ const steps = [
   description={service.seo.description}
   whatsappMessage={service.whatsapp}
 >
-  <div class="seg-paginas-web">
-    <section class="pw-hero on-deep" aria-labelledby="servicio">
-      <div class="mx-auto flex w-full max-w-(--container-page) flex-col gap-8 px-4 pt-6 pb-12 sm:px-6 sm:pt-10 sm:pb-16 lg:px-8">
-        <nav aria-label="Ruta" class="text-sm text-muted">
-          <a class="link" href="/servicios">
-            Servicios
-          </a>
-          <span aria-hidden="true"> › </span>
-          <span aria-current="page">{service.title}</span>
-        </nav>
-        <div class="flex max-w-3xl flex-col gap-4">
-          <span class="pw-eyebrow">
-            <Icon name={serviceIcon(entry.id)} size={18} />
-            {service.title} · Ibagué
-          </span>
-          <h1
-            id="servicio"
-            class="text-[2.4rem] leading-[1.04] sm:text-5xl lg:text-[3.6rem] lg:leading-[1.02]"
-          >
-            Escribe el nombre de tu negocio.{' '}
-            <span class="pw-accent">Esta página se vuelve tuya.</span>
-          </h1>
-          <p class="max-w-[54ch] text-lg text-muted">
-            Así podría verse tu página web. La de verdad la diseñamos contigo, sin plantillas
-            genéricas, para que te encuentren y te escriban.
-          </p>
-        </div>
-        <YourSite />
-        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-          <WhatsAppButton
-            message={service.whatsapp}
-            label="Cotizar esta página"
-            variant="solid"
-            live
-          />
-          <p class="text-sm text-muted">El mensaje ya lleva el nombre y el color que elegiste.</p>
-        </div>
+  <section class="pband hero" aria-labelledby="servicio">
+    <Aura />
+    <div class="grain" aria-hidden="true"></div>
+    <div class="pinner head">
+      <nav aria-label="Ruta" class="trail">
+        <a href="/servicios">Servicios</a>
+        <span class="sep" aria-hidden="true">
+          ·
+        </span>
+        <span aria-current="page">{service.title}</span>
+      </nav>
+      <h1 id="servicio" class="title">
+        Escribe el nombre de tu negocio. <span class="soft">Esta página se vuelve tuya.</span>
+      </h1>
+      <p class="plead">
+        Así podría verse tu página web. La de verdad la diseñamos contigo, sin plantillas genéricas,
+        para que te encuentren y te escriban.
+      </p>
+    </div>
+    <div class="pinner builder">
+      <YourSite />
+      <div class="ctas">
+        <WhatsAppButton
+          message={service.whatsapp}
+          label="Cotizar esta página"
+          variant="solid"
+          live
+        />
+        <p class="text-sm text-muted">El mensaje ya lleva el nombre y el color que elegiste.</p>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <Section labelledby="como-es" class="pt-12 sm:pt-16">
-      <h2 id="como-es" class="max-w-[24ch] text-3xl sm:text-4xl">
-        Así de fácil se siente trabajar con nosotros.
+  <section class="pband" aria-labelledby="como-es">
+    <div class="pinner">
+      <h2 id="como-es" class="ptitle">
+        Así de fácil.
       </h2>
-      <ol class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ol class="steps">
         {steps.map((step, index) => {
           const [before, after] = step.text.split('{name}');
           return (
-            <li class="reveal bento flex flex-col gap-3 rounded-block p-6">
-              <span class="pw-step" aria-hidden="true">
+            <li class="step reveal">
+              <span class="num" aria-hidden="true">
                 {index + 1}
               </span>
-              <h3 class="text-lg">{step.title}</h3>
+              <h3>{step.title}</h3>
               <p class="text-muted">
                 {before}
                 {after !== undefined && (
@@ -114,162 +107,275 @@ const steps = [
           );
         })}
       </ol>
-    </Section>
+    </div>
+  </section>
 
-    <Section labelledby="incluye">
-      <div class="grid gap-4 lg:grid-cols-12">
-        <div class="bento flex flex-col gap-5 rounded-panel p-7 sm:p-9 lg:col-span-7">
-          <h2 id="incluye" class="text-3xl">
-            Lo que siempre incluye
-          </h2>
-          <ul class="grid gap-4 sm:grid-cols-2">
-            {service.highlights.map((item) => (
-              <li class="flex gap-3">
-                <span class="pw-check" aria-hidden="true">
-                  <Icon name="check" size={18} />
-                </span>
-                <span>
-                  <span class="block font-bold">{item.title}</span>
-                  <span class="text-muted">{item.text}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div class="seg-panel flex flex-col gap-4 rounded-panel p-7 sm:p-9 lg:col-span-5">
-          <h2 class="text-2xl">Puede ser</h2>
-          <ul class="flex flex-col gap-3">
-            {service.examples.map((example) => (
-              <li class="pw-example">{example}</li>
-            ))}
-          </ul>
-          <p>{service.forWho}</p>
-        </div>
+  <section class="pband" aria-labelledby="incluye">
+    <div class="pinner">
+      <h2 id="incluye" class="ptitle">
+        Lo que siempre incluye.
+      </h2>
+      <dl class="rows">
+        {service.highlights.map((item) => (
+          <div class="row reveal">
+            <dt>{item.title}</dt>
+            <dd>{item.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="pband" aria-labelledby="puede-ser">
+    <div class="pinner split">
+      <div>
+        <h2 id="puede-ser" class="ptitle">
+          Puede ser…
+        </h2>
+        <p class="plead left">{service.forWho}</p>
       </div>
-    </Section>
+      <ul class="kinds">
+        {service.examples.map((example, index) => (
+          <li class="kind reveal">
+            <span class="kind-num" aria-hidden="true">{`0${index + 1}`}</span>
+            {example}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 
-    <Section labelledby="prueba">
-      <a
-        href="/trabajos"
-        class="pw-proof on-deep bento-link grid items-center gap-6 rounded-panel p-6 sm:p-8 lg:grid-cols-2"
-      >
-        <WorkShot kind="web" />
-        <span class="flex flex-col gap-3">
-          <span class="pw-eyebrow">La prueba</span>
-          <span id="prueba" class="text-3xl font-extrabold tracking-tight">
+  <section class="pband" aria-labelledby="prueba">
+    <div class="pinner proof">
+      <a href="/trabajos" class="proof-link">
+        <Device kind="laptop" class="proof-device">
+          <WorkShot kind="web" class="proof-shot" />
+        </Device>
+        <span class="proof-copy">
+          <span id="prueba" class="ptitle">
             Esta misma página la hicimos nosotros.
           </span>
-          <span class="text-muted">
+          <span class="plead left">
             Mira xaska.co, XASKA POS y lo demás que hemos construido, con el reto y lo que se puede
             medir de cada uno.
           </span>
-          <span class="inline-flex items-center gap-1 font-bold text-accent">
+          <span class="proof-cta">
             Ver trabajos
-            <Icon name="arrow" size={18} />
+            <Icon name="arrow" size={20} />
           </span>
         </span>
       </a>
-    </Section>
+    </div>
+  </section>
 
-    <Section labelledby="cierre">
-      <Card
-        tone="deep"
-        size="panel"
-        class="grid items-center gap-8 lg:grid-cols-[1fr_auto] lg:p-14"
-      >
-        <h2 id="cierre" class="text-3xl sm:text-5xl">
-          ¿Le hacemos su página a <span data-site-name>{defaultName}</span>?
-        </h2>
+  <section class="pband center" aria-labelledby="cierre">
+    <Aura />
+    <div class="pinner">
+      <h2 id="cierre" class="ptitle narrow">
+        ¿Le hacemos su página a <span data-site-name>{defaultName}</span>?
+      </h2>
+      <div class="ctas">
         <WhatsAppButton
           message={service.whatsapp}
           label="Cotizar por WhatsApp"
           variant="solid"
           live
         />
-      </Card>
-    </Section>
+      </div>
+    </div>
+  </section>
 
-    <Section labelledby="otros-servicios">
-      <h2 id="otros-servicios" class="text-2xl">
+  <section class="pband" aria-labelledby="otros-servicios">
+    <div class="pinner">
+      <h2 id="otros-servicios" class="others-title">
         Otros servicios
       </h2>
-      <ul class="mt-6 flex flex-wrap gap-2">
+      <ul class="others">
         {others.map((item) => (
-          <li class={`seg-${item.id}`}>
-            <a
-              href={`/servicios/${item.id}`}
-              class="press inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-5 font-semibold hover:border-(--seg)"
-            >
-              <span class="text-(--seg-strong)">
-                <Icon name={serviceIcon(item.id)} size={18} />
-              </span>
-              {item.data.title}
+          <li>
+            <a href={`/servicios/${item.id}`} class="other">
+              <Icon name={serviceIcon(item.id)} size={20} />
+              <span>{item.data.title}</span>
+              <Icon name="arrow" size={18} class="other-arrow" />
             </a>
           </li>
         ))}
-        <li>
-          <a
-            href="/servicios"
-            class="press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 font-semibold hover:border-ink"
-          >
-            Todos los servicios
-          </a>
-        </li>
       </ul>
-    </Section>
-  </div>
+    </div>
+  </section>
 </BaseLayout>
 
 <style>
-  .pw-hero {
-    background-image:
-      radial-gradient(60rem 30rem at 85% 10%, rgb(131 24 67 / 0.45), transparent 60%),
-      linear-gradient(180deg, #0b1020 0%, #141a3d 70%, #1e1b4b 100%);
+  .head {
+    padding-top: clamp(1.75rem, 4.5vw, 4rem);
+    text-align: center;
   }
-  .pw-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    align-self: flex-start;
-    font-size: 0.8125rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: #fcd34d;
+  .title {
+    max-width: 16ch;
+    margin: 1.25rem auto 0;
+    font-size: clamp(2.6rem, 6.4vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
   }
-  .pw-accent {
-    color: #fde68a;
+  .title .soft {
+    color: var(--c-muted);
   }
-  .pw-step {
-    display: inline-flex;
-    width: 2.5rem;
-    height: 2.5rem;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.75rem;
-    background-color: var(--c-accent);
+  .builder {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  .builder .ctas {
+    margin-top: 2.5rem;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1.5rem 2rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .step h3 {
+    margin-top: 1rem;
+    font-size: 1.375rem;
+  }
+  .step p {
+    margin-top: 0.5rem;
+  }
+  .num {
+    font-size: 3.5rem;
     font-weight: 800;
-    color: var(--c-on-accent);
-  }
-  .pw-check {
-    display: inline-flex;
-    width: 2rem;
-    height: 2rem;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    border-radius: 0.625rem;
-    background-color: var(--c-accent-soft);
+    line-height: 1;
+    letter-spacing: -0.04em;
     color: var(--c-accent);
   }
-  .pw-example {
-    border-radius: var(--radius-control);
+
+  .rows {
+    margin-top: clamp(2rem, 4vw, 3rem);
+    border-top: 1px solid var(--c-line);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    border-bottom: 1px solid var(--c-line);
+    padding-block: clamp(1.25rem, 2.6vw, 2rem);
+  }
+  .row dt {
+    font-size: clamp(1.5rem, 3vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .row dd {
+    align-self: center;
+    font-size: 1.0625rem;
+    color: var(--c-muted);
+  }
+
+  .split {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2rem 4rem;
+  }
+  .split > div {
+    flex: 1 1 24rem;
+  }
+  .kinds {
+    display: flex;
+    flex: 1 1 22rem;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .kind {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-panel);
     background-color: var(--c-surface);
-    padding: 0.875rem 1rem;
+    padding: 1.25rem 1.5rem;
+    font-size: clamp(1.125rem, 2vw, 1.375rem);
     font-weight: 700;
   }
-  .pw-proof {
+  .kind-num {
+    font-size: 0.875rem;
+    color: var(--c-accent);
+  }
+
+  .proof-link {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4rem);
     color: var(--c-text);
     text-decoration: none;
+  }
+  .proof-link :global(.proof-shot) {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+  .proof-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .proof-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+    font-weight: 700;
+    color: var(--c-accent);
+  }
+  .proof-link:hover .proof-cta {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .proof-link:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 6px;
+    border-radius: var(--radius-panel);
+  }
+
+  .others-title {
+    font-size: 1.5rem;
+  }
+  .others {
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--c-line);
+  }
+  .other {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    border-bottom: 1px solid var(--c-line);
+    padding-block: 1.125rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--c-text);
+    text-decoration: none;
+  }
+  .other :global(.other-arrow) {
+    margin-left: auto;
+    color: var(--c-muted);
+  }
+  .other:hover :global(.other-arrow) {
+    color: var(--c-accent);
+  }
+  .other:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 820px) {
+    .proof-link,
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .row {
+      gap: 0.5rem;
+    }
   }
 </style>

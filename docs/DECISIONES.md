@@ -534,6 +534,13 @@ Registro de decisiones del hub de XASKA: fecha, decisión, motivo y alternativa 
 - Alto en celular: de 18.703 a unos 16.500 px. Lo largo son las funciones y la historia; en celular cada capítulo ocupa ahora 38 % de la pantalla.
 - Pendiente de la página: mencionar Addi y Sistecrédito y decidir "tablet" o "tableta".
 
+### Rediseño premium: P3, Páginas web y Trabajos (2026-12-07)
+
+- **Páginas web**: se queda la idea "Escribe el nombre de tu negocio" (sesión 3) con el lenguaje premium: entrada con brillo, título enorme y la página del visitante en vivo; pasos con número grande, "Lo que siempre incluye" en filas, "Puede ser…", la prueba (esta misma página, dentro de un computador, enlaza a /trabajos) y un cierre que repite el nombre que escribió el visitante. La ruta (Servicios · Páginas web) usa la píldora `.trail`, ahora compartida en `premium.css`.
+- **Trabajos**: arriba sigue el cielo de la cuadra (cada estrella lleva a su caso). Cada caso es ahora una pieza grande: el trabajo dentro de su aparato con **datos de demostración** (xaska.co en un computador, XASKA POS en una tablet con los productos de ejemplo del inicio, Aska en un celular con la conversación de ejemplo de `src/content/aska`, Puntos de venta en una tablet con la lista de instalación), el reto en letra grande, lo que hicimos, lo que se puede medir y con qué se conecta. Los casos alternan lado en escritorio.
+- **Movimiento**: la pantalla de cada caso se enciende una vez al llegar (aparecen sus partes en orden; en Aska, "escribiendo…" y luego la respuesta) y el aparato sube con el scroll. Con movimiento reducido las partes solo aparecen (sin desplazarse) y las estrellas se encienden con un fundido.
+- `WorkShot.astro` sigue en uso (inicio y la prueba de Páginas web).
+
 ## Tabla de contrastes (WCAG 2.2 AA)
 
 Texto normal ≥ 4,5:1. Texto grande y componentes de interfaz ≥ 3:1.

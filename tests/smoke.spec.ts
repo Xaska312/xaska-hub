@@ -527,6 +527,15 @@ test.describe('páginas de servicios', () => {
     );
   });
 
+  test('trabajos: la pantalla de cada caso se enciende al llegar a él', async ({ page }) => {
+    await page.goto('/trabajos');
+    const aska = page.locator('#caso-aska');
+    await expect(aska).not.toHaveClass(/is-in/);
+    await aska.scrollIntoViewIfNeeded();
+    await expect(aska).toHaveClass(/is-in/);
+    await expect(aska.locator('.case-device')).toBeVisible();
+  });
+
   test('trabajos: sin JavaScript las estrellas son una lista de enlaces', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();

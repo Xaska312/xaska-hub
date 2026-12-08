@@ -184,15 +184,24 @@ if (!first) throw new Error('YourSite necesita al menos un tipo de negocio');
   }
   .ys-pill {
     min-height: 2.75rem;
+    border: 1px solid var(--c-line);
     border-radius: 999px;
-    background-color: var(--c-surface);
-    padding: 0 1rem;
-    font-weight: 700;
+    padding: 0 1.1rem;
+    font-weight: 600;
+    color: var(--c-muted);
+    transition:
+      color 200ms ease,
+      background-color 200ms ease,
+      border-color 200ms ease;
+  }
+  .ys-pill:hover {
+    border-color: var(--c-line-strong);
     color: var(--c-text);
   }
   .ys-pill[aria-pressed='true'] {
-    background-color: #fde68a;
-    color: #111827;
+    border-color: transparent;
+    background-color: var(--c-text);
+    color: #0b0e1a;
   }
   .ys-swatch {
     width: 2.75rem;
@@ -231,11 +240,14 @@ if (!first) throw new Error('YourSite necesita al menos un tipo de negocio');
   .ys-phone {
     width: min(100%, 22rem);
     overflow: hidden;
-    border: 0.5rem solid #1f2937;
+    border: 0.55rem solid #1b1f2b;
     border-radius: 2rem;
+    outline: 1px solid rgb(255 255 255 / 0.08);
     background-color: #ffffff;
     color: #111827;
-    box-shadow: 0 40px 80px -36px var(--site);
+    box-shadow:
+      0 60px 120px -40px var(--site),
+      0 30px 60px -30px rgb(0 0 0 / 0.9);
     transition: box-shadow 300ms ease;
   }
   .ys-top {

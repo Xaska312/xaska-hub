@@ -111,3 +111,19 @@
 .plead.left {
   margin-inline: 0;
 }
+/* Ruta de la página (Servicios · Páginas web) en una píldora. */
+.trail {
+  display: inline-flex;
+  gap: 0.5rem;
+  border: 1px solid var(--c-line);
+  border-radius: 999px;
+  padding: 0.375rem 0.875rem;
+  font-size: 0.8125rem;
+  color: var(--c-muted);
+}
+.trail a {
+  color: var(--c-muted);
+}
+.trail a:hover {
+  color: var(--c-text);
+}
