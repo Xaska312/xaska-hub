@@ -25,8 +25,8 @@
 | P1     | Inicio premium (reemplaza la cuadra de la sesión 1)                                                                        | ✅ 2026-12-07, sin commit                             |
 | P2     | XASKA POS: historia por capítulos, planes compactos, Addi y Sistecrédito, "tablet" o "tableta"                             | ✅ 2026-12-07, sin commit (falta Addi y Sistecrédito) |
 | P3     | Páginas web y Trabajos en el lenguaje premium (reutiliza la sesión 3)                                                      | ✅ 2026-12-07, sin commit                             |
-| P4     | Para tu negocio (5 páginas) con su historia y espacio para el cliente real                                                 |                                                       |
-| P5     | Aska: demostración tipo video; "Aska Te Atiende" sigue como próximamente                                                   |                                                       |
+| P4     | Para tu negocio (5 páginas) con su historia y espacio para el cliente real                                                 | ✅ 2026-12-07, sin commit                             |
+| P5     | Aska: demostración tipo video; "Aska Te Atiende" sigue como próximamente                                                   | ✅ 2026-12-07, sin commit                             |
 | P6     | Servicios y Equipos                                                                                                        | Equipos espera las 9 decisiones y fotos de producto   |
 | P7     | Nosotros y Contacto con el video "Por qué creé XASKA"                                                                      |                                                       |
 | P8     | Cierre: imágenes para redes, títulos, `llms.txt`, borrar lo que no se usa (`LiveRegister`, `ChapterTabs`, capturas viejas) |                                                       |

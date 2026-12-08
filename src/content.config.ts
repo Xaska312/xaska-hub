@@ -264,7 +264,7 @@ const aska = defineCollection({
     features: z.object({
       title: text,
       lead: text,
-      /** La primera sale a lo ancho, destacada. `icon`: un ícono de src/components/Icon.astro. */
+      /** Se cuentan con scroll en /aska. `icon`: un ícono de src/components/Icon.astro. */
       items: z
         .array(
           z.object({
@@ -272,6 +272,18 @@ const aska = defineCollection({
             kicker: text,
             title: text,
             text: text,
+            // Pantalla de ejemplo para la historia con scroll de /aska (datos de demostración).
+            screen: z
+              .object({
+                tag: text,
+                heading: text,
+                rows: z
+                  .array(z.object({ label: text, value: text }))
+                  .min(2)
+                  .max(4),
+                big: z.object({ label: text, value: text }),
+              })
+              .optional(),
           }),
         )
         .min(4)

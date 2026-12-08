@@ -1,8 +1,10 @@
 ---
 /**
  * Sección por tipo de negocio: /para/restaurantes, /para/tiendas, /para/servicios,
- * /para/droguerias y /para/distribuidores. Contenido en src/content/landings/<segmento>.yaml;
- * colores en src/styles/segments.css; ilustración interactiva en src/components/scenes/.
+ * /para/droguerias y /para/distribuidores (P4 del plan v2, lenguaje premium, 2026-12-07).
+ * Contenido en src/content/landings/<segmento>.yaml; colores en src/styles/segments.css;
+ * ilustración interactiva en src/components/scenes/, ahora con los colores del modo oscuro de
+ * XASKA POS y dentro de una tablet o un computador.
  *
  * Hecha para anuncios y visitas: un solo objetivo, escribir por WhatsApp. El mensaje prellenado
  * es distinto en cada sección, así Daniel sabe de cuál llegó cada conversación (sin rastreo).
@@ -11,13 +13,13 @@
 import type { GetStaticPaths } from 'astro';
 import { getCollection, getEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Section from '@/components/Section.astro';
 import Icon from '@/components/Icon.astro';
-import Steps from '@/components/Steps.astro';
 import Faq from '@/components/Faq.astro';
-import CTA from '@/components/CTA.astro';
 import WhatsAppButton from '@/components/WhatsAppButton.astro';
 import SegmentGlyph from '@/components/SegmentGlyph.astro';
+import Aura from '@/components/premium/Aura.astro';
+import Device from '@/components/premium/Device.astro';
+import VideoSlot from '@/components/premium/VideoSlot.astro';
 import RestaurantScene from '@/components/scenes/RestaurantScene.astro';
 import StoreScene from '@/components/scenes/StoreScene.astro';
 import ServicesScene from '@/components/scenes/ServicesScene.astro';
@@ -25,6 +27,7 @@ import PharmacyScene from '@/components/scenes/PharmacyScene.astro';
 import RouteScene from '@/components/scenes/RouteScene.astro';
 import { contact, products, primaryCta } from '@/config/site';
 import { faqPage } from '@/lib/structured-data';
+import { videoSlotVisible } from '@/lib/videos';
 
 export const getStaticPaths = (async () => {
   const landings = await getCollection('landings');
@@ -38,12 +41,21 @@ const scenes = {
   droguerias: PharmacyScene,
   distribuidores: RouteScene,
 } as const;
+// Los tableros anchos (servicios y la ruta) van en un computador; los demás, en una tablet.
+const deviceKind = {
+  restaurantes: 'tablet',
+  tiendas: 'tablet',
+  servicios: 'laptop',
+  droguerias: 'tablet',
+  distribuidores: 'laptop',
+} as const;
 
 const { entry } = Astro.props;
 const page = entry.data;
 const segment = entry.id as keyof typeof scenes;
 const Scene = scenes[segment];
 if (!Scene) throw new Error(`Falta la ilustración de /para/${entry.id} en src/components/scenes/`);
+const kind = deviceKind[segment];
 
 const pos = (await getEntry('pos', 'index'))?.data;
 if (!pos) throw new Error('Falta src/content/pos/index.yaml');
@@ -52,6 +64,9 @@ if (!plan) throw new Error(`El plan ${page.pricing.plan} no está en los planes 
 const others = (await getCollection('landings'))
   .filter((item) => item.id !== entry.id)
   .sort((a, b) => a.data.order - b.data.order);
+
+// Espacio para el video de un cliente real (con su permiso); en producción solo si ya existe.
+const showClient = videoSlotVisible('clienteUsando');
 
 const steps = [
   {
@@ -67,7 +82,6 @@ const steps = [
     text: 'Sin tarjeta. Si te sirve, eliges tu plan; si no, no pagas nada.',
   },
 ];
-const wide = page.hero.layout === 'wide';
 ---
 
 <BaseLayout
@@ -76,153 +90,480 @@ const wide = page.hero.layout === 'wide';
   whatsappMessage={page.whatsapp}
   jsonLd={[faqPage(page.faq)]}
 >
-  <div class:list={['seg-page pb-8', `seg-${segment}`]}>
-    <section class="pt-6 pb-4 sm:pt-10" aria-labelledby="landing">
-      <div
-        class:list={[
-          'mx-auto grid w-full max-w-(--container-page) gap-10 px-4 sm:px-6 lg:gap-12 lg:px-8',
-          !wide && 'items-center lg:grid-cols-12',
-        ]}
-      >
-        <div
-          class:list={[
-            'flex min-w-0 flex-col gap-6',
-            wide ? 'lg:flex-row lg:items-end lg:justify-between' : 'lg:col-span-5',
-          ]}
-        >
-          <div class="flex min-w-0 flex-col gap-6">
-            <span class="seg-chip self-start">
-              <SegmentGlyph segment={segment} size={18} />
-              {page.chip}
-            </span>
-            <h1
-              id="landing"
-              class:list={[
-                'text-[2.4rem] leading-[1.04] sm:text-5xl lg:text-[3.2rem] lg:leading-[1.03]',
-                wide && 'max-w-[18ch]',
-              ]}
-            >
-              {page.hero.title}
-            </h1>
-            <p class="max-w-[48ch] text-lg font-medium text-muted">{page.hero.lead}</p>
-          </div>
-          <div class="flex flex-col gap-3">
-            <div class="flex flex-wrap items-center gap-3">
-              <WhatsAppButton message={page.whatsapp} label={page.hero.cta} variant="segment" />
-              <CTA href={primaryCta.href} variant="secondary" external>
-                Probar gratis 14 días
-              </CTA>
-            </div>
-            <p class="max-w-[44ch] text-sm text-muted">{contact.assistant}</p>
-          </div>
+  <div class:list={['seg-page', `seg-${segment}`]}>
+    <section class="pband hero" aria-labelledby="landing">
+      <Aura />
+      <i class="seg-glow" aria-hidden="true"></i>
+      <div class="grain" aria-hidden="true"></div>
+      <div class="pinner head">
+        <p class="kicker seg-kicker">
+          <SegmentGlyph segment={segment} size={16} />
+          {page.chip}
+        </p>
+        <h1 id="landing" class="title">
+          {page.hero.title}
+        </h1>
+        <p class="plead">{page.hero.lead}</p>
+        <div class="ctas">
+          <WhatsAppButton message={page.whatsapp} label={page.hero.cta} variant="segment" />
+          <a class="plink" href={primaryCta.href} target="_blank" rel="noopener">
+            Probar gratis 14 días
+          </a>
         </div>
-        <div class:list={['min-w-0', !wide && 'lg:col-span-7']}>
+        <p class="assistant">{contact.assistant}</p>
+      </div>
+      <div class:list={['pinner stage', `stage-${kind}`]}>
+        <Device kind={kind} fit class="stage-device">
           <Scene />
-        </div>
+        </Device>
+        <p class="stage-note">Datos de ejemplo. Tócalo: responde como XASKA POS.</p>
       </div>
     </section>
 
-    <Section labelledby="momentos">
-      <h2 id="momentos" class="text-3xl sm:text-4xl">
-        {page.moments.title}
-      </h2>
-      <ol class="mt-8 grid gap-4 md:grid-cols-3">
-        {page.moments.items.map((item) => (
-          <li class="seg-moment flex flex-col gap-2 p-6 sm:p-7">
-            <span class="seg-moment-time text-sm font-extrabold text-(--seg-strong)">
-              {item.time}
-            </span>
-            <h3 class="text-xl">{item.title}</h3>
-            <p class="seg-moment-text text-muted">{item.text}</p>
-          </li>
-        ))}
-      </ol>
-    </Section>
-
-    <Section labelledby="empieza">
-      <h2 id="empieza" class="text-3xl sm:text-4xl">
-        Así empiezas
-      </h2>
-      <div class="mt-8">
-        <Steps steps={steps} />
+    <section class="pband" aria-labelledby="momentos">
+      <div class="pinner">
+        <h2 id="momentos" class="ptitle">
+          {page.moments.title}
+        </h2>
+        <ol class="moments">
+          {page.moments.items.map((item) => (
+            <li class="moment reveal">
+              <span class="moment-dot" aria-hidden="true" />
+              <p class="moment-time">{item.time}</p>
+              <h3>{item.title}</h3>
+              <p class="moment-text">{item.text}</p>
+            </li>
+          ))}
+        </ol>
       </div>
-    </Section>
+    </section>
 
-    <Section labelledby="precio">
-      <div class="grid gap-4 lg:grid-cols-12">
-        <div class="seg-panel flex flex-col justify-between gap-8 rounded-panel p-7 sm:p-10 lg:col-span-7">
+    {showClient && (
+      <section class="pband" aria-labelledby="mostrador">
+        <div class="pinner client">
           <div>
-            <span class="inline-flex rounded-full bg-white/15 px-3.5 py-2 text-sm font-bold">
-              Plan {plan.name}
-            </span>
-            <h2 id="precio" class="mt-6 text-3xl sm:text-4xl">
-              {plan.price} <span class="seg-panel-muted text-xl font-semibold">al mes</span>
+            <h2 id="mostrador" class="ptitle">
+              En un mostrador de verdad.
             </h2>
-            <p class="seg-panel-muted mt-3 text-lg">
-              {plan.limits}. {page.pricing.note}
-            </p>
-            <p class="seg-panel-muted mt-2">
-              O {plan.annual}: pagas 10 meses. {products.pos.taxNote}
-            </p>
+            <p class="plead left">Un negocio vendiendo con XASKA POS, grabado con su permiso.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-4">
+          <VideoSlot name="clienteUsando" title="Un negocio vendiendo con XASKA POS" />
+        </div>
+      </section>
+    )}
+
+    <section class="pband" aria-labelledby="empieza">
+      <div class="pinner">
+        <h2 id="empieza" class="ptitle">
+          Así empiezas.
+        </h2>
+        <ol class="steps">
+          {steps.map((step, index) => (
+            <li class="step reveal">
+              <span class="num" aria-hidden="true">
+                {index + 1}
+              </span>
+              <h3>{step.title}</h3>
+              <p class="text-muted">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="pband" aria-labelledby="precio">
+      <div class="pinner price-grid">
+        <div class="price-copy">
+          <p class="kicker">
+            <span aria-hidden="true"></span>
+            Plan {plan.name}
+          </p>
+          <h2 id="precio" class="price">
+            {plan.price}
+            <span>al mes</span>
+          </h2>
+          <p class="plead left">{`${plan.limits}. ${page.pricing.note}`}</p>
+          <p class="price-small">
+            O {plan.annual}: pagas 10 meses. {products.pos.taxNote}
+          </p>
+          <div class="ctas price-ctas">
             <WhatsAppButton message={page.whatsapp} label={page.hero.cta} variant="segment" />
-            <a
-              class="font-semibold text-white underline underline-offset-4"
-              href={`${products.pos.path}#planes-seccion`}
-            >
+            <a class="plink" href={`${products.pos.path}#planes-seccion`}>
               Ver todos los planes
             </a>
           </div>
         </div>
-        <div class="bento flex flex-col gap-4 rounded-panel p-7 lg:col-span-5">
-          <h3 class="text-lg">Incluye</h3>
-          <ul class="flex flex-col gap-3">
+        <div class="price-card">
+          <h3>Incluye</h3>
+          <ul>
             {plan.features.map((feature) => (
-              <li class="flex gap-3">
-                <span class="text-(--seg-strong)">
-                  <Icon name="check" size={20} />
-                </span>
+              <li>
+                <Icon name="check" size={18} class="price-check" />
                 <span>{feature}</span>
               </li>
             ))}
           </ul>
-          <p class="mt-auto text-sm text-muted">14 días de prueba gratis, sin tarjeta.</p>
+          <p class="price-trial">14 días de prueba gratis, sin tarjeta.</p>
         </div>
       </div>
-    </Section>
+    </section>
 
-    <Section labelledby="preguntas-landing">
-      <Faq title="Preguntas frecuentes" items={page.faq} headingId="preguntas-landing" />
-    </Section>
+    <section class="pband" aria-labelledby="preguntas-landing">
+      <div class="pinner">
+        <Faq title="Preguntas frecuentes" items={page.faq} headingId="preguntas-landing" />
+      </div>
+    </section>
 
-    <Section labelledby="otros">
-      <h2 id="otros" class="text-2xl">
-        ¿Tienes otro tipo de negocio?
-      </h2>
-      <ul class="mt-6 flex flex-wrap gap-2">
-        {others.map((item) => (
-          <li class={`seg-${item.id}`}>
-            <a
-              href={`/para/${item.id}`}
-              class="press inline-flex min-h-11 items-center gap-2 rounded-full border border-line-strong bg-surface px-5 font-semibold hover:border-(--seg)"
-            >
-              <span class="text-(--seg-strong)">
-                <SegmentGlyph segment={item.id} size={18} />
+    <section class="pband center" aria-labelledby="cierre-landing">
+      <Aura variant="soft" />
+      <i class="seg-glow seg-glow-low" aria-hidden="true"></i>
+      <div class="pinner">
+        <h2 id="cierre-landing" class="ptitle narrow">
+          Míralo con tu negocio.
+        </h2>
+        <p class="plead">
+          En 10 minutos te lo mostramos con productos y trabajos como los tuyos. Sin compromiso.
+        </p>
+        <div class="ctas">
+          <WhatsAppButton message={page.whatsapp} label={page.hero.cta} variant="segment" />
+        </div>
+      </div>
+    </section>
+
+    <section class="pband" aria-labelledby="otros">
+      <div class="pinner">
+        <h2 id="otros" class="others-title">
+          ¿Tienes otro tipo de negocio?
+        </h2>
+        <ul class="others">
+          {others.map((item) => (
+            <li class={`seg-${item.id}`}>
+              <a href={`/para/${item.id}`} class="other">
+                <span class="other-glyph">
+                  <SegmentGlyph segment={item.id} size={20} />
+                </span>
+                <span>{item.data.name}</span>
+                <Icon name="arrow" size={18} class="other-arrow" />
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href={products.pos.path} class="other">
+              <span class="other-glyph">
+                <Icon name="arrow" size={20} />
               </span>
-              {item.data.name}
+              <span>Todo sobre XASKA POS</span>
+              <Icon name="arrow" size={18} class="other-arrow" />
             </a>
           </li>
-        ))}
-        <li>
-          <a
-            href={products.pos.path}
-            class="press inline-flex min-h-11 items-center rounded-full border border-line-strong bg-surface px-5 font-semibold hover:border-ink"
-          >
-            Todo sobre XASKA POS
-          </a>
-        </li>
-      </ul>
-    </Section>
+        </ul>
+      </div>
+    </section>
   </div>
 </BaseLayout>
+
+<style>
+  /* Brillo del color del negocio, debajo del aura índigo. */
+  .seg-glow {
+    position: absolute;
+    top: -10%;
+    left: 50%;
+    z-index: 0;
+    width: min(70rem, 120vw);
+    height: 40rem;
+    translate: -50% 0;
+    border-radius: 50%;
+    background-image: radial-gradient(closest-side, var(--seg), transparent);
+    opacity: 0.16;
+    pointer-events: none;
+  }
+  .seg-glow-low {
+    top: 10%;
+    opacity: 0.12;
+  }
+
+  .head {
+    padding-top: clamp(1.75rem, 4.5vw, 4rem);
+    text-align: center;
+  }
+  .seg-kicker {
+    color: var(--seg-strong);
+  }
+  .title {
+    max-width: 16ch;
+    margin: 1.25rem auto 0;
+    font-size: clamp(2.6rem, 6.4vw, 5.5rem);
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .assistant {
+    max-width: 44ch;
+    margin: 1rem auto 0;
+    font-size: 0.875rem;
+    color: var(--c-muted);
+  }
+
+  .stage {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  .stage :global(.stage-device) {
+    margin-inline: auto;
+  }
+  .stage-tablet :global(.stage-device) {
+    max-width: 56rem;
+  }
+  .stage-laptop :global(.stage-device) {
+    max-width: 66rem;
+  }
+  .stage-note {
+    margin-top: 1.25rem;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--c-muted);
+  }
+
+  /* Momentos del día: una línea de tiempo con la hora en grande. */
+  .moments {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding-top: 2.25rem;
+  }
+  .moments::before {
+    content: '';
+    position: absolute;
+    top: 0.4375rem;
+    right: 0;
+    left: 0;
+    height: 2px;
+    background-image: linear-gradient(90deg, var(--seg), var(--c-line) 85%);
+  }
+  .moment {
+    position: relative;
+  }
+  .moment-dot {
+    position: absolute;
+    top: -2.25rem;
+    left: 0;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background-color: var(--c-bg);
+    box-shadow:
+      inset 0 0 0 3px var(--seg),
+      0 0 18px var(--seg);
+  }
+  .moment-time {
+    font-size: clamp(2.25rem, 4.6vw, 4rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--seg-strong);
+  }
+  .moment h3 {
+    margin-top: 1rem;
+    font-size: 1.375rem;
+  }
+  .moment-text {
+    margin-top: 0.5rem;
+    color: var(--c-muted);
+  }
+
+  .client {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1.5rem 2rem;
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+  .step h3 {
+    margin-top: 1rem;
+    font-size: 1.375rem;
+  }
+  .step p {
+    margin-top: 0.5rem;
+  }
+  .num {
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--seg);
+  }
+
+  /* Precio: el número en grande y lo que incluye en una tarjeta con borde de color. */
+  .price-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+  .price {
+    margin-top: 1.25rem;
+    font-size: clamp(3.25rem, 8vw, 6.5rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+  .price span {
+    font-size: 0.25em;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--c-muted);
+  }
+  .price-small {
+    margin-top: 0.75rem;
+    color: var(--c-muted);
+  }
+  .price-ctas {
+    justify-content: flex-start;
+  }
+  .price-card {
+    border: 2px solid transparent;
+    border-radius: var(--radius-panel);
+    background-image:
+      linear-gradient(var(--c-surface), var(--c-surface)),
+      linear-gradient(160deg, var(--seg), #4f46e5);
+    background-clip: padding-box, border-box;
+    background-origin: border-box;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    box-shadow: 0 30px 80px -40px rgb(79 70 229 / 0.7);
+  }
+  .price-card h3 {
+    font-size: 1.25rem;
+  }
+  .price-card ul {
+    margin-top: 1rem;
+    border-top: 1px solid var(--c-line);
+  }
+  .price-card li {
+    display: flex;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--c-line);
+    padding-block: 0.75rem;
+  }
+  .price-card :global(.price-check) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--seg);
+  }
+  .price-trial {
+    margin-top: 1.25rem;
+    font-size: 0.875rem;
+    color: var(--c-muted);
+  }
+
+  .others-title {
+    font-size: 1.5rem;
+  }
+  .others {
+    margin-top: 1.25rem;
+    border-top: 1px solid var(--c-line);
+  }
+  .other {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    border-bottom: 1px solid var(--c-line);
+    padding-block: 1.125rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--c-text);
+    text-decoration: none;
+  }
+  .other-glyph {
+    display: inline-flex;
+    color: var(--seg, var(--c-accent));
+  }
+  .other :global(.other-arrow) {
+    margin-left: auto;
+    color: var(--c-muted);
+    transition: translate 200ms ease;
+  }
+  .other:hover :global(.other-arrow) {
+    color: var(--c-text);
+  }
+  .other:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .other:hover :global(.other-arrow) {
+      translate: 4px 0;
+    }
+  }
+
+  /* La línea de tiempo se dibuja con el scroll (donde el navegador lo soporta). */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .moments::before {
+        transform-origin: left center;
+        animation-name: line-grow;
+        animation-duration: 1ms;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 45%;
+      }
+    }
+  }
+  @keyframes line-grow {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  @media (max-width: 820px) {
+    .client,
+    .price-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .moments {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.5rem;
+      padding-top: 0;
+      padding-left: 2.25rem;
+    }
+    .moments::before {
+      top: 0;
+      right: auto;
+      bottom: 0;
+      left: 0.4375rem;
+      width: 2px;
+      height: auto;
+      background-image: linear-gradient(180deg, var(--seg), var(--c-line) 85%);
+    }
+    .moment-dot {
+      top: 0.6rem;
+      left: -2.25rem;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) and (max-width: 820px) {
+      .moments::before {
+        transform-origin: center top;
+        animation-name: line-grow-y;
+      }
+    }
+  }
+  @keyframes line-grow-y {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+</style>

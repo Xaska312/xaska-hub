@@ -541,6 +541,19 @@ Registro de decisiones del hub de XASKA: fecha, decisión, motivo y alternativa 
 - **Movimiento**: la pantalla de cada caso se enciende una vez al llegar (aparecen sus partes en orden; en Aska, "escribiendo…" y luego la respuesta) y el aparato sube con el scroll. Con movimiento reducido las partes solo aparecen (sin desplazarse) y las estrellas se encienden con un fundido.
 - `WorkShot.astro` sigue en uso (inicio y la prueba de Páginas web).
 
+### Rediseño premium: P4, Para tu negocio (2026-12-07)
+
+- Las cinco páginas `/para/...` pasan al lenguaje premium: entrada centrada con el aura índigo y un brillo del color del negocio, título enorme, WhatsApp con el color del negocio (cada página conserva su mensaje propio) y "Probar gratis 14 días" como enlace.
+- **Las ilustraciones interactivas se quedan** (mesas, estantería, tablero, lotes, ruta), pero con los **colores del modo oscuro de XASKA POS** (tarjetas #121b1f con borde #222e34, panel de cobro índigo) y **dentro de un aparato**: tablet para restaurantes, tiendas y droguerías; computador para servicios y distribuidores. Se quitaron las formas de color de fondo. `Device` tiene ahora `fit` (la pantalla toma el alto de su contenido; en celular el computador se ve sin base). El campo `hero.layout` (side/wide) ya no cambia nada.
+- Los tres momentos del día son una **línea de tiempo** con la hora en grande (se dibuja con el scroll; en celular va vertical), "Así empiezas" con números grandes, el precio en grande con lo que incluye en una tarjeta con borde de color, preguntas, un cierre "Míralo con tu negocio." y los otros negocios en filas.
+- Espacio para el video de un cliente real ("En un mostrador de verdad.", `clienteUsando` en `src/config/videos.ts`): en la versión de prueba se ve el recuadro; en producción la franja aparece solo cuando el video exista (`src/lib/videos.ts`).
+
+### Rediseño premium: P5, Aska (2026-12-07)
+
+- `/aska` pasa al lenguaje premium con los textos aprobados el 2026-11-09: entrada con el título enorme ("Aska." con degradado índigo a rosado), un brillo rosado de Aska y la **conversación de ejemplo dentro de un celular** con los colores oscuros de XASKA POS (las preguntas para seguir responden; sin JavaScript no se muestran, ahora con `.is-live` porque el sitio ya siempre tiene `data-theme`).
+- **Lo que hace Aska se cuenta con el scroll** (`StoryScroll` con `size="md"` y `kicker`): una pantalla de ejemplo por función (pregunta, factura del proveedor con foto, cuaderno, pedido, resumen del día, lista de precios). Las pantallas van en `src/content/aska/index.yaml` (`features.items[].screen`), con datos de demostración.
+- Confianza en filas grandes, espacio para el video `askaResponde` (solo en prueba hasta que exista), precio en grande centrado, "Aska Te Atiende" como próximamente (sin maqueta, para no dar a entender que ya existe) y preguntas.
+
 ## Tabla de contrastes (WCAG 2.2 AA)
 
 Texto normal ≥ 4,5:1. Texto grande y componentes de interfaz ≥ 3:1.

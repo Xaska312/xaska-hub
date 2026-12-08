@@ -11,8 +11,12 @@ import Device from './Device.astro';
 
 interface Props {
   label: string;
+  /** lg: una o dos palabras gigantes (inicio, XASKA POS); md: frases más largas (Aska). */
+  size?: 'lg' | 'md';
   items: readonly {
-    id: string;
+    id?: string;
+    /** Opcional: línea corta encima del título. */
+    kicker?: string;
     title: string;
     text: string;
     screen: {
@@ -23,13 +27,14 @@ interface Props {
     };
   }[];
 }
-const { label, items } = Astro.props;
+const { label, size = 'lg', items } = Astro.props;
 ---
 
-<div class="story" data-story>
+<div class:list={['story', `story-${size}`]} data-story>
   <ol class="story-steps" aria-label={label}>
     {items.map((item, index) => (
       <li class:list={['story-step', index === 0 && 'is-on']} data-step={index}>
+        {item.kicker && <p class="story-kicker">{item.kicker}</p>}
         <h3 class="story-word">{item.title}</h3>
         <p class="story-text">{item.text}</p>
       </li>
@@ -88,6 +93,20 @@ const { label, items } = Astro.props;
     font-size: clamp(3.4rem, 8vw, 7rem);
     line-height: 0.95;
     letter-spacing: -0.045em;
+  }
+  .story-md .story-word {
+    font-size: clamp(2rem, 3.6vw, 3.25rem);
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+  .story-kicker {
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--c-accent);
+  }
+  .story.is-live .story-step:not(.is-on) .story-kicker {
+    color: #7c84a3;
   }
   .story-text {
     margin-top: 1rem;

@@ -404,6 +404,14 @@ test.describe('Aska viva', () => {
     await expect(page.getByRole('button', { name: '¿Quién me debe?' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: '¿Cómo me fue hoy?' })).toBeFocused();
   });
+
+  test('lo que hace Aska se cuenta con el scroll, una pantalla por función', async ({ page }) => {
+    await page.goto('/aska');
+    const steps = page.getByRole('list', { name: 'Lo que hace Aska' }).locator('[data-step]');
+    await expect(steps).toHaveCount(6);
+    await steps.nth(2).scrollIntoViewIfNeeded();
+    await expect(page.locator('[data-panel="2"]')).toHaveClass(/is-on/);
+  });
 });
 
 test.describe('secciones por tipo de negocio', () => {
@@ -424,6 +432,14 @@ test.describe('secciones por tipo de negocio', () => {
       await expect(page.locator('#preguntas-landing ~ div details').first()).toBeAttached();
     });
   }
+
+  test('la ilustración va dentro del aparato y la línea de tiempo tiene tres momentos', async ({
+    page,
+  }) => {
+    await page.goto('/para/restaurantes');
+    await expect(page.locator('.stage-device [data-restaurant]')).toBeVisible();
+    await expect(page.locator('.moment')).toHaveCount(3);
+  });
 
   test('restaurante: la mesa cambia de estado y la cuenta se divide', async ({ page }) => {
     await page.goto('/para/restaurantes');

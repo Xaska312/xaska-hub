@@ -7,12 +7,14 @@
  */
 interface Props {
   kind: 'laptop' | 'tablet' | 'phone';
+  /** La pantalla toma el alto de su contenido (para las ilustraciones interactivas de /para/). */
+  fit?: boolean;
   class?: string | undefined;
 }
-const { kind, class: className } = Astro.props;
+const { kind, fit = false, class: className } = Astro.props;
 ---
 
-<div class:list={['device', `device-${kind}`, className]}>
+<div class:list={['device', `device-${kind}`, fit && 'device-fit', className]}>
   <div class="device-body">
     {kind === 'laptop' && <span class="device-cam" aria-hidden="true" />}
     <div class="device-screen">
@@ -104,5 +106,19 @@ const { kind, class: className } = Astro.props;
   .device-phone .device-screen {
     aspect-ratio: 9 / 19;
     border-radius: 1.35rem;
+  }
+  .device-fit .device-screen {
+    aspect-ratio: auto;
+  }
+  /* En celular, un computador con pantalla alta se ve mejor sin la base (como una tablet). */
+  @media (max-width: 640px) {
+    .device-fit.device-laptop .device-body {
+      border-radius: 1.6rem;
+      padding: 2.2%;
+    }
+    .device-fit.device-laptop .device-base,
+    .device-fit.device-laptop .device-cam {
+      display: none;
+    }
   }
 </style>

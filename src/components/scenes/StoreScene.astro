@@ -3,6 +3,7 @@
  * Ilustración interactiva de una tienda: la estantería y la caja. Cada producto tocado pasa a la
  * caja como si lo leyera el lector, y el pago puede ser en efectivo o fiado dentro del cupo del
  * cliente (en XASKA POS el cupo no se supera sin permiso). Productos y precios de ejemplo.
+ * Colores del modo oscuro de XASKA POS (lenguaje premium, P4): va dentro de un marco de tablet.
  */
 import { formatPesos } from '@/lib/money';
 
@@ -27,7 +28,6 @@ const creditLimit = 107700;
 ---
 
 <div class="st" data-store data-limit={creditLimit}>
-  <div class="seg-blob st-blob" aria-hidden="true"></div>
   <div class="st-inner">
     <div class="st-shelf">
       <p class="st-label">Estantería · toca un producto</p>
@@ -49,8 +49,8 @@ const creditLimit = 107700;
       ))}
     </div>
 
-    <div class="st-register pos-frame">
-      <div class="pos-screen st-screen">
+    <div class="st-register">
+      <div class="st-screen">
         <p class="font-bold">Caja</p>
         <p class="st-empty" data-empty>
           Toca un producto de la estantería.
@@ -77,15 +77,10 @@ const creditLimit = 107700;
     </div>
   </div>
 </div>
-<p class="mt-3 text-sm text-muted">Ilustración con productos y precios de ejemplo.</p>
 
 <style>
   .st {
     position: relative;
-  }
-  .st-blob {
-    position: absolute;
-    inset: 0 0.625rem 1.25rem 0;
   }
   .st-inner {
     position: relative;
@@ -101,13 +96,13 @@ const creditLimit = 107700;
     flex: 1 1 17rem;
     flex-direction: column;
     gap: 0.75rem;
-    border-radius: 1.6rem;
-    background-color: var(--c-surface);
+    border: 1px solid #222e34;
+    border-radius: 1.25rem;
+    background-color: #121b1f;
     padding: 1rem;
-    box-shadow: 0 24px 40px -30px var(--seg-deep);
   }
   .st-label {
-    color: var(--c-muted);
+    color: #9ea9b1;
     font-size: 0.8125rem;
     font-weight: 700;
   }
@@ -115,7 +110,7 @@ const creditLimit = 107700;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.5rem;
-    border-bottom: 6px solid var(--seg-soft);
+    border-bottom: 4px solid #222e34;
     border-radius: 0 0 4px 4px;
     padding-bottom: 0.625rem;
   }
@@ -125,9 +120,12 @@ const creditLimit = 107700;
     flex-direction: column;
     justify-content: space-between;
     gap: 0.25rem;
+    border: 1px solid #222e34;
     border-radius: 0.875rem;
+    background-color: #0f171b;
     padding: 0.625rem;
-    color: #111827;
+    color: #f3f4f6;
+    box-shadow: inset 0 3px 0 var(--tone);
     text-align: left;
     cursor: pointer;
   }
@@ -140,33 +138,37 @@ const creditLimit = 107700;
   .st-item-price {
     font-size: 0.75rem;
     font-weight: 800;
+    color: #c9d1d6;
+  }
+  .st-item:hover {
+    border-color: #3a4a52;
   }
   .st-amber {
-    background: #fef3c7;
+    --tone: #fcd34d;
   }
   .st-sky {
-    background: #e0f2fe;
+    --tone: #7dd3fc;
   }
   .st-orange {
-    background: #ffedd5;
+    --tone: #fdba74;
   }
   .st-violet {
-    background: #ede9fe;
+    --tone: #c4b5fd;
   }
   .st-green {
-    background: #dcfce7;
+    --tone: #86efac;
   }
   .st-slate {
-    background: #f1f5f9;
+    --tone: #cbd5e1;
   }
   .st-rose {
-    background: #ffe4e6;
+    --tone: #fda4af;
   }
   .st-yellow {
-    background: #fef9c3;
+    --tone: #fde047;
   }
   .st-gold {
-    background: #fde68a;
+    --tone: #fbbf24;
   }
   .st-register {
     min-width: 0;
@@ -175,6 +177,10 @@ const creditLimit = 107700;
   .st-screen {
     display: flex;
     min-height: 18.75rem;
+    border: 1px solid #222e34;
+    border-radius: 1.25rem;
+    background-color: #121b1f;
+    color: #f3f4f6;
     flex-direction: column;
     gap: 0.5rem;
     padding: 0.875rem;
@@ -182,7 +188,7 @@ const creditLimit = 107700;
   }
   .st-empty {
     padding: 1.25rem 0;
-    color: #4b5563;
+    color: #9ea9b1;
     font-size: 0.8125rem;
   }
   .st-empty[hidden] {
@@ -197,8 +203,9 @@ const creditLimit = 107700;
     display: flex;
     justify-content: space-between;
     gap: 0.5rem;
+    border: 1px solid #222e34;
     border-radius: 0.625rem;
-    background-color: #ffffff;
+    background-color: #0f171b;
     padding: 0.5rem 0.625rem;
     font-size: 0.8125rem;
   }
@@ -208,9 +215,9 @@ const creditLimit = 107700;
     gap: 0.5rem;
     margin-top: auto;
     border-radius: 0.875rem;
-    background-color: #312e81;
+    background-image: linear-gradient(160deg, #7c83f7, #a5b4fc);
     padding: 0.75rem;
-    color: #ffffff;
+    color: #1e1b4b;
   }
   .st-total {
     display: flex;
@@ -230,18 +237,18 @@ const creditLimit = 107700;
   .st-mode {
     min-height: 2.75rem;
     border-radius: 0.625rem;
-    background-color: rgb(255 255 255 / 0.12);
-    color: #ffffff;
+    background-color: rgb(30 27 75 / 0.14);
+    color: #1e1b4b;
     font-size: 0.75rem;
     font-weight: 700;
     cursor: pointer;
   }
   .st-mode[aria-pressed='true'] {
-    background-color: #a5b4fc;
-    color: #1e1b4b;
+    background-color: #1e1b4b;
+    color: #ffffff;
   }
   .st-note {
-    color: #c7d2fe;
+    color: #1e1b4b;
     font-size: 0.75rem;
   }
   @media (min-width: 640px) {
