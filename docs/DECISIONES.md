@@ -564,6 +564,12 @@ Registro de decisiones del hub de XASKA: fecha, decisión, motivo y alternativa 
 - **Páginas de cada servicio**: entrada centrada con brillo del color del servicio, título que sube por palabras, la ilustración interactiva que sube al cargar, "Lo que recibes." en filas grandes, "Para quién es." con los ejemplos numerados, cómo trabajamos con números grandes, cierre y otros servicios en filas. El constructor de desarrollo a medida y el flujo de automatización pasan a los colores oscuros (piezas oscuras con borde de color, mensaje como burbuja de WhatsApp, tablero "a mano" oscuro).
 - **Equipos y computadores** solo cambia de forma: el contenido sigue igual hasta las 9 decisiones y las fotos de producto.
 
+### Animación de muestra en los espacios de video (2026-12-07)
+
+- Daniel quiere publicar ya y subir los videos después. Mientras un video no exista, su espacio muestra una **animación de muestra** (`VideoSample.astro`) hecha con piezas del sitio y datos de demostración: la marca con Vende/Fía/Cobra/Controla (video de Daniel), una venta en la caja (cliente usando XASKA POS) y una respuesta de Aska. Corre una vez (menos de 5 segundos) al llegar, queda en su último cuadro y tiene "Ver de nuevo"; el pie dice lo que se ve, no el título del video que vendrá.
+- El texto de al lado cambia según exista o no el video (`videoExists` en `src/lib/videos.ts`): en Para tu negocio dice "Así se vende con XASKA POS." hasta que haya grabación de un cliente; antes decía "En un mostrador de verdad", que solo vale con el video real.
+- En la versión de prueba sale debajo "Video pendiente · …" con el archivo esperado; en producción no. La lista para grabar está en `docs/VIDEOS.md`.
+
 ## Tabla de contrastes (WCAG 2.2 AA)
 
 Texto normal ≥ 4,5:1. Texto grande y componentes de interfaz ≥ 3:1.

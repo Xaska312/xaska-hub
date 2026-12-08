@@ -4,7 +4,8 @@
  * Cada video va en public/videos/ con el nombre de `file` (MP4 H.264, 1080p, idealmente menos de
  * 15 MB) y, si se puede, su póster (`poster`, JPG del primer cuadro bonito) y subtítulos
  * (`captions`, archivo .vtt en español). Mientras el archivo no exista, VideoSlot.astro muestra
- * un recuadro con lo que va a mostrar solo en la versión de prueba; en producción no aparece nada.
+ * una animación de muestra (VideoSample.astro) y, solo en la versión de prueba, qué video va ahí.
+ * Lista para Daniel en docs/VIDEOS.md.
  *
  * Reglas: grabaciones de pantalla solo con el negocio de demostración de XASKA POS (nunca la
  * cuenta real), y permiso firmado de cualquier cliente o negocio que salga.

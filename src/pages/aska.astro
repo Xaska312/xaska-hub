@@ -19,7 +19,7 @@ import StoryScroll from '@/components/premium/StoryScroll.astro';
 import VideoSlot from '@/components/premium/VideoSlot.astro';
 import { products, whatsappMessages, whatsappUrl } from '@/config/site';
 import { faqPage } from '@/lib/structured-data';
-import { videoSlotVisible } from '@/lib/videos';
+import { videoExists } from '@/lib/videos';
 
 const entry = await getEntry('aska', 'index');
 const faqEntry = await getEntry('faq', 'aska');
@@ -34,7 +34,7 @@ const story = aska.features.items.flatMap((item) =>
     ? [{ kicker: item.kicker, title: item.title, text: item.text, screen: item.screen }]
     : [],
 );
-const showVideo = videoSlotVisible('askaResponde');
+const askaVideo = videoExists('askaResponde');
 ---
 
 <BaseLayout
@@ -181,21 +181,21 @@ const showVideo = videoSlotVisible('askaResponde');
     </div>
   </section>
 
-  {showVideo && (
-    <section class="pband" aria-labelledby="aska-video">
-      <div class="pinner split">
-        <div>
-          <h2 id="aska-video" class="ptitle">
-            Mírala responder.
-          </h2>
-          <p class="plead left">
-            "¿Cómo me fue hoy?" y una factura con foto, con datos de demostración.
-          </p>
-        </div>
-        <VideoSlot name="askaResponde" title="Aska respondiendo con datos de demostración" />
+  <section class="pband" aria-labelledby="aska-video">
+    <div class="pinner split">
+      <div>
+        <h2 id="aska-video" class="ptitle">
+          Mírala responder.
+        </h2>
+        <p class="plead left">
+          {askaVideo
+            ? '"¿Cómo me fue hoy?" y una factura con foto, con datos de demostración.'
+            : 'Le preguntas y te responde con los números de tu negocio. Aquí, con datos de demostración.'}
+        </p>
       </div>
-    </section>
-  )}
+      <VideoSlot name="askaResponde" title="Aska respondiendo con datos de demostración" />
+    </div>
+  </section>
 
   <section class="pband center" aria-labelledby="precio-aska">
     <Aura variant="soft" />

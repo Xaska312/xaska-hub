@@ -27,7 +27,7 @@ import PharmacyScene from '@/components/scenes/PharmacyScene.astro';
 import RouteScene from '@/components/scenes/RouteScene.astro';
 import { contact, products, primaryCta } from '@/config/site';
 import { faqPage } from '@/lib/structured-data';
-import { videoSlotVisible } from '@/lib/videos';
+import { videoExists } from '@/lib/videos';
 
 export const getStaticPaths = (async () => {
   const landings = await getCollection('landings');
@@ -65,8 +65,8 @@ const others = (await getCollection('landings'))
   .filter((item) => item.id !== entry.id)
   .sort((a, b) => a.data.order - b.data.order);
 
-// Espacio para el video de un cliente real (con su permiso); en producción solo si ya existe.
-const showClient = videoSlotVisible('clienteUsando');
+// Video de un cliente real (con su permiso). Mientras no exista, una venta de ejemplo animada.
+const clientVideo = videoExists('clienteUsando');
 
 const steps = [
   {
@@ -138,19 +138,21 @@ const steps = [
       </div>
     </section>
 
-    {showClient && (
-      <section class="pband" aria-labelledby="mostrador">
-        <div class="pinner client">
-          <div>
-            <h2 id="mostrador" class="ptitle">
-              En un mostrador de verdad.
-            </h2>
-            <p class="plead left">Un negocio vendiendo con XASKA POS, grabado con su permiso.</p>
-          </div>
-          <VideoSlot name="clienteUsando" title="Un negocio vendiendo con XASKA POS" />
+    <section class="pband" aria-labelledby="mostrador">
+      <div class="pinner client">
+        <div>
+          <h2 id="mostrador" class="ptitle">
+            {clientVideo ? 'En un mostrador de verdad.' : 'Así se vende con XASKA POS.'}
+          </h2>
+          <p class="plead left">
+            {clientVideo
+              ? 'Un negocio vendiendo con XASKA POS, grabado con su permiso.'
+              : 'Tocas los productos, cobras y el recibo sale por WhatsApp. Con datos de ejemplo.'}
+          </p>
         </div>
-      </section>
-    )}
+        <VideoSlot name="clienteUsando" title="Un negocio vendiendo con XASKA POS" />
+      </div>
+    </section>
 
     <section class="pband" aria-labelledby="empieza">
       <div class="pinner">

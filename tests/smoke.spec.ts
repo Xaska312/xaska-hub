@@ -378,13 +378,19 @@ test.describe('portada viva', () => {
     await context.close();
   });
 
-  test('el inicio deja el espacio del video de Daniel en la versión de prueba', async ({
+  test('sin el video de Daniel sale la animación de muestra y, en prueba, qué video va', async ({
     page,
   }) => {
     await page.goto('/');
-    await expect(
-      page.getByRole('img', { name: /Espacio para el video: Daniel cuenta por qué creó XASKA/ }),
-    ).toBeVisible();
+    const sample = page
+      .locator('#humano')
+      .locator('xpath=ancestor::section')
+      .locator('[data-sample]');
+    await expect(sample).toBeVisible();
+    await sample.scrollIntoViewIfNeeded();
+    await expect(sample).toHaveClass(/is-playing/);
+    await expect(sample.getByRole('button', { name: 'Ver de nuevo' })).toBeVisible();
+    await expect(sample).toContainText('Video pendiente');
   });
 
   test('la pregunta del internet dice que se puede vender sin conexión', async ({ page }) => {

@@ -1,0 +1,607 @@
+---
+/**
+ * Animación de muestra en el espacio de un video que todavía no existe (decisión de Daniel,
+ * 2026-12-07: publicar ya y subir los videos después). Va dentro de VideoSlot; cuando el archivo
+ * del video está en public/videos/, VideoSlot muestra el video y esto deja de salir.
+ *
+ * - Hecha con piezas del sitio y datos de demostración; no dice "pendiente" ni simula al cliente.
+ * - Corre una sola vez (menos de 5 segundos) cuando llega a la pantalla y queda en su último
+ *   cuadro; "Ver de nuevo" la repite. Con movimiento reducido las partes solo aparecen.
+ * - Sin JavaScript se ve el último cuadro.
+ * - En la versión de prueba (pnpm dev, rama desarrollo) sale debajo qué video va ahí; en
+ *   producción no. La lista completa está en docs/VIDEOS.md.
+ */
+import { getEntry } from 'astro:content';
+import { videos, type VideoName } from '@/config/videos';
+import { isProductionBuild } from '@/lib/pendientes';
+import { formatPesos } from '@/lib/money';
+
+interface Props {
+  name: VideoName;
+  /** El título del video que vendrá (no se muestra en la animación). */
+  title?: string;
+  class?: string | undefined;
+}
+const { name, class: className } = Astro.props;
+
+const home = (await getEntry('home', 'index'))?.data;
+const aska = (await getEntry('aska', 'index'))?.data;
+if (!home || !aska) throw new Error('Falta el contenido de inicio o de Aska');
+
+const products = home.register.products.slice(0, 6);
+const sale = [products[0], products[3], products[4]].filter(
+  (item): item is NonNullable<typeof item> => item !== undefined,
+);
+const totals = sale.reduce<number[]>((acc, item) => {
+  acc.push((acc.at(-1) ?? 0) + item.price);
+  return acc;
+}, []);
+const saleNames = new Set(sale.map((item) => item.name));
+const chapters = home.capitulos.items.map((item) => item.title);
+const exchange = aska.chat.followUps.at(-1) ?? aska.chat;
+const kind =
+  name === 'clienteUsando' || name === 'posEn30'
+    ? 'pos'
+    : name === 'askaResponde'
+      ? 'aska'
+      : 'brand';
+// El pie dice lo que se ve de verdad (no el título del video que vendrá).
+const captions = {
+  brand: 'XASKA, hecho en Ibagué',
+  pos: 'Una venta de ejemplo en XASKA POS',
+  aska: 'Aska respondiendo, con datos de demostración',
+};
+---
+
+<div class:list={['smp', `smp-${kind}`, className]} data-sample>
+  <div class="smp-stage" aria-hidden="true">
+    {kind === 'brand' && (
+      <div class="b">
+        <img
+          class="b-logo s1"
+          src="/brand/svg/xaska-horizontal-blanco.svg"
+          alt=""
+          width="220"
+          height="44"
+        />
+        <p class="b-line s2">Hecho en Ibagué para las pymes de Colombia</p>
+        <p class="b-words">
+          {chapters.map((word, index) => (
+            <span class={`s${index + 3}`}>{word}</span>
+          ))}
+        </p>
+      </div>
+    )}
+    {kind === 'pos' && (
+      <div class="p">
+        <div class="p-tiles">
+          {products.map((product) => {
+            const order = sale.findIndex((item) => item.name === product.name);
+            return (
+              <span class:list={['p-tile', saleNames.has(product.name) && `tap t${order + 1}`]}>
+                <b>{product.name}</b>
+                <small>{formatPesos(product.price)}</small>
+              </span>
+            );
+          })}
+        </div>
+        <div class="p-pay">
+          <small>Pedido</small>
+          {sale.map((item, index) => (
+            <span class={`p-line l${index + 1}`}>
+              <span>{item.name}</span>
+              <span>{formatPesos(item.price)}</span>
+            </span>
+          ))}
+          <span class="p-total">
+            <small>Total</small>
+            <span class="p-sum">
+              {totals.map((value, index) => (
+                <b class={`n${index + 1}`}>{formatPesos(value)}</b>
+              ))}
+            </span>
+          </span>
+          <span class="p-cta">Cobrar</span>
+        </div>
+        <p class="p-done">
+          <b>Venta registrada</b>
+          Recibo enviado por WhatsApp
+        </p>
+      </div>
+    )}
+    {kind === 'aska' && (
+      <div class="a">
+        <p class="a-head">
+          <img src="/brand/xaska-ia/xaska-ia.svg" alt="" width="28" height="28" />
+          <b>Aska</b>
+        </p>
+        <p class="a-me s1">{exchange.question}</p>
+        <p class="a-dots">
+          <i />
+          <i />
+          <i />
+        </p>
+        <p class="a-bot s3">
+          {exchange.answer}
+          <small>{exchange.source}</small>
+        </p>
+      </div>
+    )}
+  </div>
+  <p class="smp-caption">
+    <span>{captions[kind]}</span>
+    <button type="button" class="smp-replay" data-replay hidden>
+      Ver de nuevo
+    </button>
+  </p>
+  {!isProductionBuild() && (
+    <p class="smp-todo">
+      <b>Video pendiente ·</b> {videos[name].brief} Archivo:{' '}
+      <code>public/videos/{videos[name].file}</code>
+    </p>
+  )}
+</div>
+
+<style>
+  .smp {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .smp-stage {
+    position: relative;
+    overflow: hidden;
+    container-type: inline-size;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-panel);
+    background-color: #0b1215;
+    background-image: radial-gradient(70% 70% at 70% 0%, rgb(79 70 229 / 0.35), transparent);
+    color: #f3f4f6;
+  }
+  .smp-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    color: var(--c-muted);
+  }
+  .smp-todo {
+    border: 1px dashed var(--c-line-strong);
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    font-size: 0.8125rem;
+    color: var(--c-muted);
+  }
+  .smp-todo b {
+    color: var(--c-text);
+  }
+  .smp-replay {
+    min-height: 2.75rem;
+    border: 1px solid var(--c-line-strong);
+    border-radius: 999px;
+    padding: 0 1rem;
+    font-weight: 600;
+    color: var(--c-text);
+    cursor: pointer;
+  }
+  .smp-replay:hover {
+    border-color: var(--c-text);
+  }
+  .smp-replay:focus-visible {
+    outline: 2px solid var(--c-focus);
+    outline-offset: 2px;
+  }
+
+  /* Marca */
+  .b {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3cqw;
+    text-align: center;
+  }
+  .b-logo {
+    width: 32cqw;
+    height: auto;
+  }
+  .b-line {
+    font-size: 2.6cqw;
+    color: #a3abc7;
+  }
+  .b-words {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0 2.4cqw;
+    font-size: 6cqw;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+
+  /* Caja */
+  .p {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    gap: 2.4cqw;
+    padding: 3cqw;
+    font-size: 1.9cqw;
+  }
+  .p-tiles {
+    display: grid;
+    flex: 1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: center;
+    gap: 2cqw;
+  }
+  .p-tile {
+    display: flex;
+    min-height: 14cqw;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid #222e34;
+    border-radius: 1.8cqw;
+    background-color: #121b1f;
+    padding: 1.8cqw;
+  }
+  .p-tile b {
+    font-size: 2.2cqw;
+  }
+  .p-tile small {
+    font-size: 2cqw;
+    color: #9ea9b1;
+  }
+  .p-pay {
+    display: flex;
+    width: 36%;
+    flex-direction: column;
+    gap: 1.4cqw;
+    border-radius: 2.2cqw;
+    background-image: linear-gradient(160deg, #7c83f7, #a5b4fc);
+    padding: 2.4cqw;
+    color: #1e1b4b;
+  }
+  .p-pay > small {
+    font-weight: 700;
+  }
+  .p-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 1cqw;
+  }
+  .p-line span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .p-total {
+    display: flex;
+    flex-direction: column;
+    margin-top: auto;
+  }
+  .p-sum {
+    display: grid;
+  }
+  .p-sum b {
+    grid-area: 1 / 1;
+    font-size: 4.6cqw;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .p-sum b:not(:last-child) {
+    opacity: 0;
+  }
+  .p-cta {
+    border-radius: 1.6cqw;
+    background-color: #1e1b4b;
+    padding: 1.6cqw;
+    text-align: center;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .p-done {
+    position: absolute;
+    right: 3cqw;
+    bottom: 3cqw;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4cqw;
+    border: 1px solid #1f6f68;
+    border-radius: 1.8cqw;
+    background-color: #0f2f26;
+    padding: 1.6cqw 2.4cqw;
+    color: #a7f3d0;
+  }
+  .p-done b {
+    color: #ffffff;
+  }
+
+  /* Aska */
+  .a {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2.4cqw;
+    padding: 3.5cqw 6cqw;
+    font-size: 2.3cqw;
+    line-height: 1.4;
+  }
+  .a-head {
+    display: flex;
+    align-items: center;
+    gap: 1.4cqw;
+    border-bottom: 1px solid #222e34;
+    padding-bottom: 2cqw;
+  }
+  .a-head img {
+    width: 4cqw;
+    height: 4cqw;
+  }
+  .a-me {
+    align-self: flex-end;
+    max-width: 60%;
+    border-radius: 2cqw 2cqw 0.6cqw;
+    background-image: linear-gradient(160deg, #7c83f7, #a5b4fc);
+    padding: 1.6cqw 2.4cqw;
+    color: #1e1b4b;
+  }
+  .a-dots {
+    position: absolute;
+    top: 21cqw;
+    left: 6cqw;
+    display: flex;
+    gap: 0.8cqw;
+    border: 1px solid #222e34;
+    border-radius: 2cqw;
+    background-color: #121b1f;
+    padding: 1.8cqw 2.2cqw;
+    opacity: 0;
+  }
+  .a-dots i {
+    width: 1cqw;
+    height: 1cqw;
+    border-radius: 50%;
+    background-color: #9ea9b1;
+  }
+  .a-bot {
+    max-width: 75%;
+    border: 1px solid #222e34;
+    border-radius: 2cqw 2cqw 2cqw 0.6cqw;
+    background-color: #121b1f;
+    padding: 1.8cqw 2.4cqw;
+  }
+  .a-bot small {
+    display: block;
+    margin-top: 1cqw;
+    font-size: 1.8cqw;
+    color: #9ea9b1;
+  }
+
+  /*
+   * La secuencia: todo arranca en pausa y corre cuando la animación llega a la pantalla
+   * (.is-playing). Sin JavaScript no hay animaciones: se ve el último cuadro.
+   */
+  .is-ready .smp-stage :is(.s1, .s2, .s3, .s4, .s5, .s6, .l1, .l2, .l3, .p-done, .p-cta) {
+    animation: show 500ms ease both paused;
+  }
+  .is-ready .smp-stage :is(.n1, .n2, .n3) {
+    animation: blip 3.4s linear both paused;
+  }
+  .is-ready .smp-stage .tap {
+    animation: tap 500ms ease both paused;
+  }
+  .is-ready .a-dots {
+    animation: dots 1.2s ease both paused;
+  }
+  .is-playing .smp-stage * {
+    animation-play-state: running !important;
+  }
+  /* Tiempos (ms): marca */
+  .smp-brand .s1 {
+    animation-delay: 100ms !important;
+  }
+  .smp-brand .s2 {
+    animation-delay: 700ms !important;
+  }
+  .smp-brand .s3 {
+    animation-delay: 1400ms !important;
+  }
+  .smp-brand .s4 {
+    animation-delay: 1900ms !important;
+  }
+  .smp-brand .s5 {
+    animation-delay: 2400ms !important;
+  }
+  .smp-brand .s6 {
+    animation-delay: 2900ms !important;
+  }
+  /* Caja: tres toques, el total sube, cobrar y listo. */
+  .t1 {
+    animation-delay: 300ms !important;
+  }
+  .l1 {
+    animation-delay: 450ms !important;
+  }
+  .t2 {
+    animation-delay: 1100ms !important;
+  }
+  .l2 {
+    animation-delay: 1250ms !important;
+  }
+  .t3 {
+    animation-delay: 1900ms !important;
+  }
+  .l3 {
+    animation-delay: 2050ms !important;
+  }
+  .is-ready .smp-pos .p-cta {
+    animation-name: press;
+    animation-delay: 2900ms;
+  }
+  .smp-pos .p-done {
+    animation-delay: 3500ms !important;
+  }
+  .n1 {
+    animation-name: blip-1 !important;
+  }
+  .n2 {
+    animation-name: blip-2 !important;
+  }
+  .n3 {
+    animation-name: blip-3 !important;
+  }
+  /* Aska: pregunta, escribiendo…, respuesta. */
+  .smp-aska .s1 {
+    animation-delay: 200ms !important;
+  }
+  .smp-aska .a-dots {
+    animation-delay: 800ms;
+  }
+  .smp-aska .s3 {
+    animation-delay: 2100ms !important;
+  }
+
+  @keyframes show {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes tap {
+    0% {
+      border-color: #222e34;
+    }
+    40% {
+      border-color: #a5b4fc;
+      background-color: #1e2550;
+    }
+    100% {
+      border-color: #222e34;
+    }
+  }
+  @keyframes press {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.7;
+    }
+  }
+  @keyframes dots {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    15%,
+    85% {
+      opacity: 1;
+    }
+  }
+  /* El total pasa por cada valor y se queda en el último. */
+  @keyframes blip-1 {
+    0%,
+    12% {
+      opacity: 0;
+    }
+    14%,
+    36% {
+      opacity: 1;
+    }
+    38%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes blip-2 {
+    0%,
+    36% {
+      opacity: 0;
+    }
+    38%,
+    60% {
+      opacity: 1;
+    }
+    62%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes blip-3 {
+    0%,
+    60% {
+      opacity: 0;
+    }
+    62%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .is-ready .smp-stage :is(.s1, .s2, .s3, .s4, .s5, .s6, .l1, .l2, .l3, .p-done) {
+      animation-name: rise;
+    }
+    .is-ready .smp-pos .tap {
+      animation-name: tap-press;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(1.5cqw);
+    }
+  }
+  @keyframes tap-press {
+    0% {
+      transform: none;
+    }
+    40% {
+      transform: scale(0.94);
+      border-color: #a5b4fc;
+      background-color: #1e2550;
+    }
+    100% {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-sample]')) {
+    const replay = root.querySelector<HTMLButtonElement>('[data-replay]');
+    root.classList.add('is-ready');
+    const play = () => {
+      root.classList.remove('is-playing');
+      // Reinicia las animaciones (leer el tamaño fuerza al navegador a aplicar el cambio).
+      void root.offsetWidth;
+      root.classList.add('is-playing');
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          play();
+          if (replay) replay.hidden = false;
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(root);
+    replay?.addEventListener('click', () => {
+      for (const el of root.querySelectorAll<HTMLElement>('.smp-stage *')) {
+        el.getAnimations().forEach((animation) => {
+          animation.cancel();
+          animation.play();
+        });
+      }
+    });
+  }
+</script>
